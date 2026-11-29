@@ -24,8 +24,14 @@ export class CardPanel extends Panel {
 
     static {
         document.addEventListener('keydown', event => {
-            if (event.key === 'Backspace') {
-                console.log('delete card');
+            if (event.target instanceof HTMLInputElement) return;
+            if ([
+                'Backspace',
+                'Delete',
+            ].includes(event.key)) {
+                if (this.SELECTED) {
+                    DeckDeleteCard.do(Deck.CURRENT, this.SELECTED);
+                }
             }
         });
     }

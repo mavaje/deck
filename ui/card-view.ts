@@ -32,7 +32,11 @@ export class CardView {
             on_drag = null,
         } = options;
 
-        const card_class: Set<string> = new Set(['card', 'fade-in']);
+        const card_class: Set<string> = new Set(['card']);
+
+        if (location !== 'dragger') {
+            card_class.add('fade-in');
+        }
 
         if (location === 'deck') {
             if (is_duplicate) {

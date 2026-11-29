@@ -7,8 +7,10 @@
     --error-rgb: 255 63 0;
     --error: rgb(var(--error-rgb));
 
+    --animation-scale: 1;
+
     transition-property: none;
-    transition-duration: 0.2s;
+    transition-duration: calc(0.2s * var(--animation-scale));
     transition-timing-function: ease;
 
     font-family: monospace;
@@ -68,7 +70,7 @@ body {
 }
 
 .fade-in {
-    animation: fade-in 0.2s ease;
+    animation: fade-in calc(0.2s * var(--animation-scale)) ease;
 }
 
 @keyframes fade-in {
@@ -76,21 +78,23 @@ body {
         height: 0;
         margin-top: 0;
         margin-bottom: 0;
-        opacity: 0;
     }
 }
 
-.fade-out {
-    animation: fade-out 0.2s ease;
+.card.fade-out,
+.show-quantity .card.duplicate,
+.card.dragged {
+    height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
 }
 
-@keyframes fade-out {
-    to {
-        height: 0;
-        margin-top: 0;
-        margin-bottom: 0;
-        opacity: 0;
-    }
+.card.fade-out .card-faces,
+.show-quantity .card.duplicate .card-faces,
+.card.dragged .card-faces {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    opacity: 0;
 }
 
 hr {
@@ -370,7 +374,7 @@ button:disabled {
 }
 
 #search-results.searching .stack {
-    animation: searching-fade 1.5s infinite;
+    animation: searching-fade calc(1.5s * var(--animation-scale)) infinite;
 }
 
 @keyframes searching-fade {
@@ -526,7 +530,7 @@ button:disabled {
     z-index: 8;
 }
 
-#drag-layer:has(.card) {
+#drag-layer:has(.card:not(.fade-out)) {
     pointer-events: all;
     cursor: grabbing;
 }
@@ -552,19 +556,25 @@ body.dragging * {
     top: var(--drag-y);
     left: var(--drag-x);
     pointer-events: none;
-    transition-property: transform;
+    transition-property: transform, width, height, margin;
 }
 
 #drag-layer .trigger {
     pointer-events: none;
 }
 
-#drag-layer .card-shift {
-    /*transform: translateZ(100px);*/
+#drag-layer .card .card-shift,
+#drag-layer .card:hover .card-shift {
+    transition-property: none;
+    transform: translateZ(100px);
 }
 
 #drag-layer .card-faces {
     box-shadow: 0 0 2px 2px white, 0 0 8px 4px var(--theme);
+}
+
+.card.dragged .card-faces {
+    transition-property: none;
 }
 
 #deck-cards {
@@ -581,13 +591,17 @@ body.dragging * {
 .group {
     display: flex;
     flex-direction: column;
-    transition: padding 0.2s ease, z-index 0.2s step-end;
+    transition:
+        padding calc(0.2s * var(--animation-scale)) ease,
+        z-index calc(0.2s * var(--animation-scale)) step-end;
     z-index: 1;
     position: relative;
 }
 
 .group:has(.card:hover) {
-    transition: padding 0.2s ease, z-index 0.2s step-start;
+    transition:
+        padding calc(0.2s * var(--animation-scale)) ease,
+        z-index calc(0.2s * var(--animation-scale)) step-start;
     z-index: 2;
 }
 
@@ -716,7 +730,7 @@ body.dragging * {
     transform: perspective(1024px);
     transform-origin: 50% calc(8 * var(--card-scale));
     transform-style: preserve-3d;
-    transition-property: width, height, margin, opacity;
+    transition-property: width, height, margin;
 }
 
 #search-results .card,
@@ -730,13 +744,6 @@ body.dragging * {
 
 .card.double.landscape {
     --card-title-height: calc(5 * var(--card-scale));
-}
-
-.card.dragged,
-.show-quantity .card.duplicate {
-    height: 0 !important;
-    margin-bottom: 0 !important;
-    opacity: 0;
 }
 
 .card.aftermath.invert,
@@ -856,10 +863,11 @@ body.dragging * {
     border-radius: var(--card-radius);
     transform: var(--transform-initial);
     transform-style: preserve-3d;
-    transition-property: transform, box-shadow, opacity;
-    transition-duration: 0.3s;
+    transition-property: transform, background-color, box-shadow, opacity;
+    transition-duration: calc(0.3s * var(--animation-scale));
     background-color: black;
     box-shadow: 0 0 4px 0 black;
+    z-index: 0;
 }
 
 .card.invert .card-faces {
@@ -958,13 +966,15 @@ body.dragging * {
     background-size: cover;
     border-radius: var(--card-radius);
     filter: contrast(100%);
-    transition-property: filter, opacity, transform;
+    transition-property: filter, opacity;
     user-select: none;
     overflow: hidden;
+    z-index: 1;
 }
 
 .card-face.back {
     transform: translateZ(-1px) rotateY(180deg);
+    z-index: -1;
 }
 
 .card.landscape.double .card-face.back {
@@ -973,10 +983,12 @@ body.dragging * {
 
 .card.invert:has(.card-face.back) .card-face.front {
     transform: translateZ(1px);
+    z-index: -1;
 }
 
 .card.invert .card-face.back {
     transform: translateZ(0) rotateY(180deg);
+    z-index: 1;
 }
 
 .card.landscape.double.invert .card-face.back {
@@ -994,7 +1006,7 @@ body.dragging * {
     background-size: var(--foil-scale) var(--foil-scale);
     mix-blend-mode: overlay;
     opacity: 25%;
-    animation: foil-animation 8s linear infinite;
+    animation: foil-animation calc(8s * var(--animation-scale)) linear infinite;
 }
 
 .card:hover .card-face:before {

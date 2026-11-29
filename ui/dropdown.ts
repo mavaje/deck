@@ -38,12 +38,14 @@ export class Dropdown<T = any> {
                     option.disabled && 'disabled',
                     option.input_value === attributes.value && 'selected',
                 ],
-                lang: Language.detect_font(option.label)?.code(),
                 onclick: !option.disabled && (() => this.select(option)),
             }, option.label.split(' // ')
-                .flatMap((name, i) => [
+                .flatMap((part, i) => [
                     i > 0 && ' ',
-                    HTML.span((i > 0 ? '// ' : '') + name),
+                    HTML.span(
+                        {lang: Language.detect_font(part)?.code()},
+                        (i > 0 ? '// ' : '') + part,
+                    ),
                 ])))));
     }
 

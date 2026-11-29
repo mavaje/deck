@@ -342,7 +342,6 @@ export class DeckCard extends Face {
     flush(): this {
         this.raw = null;
         this.raw_name = null;
-        this.display_face_id = null;
         return super.flush();
     }
 

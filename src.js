@@ -1816,23 +1816,24 @@ var init_dragger = __esm({
       }
       static drag(event) {
         if (!_Dragger.card) return;
+        let { width, height } = (_Dragger.dragging ?? _Dragger.card_view).getBoundingClientRect();
         if (!_Dragger.dragging) {
           const [x, y] = _Dragger.starting_position;
           if (Math.hypot(event.x - x, event.y - y) < 8) return;
           _Dragger.dragging = _Dragger.render_card();
-          const { top, left, width: width2, height: height2 } = _Dragger.card_view.getBoundingClientRect();
-          _Dragger.origin_element.style.setProperty("--stack-width", `${width2}px`);
-          _Dragger.origin_element.style.setProperty("--stack-height", `${height2}px`);
-          _Dragger.dragging.style.setProperty("transform", `translate(${left - x}px, ${top - y}px)`);
+          _Dragger.origin_element.style.setProperty("--stack-width", `${width}px`);
+          _Dragger.origin_element.style.setProperty("--stack-height", `${height}px`);
+          const { top, left } = _Dragger.card_view.getBoundingClientRect();
+          _Dragger.dragging.style.setProperty("transform", `translate(${left + width / 2 - x}px, ${top + height / 2 - y}px)`);
           _Dragger.LAYER.classList.toggle("show-quantity", _Dragger.card_views.length > 1);
           if (_Dragger.origin === "deck") {
-            _Dragger.card_views.forEach((card_view) => card_view.classList.add("dragged"));
+            _Dragger.card_view.classList.add("dragged");
+            _Dragger.card_views.forEach((card_view) => card_view.classList.add("fade-out"));
           }
           _Dragger.LAYER.append(_Dragger.dragging);
         } else {
           _Dragger.dragging.style.removeProperty("transform");
         }
-        const { width, height } = _Dragger.dragging.getBoundingClientRect();
         _Dragger.LAYER.style.setProperty("--drag-x", `${event.x - width / 2}px`);
         _Dragger.LAYER.style.setProperty("--drag-y", `${event.y - height / 2}px`);
         _Dragger.destination = _Dragger.destination_at(event.x, event.y);
@@ -1849,9 +1850,10 @@ var init_dragger = __esm({
       }
       static drop(event) {
         if (_Dragger.dragging) {
-          _Dragger.dragging.remove();
+          _Dragger.LAYER.classList.remove("show-quantity");
+          _Dragger.dragging.classList.add("fade-out");
           _Dragger.dragging = null;
-          _Dragger.card_views.forEach((card_view) => card_view.classList.remove("dragged"));
+          _Dragger.card_views.forEach((card_view) => card_view.classList.remove("dragged", "fade-out"));
           switch (_Dragger.origin) {
             case "deck":
               switch (_Dragger.destination) {
@@ -1926,7 +1928,10 @@ var init_card_view = __esm({
           on_click = null,
           on_drag = null
         } = options;
-        const card_class = /* @__PURE__ */ new Set(["card", "fade-in"]);
+        const card_class = /* @__PURE__ */ new Set(["card"]);
+        if (location !== "dragger") {
+          card_class.add("fade-in");
+        }
         if (location === "deck") {
           if (is_duplicate) {
             card_class.add("duplicate");
@@ -2362,11 +2367,13 @@ var init_dropdown = __esm({
             option.disabled && "disabled",
             option.input_value === attributes.value && "selected"
           ],
-          lang: Language.detect_font(option.label)?.code(),
           onclick: !option.disabled && (() => this.select(option))
-        }, option.label.split(" // ").flatMap((name, i) => [
+        }, option.label.split(" // ").flatMap((part, i) => [
           i > 0 && " ",
-          HTML.span((i > 0 ? "// " : "") + name)
+          HTML.span(
+            { lang: Language.detect_font(part)?.code() },
+            (i > 0 ? "// " : "") + part
+          )
         ])))));
       }
       on_select;
@@ -2562,8 +2569,14 @@ var init_card_panel = __esm({
       static SELECTED = null;
       static {
         document.addEventListener("keydown", (event) => {
-          if (event.key === "Backspace") {
-            console.log("delete card");
+          if (event.target instanceof HTMLInputElement) return;
+          if ([
+            "Backspace",
+            "Delete"
+          ].includes(event.key)) {
+            if (this.SELECTED) {
+              DeckDeleteCard.do(Deck.CURRENT, this.SELECTED);
+            }
           }
         });
       }
@@ -2987,7 +3000,6 @@ var init_deck_card = __esm({
       flush() {
         this.raw = null;
         this.raw_name = null;
-        this.display_face_id = null;
         return super.flush();
       }
       hydrate_printing(card) {

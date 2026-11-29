@@ -40,31 +40,36 @@ export class Dragger {
     static drag(event: PointerEvent) {
         if (!Dragger.card) return;
 
+        let {width, height} = (Dragger.dragging ?? Dragger.card_view).getBoundingClientRect();
+
         if (!Dragger.dragging) {
             const [x, y] = Dragger.starting_position;
             if (Math.hypot(event.x - x, event.y - y) < 8) return;
 
             Dragger.dragging = Dragger.render_card();
 
-            const {top, left, width, height} = Dragger.card_view.getBoundingClientRect();
-
             Dragger.origin_element.style.setProperty('--stack-width', `${width}px`);
             Dragger.origin_element.style.setProperty('--stack-height', `${height}px`);
 
-            Dragger.dragging.style.setProperty('transform', `translate(${left - x}px, ${top - y}px)`);
+            const {top, left} = Dragger.card_view.getBoundingClientRect();
+
+            Dragger.dragging.style.setProperty('transform', `translate(${
+                left + width / 2 - x
+            }px, ${
+                top + height / 2 - y
+            }px)`);
 
             Dragger.LAYER.classList.toggle('show-quantity', Dragger.card_views.length > 1);
 
             if (Dragger.origin === 'deck') {
-                Dragger.card_views.forEach(card_view => card_view.classList.add('dragged'));
+                Dragger.card_view.classList.add('dragged');
+                Dragger.card_views.forEach(card_view => card_view.classList.add('fade-out'));
             }
 
             Dragger.LAYER.append(Dragger.dragging);
         } else {
             Dragger.dragging.style.removeProperty('transform');
         }
-
-        const {width, height} = Dragger.dragging.getBoundingClientRect();
 
         Dragger.LAYER.style.setProperty('--drag-x', `${event.x - width / 2}px`);
         Dragger.LAYER.style.setProperty('--drag-y', `${event.y - height / 2}px`);
@@ -86,10 +91,12 @@ export class Dragger {
 
     static drop(event?: PointerEvent) {
         if (Dragger.dragging) {
-            Dragger.dragging.remove();
+            Dragger.LAYER.classList.remove('show-quantity');
+
+            Dragger.dragging.classList.add('fade-out');
             Dragger.dragging = null;
 
-            Dragger.card_views.forEach(card_view => card_view.classList.remove('dragged'));
+            Dragger.card_views.forEach(card_view => card_view.classList.remove('dragged', 'fade-out'));
 
             switch (Dragger.origin) {
                 case 'deck':
