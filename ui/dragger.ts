@@ -53,11 +53,12 @@ export class Dragger {
 
             const {top, left} = Dragger.card_view.getBoundingClientRect();
 
-            Dragger.dragging.style.setProperty('transform', `translate(${
-                left + width / 2 - x
-            }px, ${
-                top + height / 2 - y
-            }px)`);
+            Dragger.dragging.style.setProperty('margin-left', `${left + width / 2 - x}px`);
+            Dragger.dragging.style.setProperty('margin-top', `${top + height / 2 - y}px`);
+
+            if ((event.target as HTMLElement).classList.contains('trigger')) {
+                Dragger.dragging.classList.toggle('invert', !Dragger.card_view.classList.contains('invert'));
+            }
 
             Dragger.LAYER.classList.toggle('show-quantity', Dragger.card_views.length > 1);
 
@@ -68,7 +69,10 @@ export class Dragger {
 
             Dragger.LAYER.append(Dragger.dragging);
         } else {
-            Dragger.dragging.style.removeProperty('transform');
+            Dragger.dragging.style.removeProperty('margin-top');
+            Dragger.dragging.style.removeProperty('margin-left');
+
+            Dragger.dragging.classList.toggle('invert', Dragger.card_view.classList.contains('invert'));
         }
 
         Dragger.LAYER.style.setProperty('--drag-x', `${event.x - width / 2}px`);

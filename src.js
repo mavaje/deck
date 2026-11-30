@@ -2859,7 +2859,11 @@ var init_dragger = __esm({
           _Dragger.origin_element.style.setProperty("--stack-width", `${width}px`);
           _Dragger.origin_element.style.setProperty("--stack-height", `${height}px`);
           const { top, left } = _Dragger.card_view.getBoundingClientRect();
-          _Dragger.dragging.style.setProperty("transform", `translate(${left + width / 2 - x}px, ${top + height / 2 - y}px)`);
+          _Dragger.dragging.style.setProperty("margin-left", `${left + width / 2 - x}px`);
+          _Dragger.dragging.style.setProperty("margin-top", `${top + height / 2 - y}px`);
+          if (event.target.classList.contains("trigger")) {
+            _Dragger.dragging.classList.toggle("invert", !_Dragger.card_view.classList.contains("invert"));
+          }
           _Dragger.LAYER.classList.toggle("show-quantity", _Dragger.card_views.length > 1);
           if (_Dragger.origin === "deck") {
             _Dragger.card_view.classList.add("dragged");
@@ -2867,7 +2871,9 @@ var init_dragger = __esm({
           }
           _Dragger.LAYER.append(_Dragger.dragging);
         } else {
-          _Dragger.dragging.style.removeProperty("transform");
+          _Dragger.dragging.style.removeProperty("margin-top");
+          _Dragger.dragging.style.removeProperty("margin-left");
+          _Dragger.dragging.classList.toggle("invert", _Dragger.card_view.classList.contains("invert"));
         }
         _Dragger.LAYER.style.setProperty("--drag-x", `${event.x - width / 2}px`);
         _Dragger.LAYER.style.setProperty("--drag-y", `${event.y - height / 2}px`);
