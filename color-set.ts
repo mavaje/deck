@@ -53,12 +53,40 @@ export class ColorSet extends Set<Color> {
         return this.colors[key];
     }
 
+    static from_name(name: string): ColorSet {
+        const named_color = {
+            'c': this.colors.c,
+            'colorless': this.colors.c,
+            'white': this.colors.w,
+            'blue': this.colors.u,
+            'black': this.colors.b,
+            'red': this.colors.r,
+            'green': this.colors.g,
+            'esper': this.colors.buw,
+            'abzan': this.colors.bgw,
+        }[name.toLowerCase()];
+        if (named_color) return named_color;
+
+        const colors = [...name.toUpperCase()];
+        if (colors.every(c => COLORS.includes(c as Color))) {
+            return ColorSet.from(colors as Color[]);
+        }
+
+        return null;
+    }
+
     private static code(colors: Color[]): ColorCode {
         return (colors
             .map(c => c.toLowerCase())
             .filter(c => COLORS.includes(c.toUpperCase() as Color))
             .sort()
             .join('') || 'c') as ColorCode;
+    }
+
+    static index(colors: Color | Color[] | Set<Color>): number {
+        const code = ColorSet.from(colors).code();
+        const index = Object.keys(ColorSet.colors).indexOf(code);
+        return index === -1 ? null : index;
     }
 
     code(): ColorCode {
@@ -88,9 +116,7 @@ export class ColorSet extends Set<Color> {
         return this === ColorSet.from(colors);
     }
 
-    static index(colors: Color | Color[] | Set<Color>): number {
-        const code = ColorSet.from(colors).code();
-        const index = Object.keys(ColorSet.colors).indexOf(code);
-        return index === -1 ? null : index;
+    toString(): string {
+        return this.code();
     }
 }

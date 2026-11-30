@@ -38,6 +38,7 @@ export class DeckCard extends Face {
     static BRACKET_WORDS = new Set([
         'Used',
         'Plane',
+        'Rank',
         'Summer',
         'Theme',
     ]);
@@ -395,7 +396,10 @@ export class DeckCard extends Face {
     }
 
     render_hooks() {
-        DeckView.render();
+        if (this.id) {
+            DeckView.render();
+        }
+
         if (this === CardPanel.SELECTED) {
             CardPanel.open(this);
         }

@@ -6,6 +6,8 @@ import {count_plural} from "../../text";
 import {Panel} from "../panel";
 import {Deck} from "../../deck";
 import {DeckAddCard} from "../../history/deck-add-card";
+import {SearchParser} from "../../search/search-parser";
+import {DeckView} from "../deck/deck-view";
 
 export class Search extends Panel {
     static id: string = 'search-results';
@@ -94,8 +96,6 @@ export class Search extends Panel {
             },
         });
 
-        console.log(`rendering ${Math.max(Math.ceil(window.innerWidth / 208), 5)} cards`);
-
         this.open();
         this.element().scrollTo({left: 0, behavior: 'smooth'});
 
@@ -125,6 +125,19 @@ export class Search extends Panel {
             query += ` id:${color_id.code()}`;
         }
 
+        const term = SearchParser.parse(query);
+        console.log(term, term.to_string());
+
+        Deck.CURRENT.forEach(card => {
+            if (term?.is_valid() && term.filter(card)) {
+                console.log(`✅ ${card.name}`);
+                DeckView.focus(card);
+            } else {
+                if (term?.is_valid()) console.log(`❌ ${card.name}`);
+                DeckView.unfocus(card);
+            }
+        });
+
         Search.RUNNING_QUERY = query;
         const card_list = await API.card_search(query);
         if (Search.RUNNING_QUERY !== query) return;
@@ -141,7 +154,7 @@ export class Search extends Panel {
                             location: 'search',
                             on_click: () => DeckAddCard.do(
                                 Deck.CURRENT,
-                                card,
+                                DeckCard.from_card(card.card),
                                 null,
                                 (new_card, existing_card) =>
                                     existing_card.card?.id === new_card.card?.id,

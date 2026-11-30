@@ -406,13 +406,16 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
         }[key];
 
         for (const key of keys) {
-            if (this.face?.[key]) return this.face[key];
-            if (this.is_card() && this.card.card_faces) {
-                const names = this.card.card_faces
-                    .map(face => face[key])
+            if (this.face?.[key]) {
+                const name = this.face[key];
+                if (!name.includes(' // ') || this.is_card()) return name;
+            } else if (this.is_card() && this.card.card_faces) {
+                const names = this.faces()
+                    .map(face => face.card_name(key))
                     .filter(Boolean);
                 if (names.length === this.card.card_faces.length) {
-                    return names.join(' // ');
+                    const name = names.join(' // ');
+                    if (!name.includes(' // ') || this.is_card()) return name;
                 }
             }
         }

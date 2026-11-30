@@ -41,10 +41,10 @@ export class Dropdown<T = any> {
                 onclick: !option.disabled && (() => this.select(option)),
             }, option.label.split(' // ')
                 .flatMap((part, i) => [
-                    i > 0 && ' ',
+                    i > 0 && ' // ',
                     HTML.span(
                         {lang: Language.detect_font(part)?.code()},
-                        (i > 0 ? '// ' : '') + part,
+                        part,
                     ),
                 ])))));
     }

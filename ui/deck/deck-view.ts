@@ -25,9 +25,11 @@ export class DeckView {
     static DECK_ELEMENT = HTML.div({id: 'deck'});
 
     static render(deck: Deck = Deck.CURRENT): HTMLDivElement {
+        console.log('rendering deck');
+
         this.errors = new DeckValidator(deck).validate();
 
-        console.log(this.errors);
+        // console.log(this.errors);
 
         DeckView.card_views = new WeakMap();
 
