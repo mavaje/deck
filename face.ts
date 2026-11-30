@@ -42,6 +42,16 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
             || [this];
     }
 
+    all_faces(): Face[] {
+        const faces: Face[] = [this];
+
+        if (this.is_card() && this.card.card_faces) {
+            faces.push(...this.card.card_faces.map(face => new Face(this.card, face)));
+        }
+
+        return faces;
+    }
+
     oracle_ids(): string[] {
         if (this.is_face() && this.face.oracle_id) {
             return [this.face.oracle_id];

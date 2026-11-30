@@ -1,21 +1,26 @@
 import {Intersection} from "./search-term/intersection";
-import {SearchTerm} from "./search-term/search-term";
+import {SearchQuery} from "./search-term/search-query";
 import {Union} from "./search-term/union";
-import {UnknownTerm} from "./search-term/unknown-term";
 import {FormatTerm} from "./search-term/format-term";
 import {GameTerm} from "./search-term/game-term";
 import {ColorIdentityTerm} from "./search-term/color-identity-term";
+import {NegatedTerm} from "./search-term/negated-term";
+import {ColorTerm} from "./search-term/color-term";
+import {TypeTerm} from "./search-term/type-term";
+import {NameTerm} from "./search-term/name-term";
+import {UnknownTerm} from "./search-term/unknown-term";
+import {SetTerm} from "./search-term/set-term";
 
 export class SearchParser {
 
-    static parse(query: string): SearchTerm {
+    static parse(query: string): SearchQuery {
         const tokens = SearchParser.tokenise(query);
         return SearchParser.parse_tokens(tokens);
     }
 
     static tokenise(query: string): string[] {
         return [...query.matchAll(new RegExp([
-            '\\(',
+            '-?\\(',
             '\\)',
             '(-?[a-z]+(!=|<=|>=|[:=<>]))?("[^"]*"|\'[^\']*\'|`[^`]*`|\\\\/([^\\\\\\\\/]|\\\\\\\\.)*\\\\/)',
             '\\S*[^\\s()]',
@@ -23,15 +28,19 @@ export class SearchParser {
             .map(match => match[0]);
     }
 
-    static parse_tokens(tokens: string[]): SearchTerm {
-        let terms: SearchTerm[] = [];
+    static parse_tokens(tokens: string[]): SearchQuery {
+        let query: SearchQuery[] = [];
 
         let token: string;
         parsing:
         while (token = tokens.shift()) {
             switch (token.toLowerCase()) {
                 case '(':
-                    terms.push(SearchParser.parse_tokens(tokens));
+                    query.push(SearchParser.parse_tokens(tokens));
+                    break;
+
+                case '-(':
+                    query.push(new NegatedTerm(SearchParser.parse_tokens(tokens)));
                     break;
 
                 case ')':
@@ -41,28 +50,34 @@ export class SearchParser {
                     break;
 
                 case 'or':
-                    const previous = Intersection.of(terms);
-                    const next = SearchParser.parse_tokens(tokens);
-                    return Union.of([previous, next]);
+                    return Union.of([
+                        Intersection.of(query),
+                        SearchParser.parse_tokens(tokens),
+                    ]);
 
                 default:
-                    terms.push(SearchParser.parse_term(token));
+                    query.push(SearchParser.parse_term(token));
             }
         }
 
-        return Intersection.of(terms);
+        return Intersection.of(query);
     }
 
-    static parse_term(term: string): SearchTerm {
+    static parse_term(term: string): SearchQuery {
         for (const Term of [
+            ColorTerm,
             ColorIdentityTerm,
             FormatTerm,
             GameTerm,
+            NameTerm,
+            SetTerm,
+            TypeTerm,
+            UnknownTerm,
         ]) {
             const search_term = Term.parse(term);
             if (search_term) return search_term;
         }
 
-        return new UnknownTerm(term);
+        return NameTerm.parse_naked(term);
     }
 }

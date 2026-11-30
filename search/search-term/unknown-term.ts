@@ -1,12 +1,10 @@
-import {SearchTerm} from "./search-term";
 import {DeckCard} from "../../deck-card";
+import {SearchTerm} from "./search-term";
 
-export class UnknownTerm extends SearchTerm {
-    constructor(public term: string) {
-        super();
-    }
+export class UnknownTerm extends SearchTerm<string> {
+    static keys = ['.+'];
 
-    is_valid(): boolean {
+    can_filter(): boolean {
         return false;
     }
 
@@ -14,7 +12,7 @@ export class UnknownTerm extends SearchTerm {
         return false;
     }
 
-    to_string(): string {
-        return this.term;
+    static parse_value(value: string): string {
+        return value;
     }
 }

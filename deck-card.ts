@@ -367,7 +367,7 @@ export class DeckCard extends Face {
             if (this.name) {
                 let max_similarity = 0;
 
-                Object.entries(this.selectable_names())
+                Object.entries(this.name_face_map())
                     .forEach(([name, {face_id, name_key}]) => {
                         const target = face_id === null
                             ? this.name
@@ -482,7 +482,7 @@ export class DeckCard extends Face {
         return this.card_name(key)?.split(/\s+\/+\s+/g) ?? [];
     }
 
-    selectable_names(): Record<string, {
+    name_face_map(): Record<string, {
         face_id: number;
         name_key: NameKey;
     }> {

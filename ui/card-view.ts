@@ -5,6 +5,7 @@ import {DeckView} from "./deck/deck-view";
 import {CardPanel} from "./deck/card-panel";
 import {Language} from "../designation/language";
 import {Dragger} from "./dragger";
+import {Search} from "./search/search";
 
 export type CardLocation = 'deck' | 'search' | 'panel' | 'dragger';
 
@@ -57,6 +58,10 @@ export class CardView {
 
             if (Dragger.dragging && Dragger.card === card) {
                 card_class.add('dragged');
+            }
+
+            if (Search.CURRENT_QUERY?.filter(card)) {
+                card_class.add('search-match');
             }
         }
 
@@ -272,8 +277,8 @@ export class CardView {
                     tilt.style.setProperty('--cursor-x', `${dx}`);
                     tilt.style.setProperty('--cursor-y', `${dy}`);
                 },
-                onpointerenter: location === 'deck' && (() => DeckView.focus(card)),
-                onpointerleave: location === 'deck' && (() => DeckView.unfocus(card)),
+                onpointerenter: location === 'deck' && (() => DeckView.add_card_class(card, 'focus')),
+                onpointerleave: location === 'deck' && (() => DeckView.remove_card_class(card, 'focus')),
                 onclick: on_click && ((_, event) => {
                     event.stopPropagation();
                     on_click();

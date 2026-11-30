@@ -1,26 +1,16 @@
-import {SearchTerm} from "./search-term";
 import {DeckCard} from "../../deck-card";
 import {Format} from "../../format";
+import {SearchTerm, SearchTermOperator} from "./search-term";
 
-export class FormatTerm extends SearchTerm {
-    constructor(public format: Format) {
-        super();
-    }
+export class FormatTerm extends SearchTerm<Format> {
+    static keys = ['f', 'format'];
+    static operators: SearchTermOperator[] = [':', '='];
 
-    static parse(term: string) {
-        const match = term.match(/^(f|format)[:=](?<value>.+)$/i);
-        if (match) {
-            const {value} = match.groups;
-            const format = Format.match(value);
-            if (format) return new FormatTerm(format);
-        }
+    static parse_value(value: string): Format {
+        return Format.match(value);
     }
 
     filter(card: DeckCard): boolean {
-        return card.is_legal(this.format);
-    }
-
-    to_string(): string {
-        return `f:${this.format}`;
+        return this.parity === card.is_legal(this.value);
     }
 }

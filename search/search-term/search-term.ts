@@ -1,10 +1,92 @@
-import {DeckCard} from "../../deck-card";
+import {SearchQuery} from "./search-query";
+import {is_nullish} from "../../value";
 
-export abstract class SearchTerm {
-    is_valid(): boolean {
-        return true;
+export type SearchTermOperator = ':' | '=' | '!=' | '<' | '>' | '<=' | '>=';
+
+export abstract class SearchTerm<T = any> extends SearchQuery {
+    static keys: string[];
+    static operators: SearchTermOperator[] = [':', '=', '!=', '<', '>', '<=', '>='];
+    static default_operator: SearchTermOperator = '=';
+
+    constructor(
+        public value: T,
+        public operator: SearchTermOperator = ':',
+        public parity: boolean = true,
+        public key?: string,
+    ) {
+        super();
+        this.key ??= (this.constructor as typeof SearchTerm).keys[0];
     }
 
-    abstract filter(card: DeckCard): boolean;
-    abstract to_string(bracket?: boolean): string;
+    current_operator(): SearchTermOperator {
+        return this.operator === ':'
+            ? (this.constructor as typeof SearchTerm).default_operator
+            : this.operator;
+    }
+
+    compare(card_value: T): boolean {
+        switch (this.current_operator()) {
+            case '=':
+                return card_value === this.value;
+            case '!=':
+                return card_value !== this.value;
+            case '<':
+                return card_value < this.value;
+            case '>':
+                return card_value > this.value;
+            case '<=':
+                return card_value <= this.value;
+            case '>=':
+                return card_value >= this.value;
+        }
+    }
+
+    value_string(): string {
+        return `${this.value}`;
+    }
+
+    to_string(): string {
+        return [
+            this.parity ? '' : '-',
+            this.key,
+            this.operator,
+            this.value_string(),
+        ].join('');
+    }
+
+    static parse(term: string): SearchQuery {
+        const regexp = new RegExp(
+            `^(?<negate>-)?(?<key>${
+                this.keys.join('|')
+            })(?<operator>${
+                this.operators.join('|')
+            })(?<value>.+)$`,
+            'i',
+        );
+
+        const match = term.match(regexp);
+        if (match) {
+            let {negate, key, operator, value} = match.groups;
+
+            value = this.parse_value(value);
+
+            if (!is_nullish(value)) {
+                 return new (this as any)(value, operator as SearchTermOperator, !negate, key);
+            }
+        }
+
+        return null;
+    }
+
+    static parse_value(value: string): any {
+        return null;
+    }
+
+    static strip_quotes(string: string): string {
+        const string_match = string.match(/^"(.+)"$/g)
+            ?? string.match(/^'(.+)'$/g)
+            ?? string.match(/^`(.+)`$/g);
+
+        return string_match?.[1] ?? string;
+    }
 }

@@ -4,6 +4,9 @@
     --theme-rgb: 0 255 191;
     --theme: rgb(var(--theme-rgb));
 
+    --highlight-rgb: 255 191 0;
+    --highlight: rgb(var(--highlight-rgb));
+
     --error-rgb: 255 63 0;
     --error: rgb(var(--error-rgb));
 
@@ -271,7 +274,7 @@ button:disabled {
     padding: 4px 8px;
     line-height: 16px;
     cursor: pointer;
-    transition-property: background-color, text-shadow;
+    transition-property: color, background-color, text-shadow;
 }
 
 .dropdown .option.selected {
@@ -469,7 +472,7 @@ button:disabled {
 }
 
 #card-panel[data-drop=search] .card-faces {
-    box-shadow: 0 0 2px 2px white, 0 0 8px 4px var(--theme);
+    box-shadow: 0 0 2px 2px white, 0 0 8px 4px var(--highlight);
 }
 
 #quantity-input {
@@ -477,7 +480,7 @@ button:disabled {
     text-align: center;
 }
 
-#delete-card {
+#card-panel button:first-of-type {
     margin-left: auto;
 }
 
@@ -1125,6 +1128,10 @@ body.dragging * {
 
 .card.select .card-faces {
     box-shadow: 0 0 2px 2px white, 0 0 8px 4px var(--theme);
+}
+
+.card.search-match .card-faces {
+    box-shadow: 0 0 2px 1px white, 0 0 8px 2px var(--highlight);
 }
 
 .face-shadow {

@@ -181,23 +181,18 @@ export class DeckView {
         );
     }
 
-    static focus(card: DeckCard) {
+    static add_card_class(card: DeckCard, class_name: string) {
         DeckView.card_views.get(card)
-            ?.forEach(element => element.classList.add('focus'));
+            ?.forEach(element => element.classList.add(class_name));
     }
 
-    static unfocus(card: DeckCard) {
+    static remove_card_class(card: DeckCard, class_name: string) {
         DeckView.card_views.get(card)
-            ?.forEach(element => element.classList.remove('focus'));
+            ?.forEach(element => element.classList.remove(class_name));
     }
 
-    static select(card: DeckCard) {
+    static toggle_card_class(card: DeckCard, class_name: string, value: boolean) {
         DeckView.card_views.get(card)
-            ?.forEach(element => element.classList.add('select'));
-    }
-
-    static deselect(card: DeckCard) {
-        DeckView.card_views.get(card)
-            ?.forEach(element => element.classList.remove('select'));
+            ?.forEach(element => element.classList.toggle(class_name, value));
     }
 }

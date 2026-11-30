@@ -31,7 +31,8 @@ export class Dropdown<T = any> {
         }, this.dropdown = HTML.div({
             id: `${attributes.id}-dropdown`,
             class: 'dropdown',
-        }, options.map(option => option.element = HTML.div({
+        }, options.map((option, i) => option.element = HTML.div({
+                id: `${attributes.id}-dropdown-option-${i}`,
                 class: [
                     'option',
                     option.discouraged && 'discouraged',

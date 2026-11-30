@@ -1896,6 +1896,13 @@ var init_face = __esm({
       faces() {
         return this.is_card() && this.card.card_faces?.map((face) => new _Face(this.card, face)) || [this];
       }
+      all_faces() {
+        const faces = [this];
+        if (this.is_card() && this.card.card_faces) {
+          faces.push(...this.card.card_faces.map((face) => new _Face(this.card, face)));
+        }
+        return faces;
+      }
       oracle_ids() {
         if (this.is_face() && this.face.oracle_id) {
           return [this.face.oracle_id];
@@ -2937,6 +2944,665 @@ var init_dragger = __esm({
   }
 });
 
+// ui/panel.ts
+var Panel;
+var init_panel = __esm({
+  "ui/panel.ts"() {
+    init_xml();
+    Panel = class {
+      static id;
+      static element() {
+        return HTML.div({ id: this.id });
+      }
+      static toggle(...args) {
+        if (this.element().classList.contains("collapsed")) {
+          this.open(...args);
+        } else {
+          this.close(...args);
+        }
+      }
+      static open(...args) {
+        this.element().classList.remove("collapsed");
+      }
+      static close(...args) {
+        this.element().classList.add("collapsed");
+      }
+    };
+  }
+});
+
+// search/search-term/search-query.ts
+var SearchQuery;
+var init_search_query = __esm({
+  "search/search-term/search-query.ts"() {
+    SearchQuery = class {
+      can_filter() {
+        return true;
+      }
+      toString() {
+        return this.to_string();
+      }
+    };
+  }
+});
+
+// search/search-term/intersection.ts
+var Intersection;
+var init_intersection = __esm({
+  "search/search-term/intersection.ts"() {
+    init_search_query();
+    Intersection = class _Intersection extends SearchQuery {
+      constructor(terms = []) {
+        super();
+        this.terms = terms;
+        this.terms = this.terms.flatMap((term) => term instanceof _Intersection ? term.terms : [term]);
+      }
+      terms;
+      static of(terms) {
+        terms = terms.filter(Boolean);
+        return terms.length > 1 ? new _Intersection(terms) : terms[0] ?? null;
+      }
+      can_filter() {
+        return this.terms.every((term) => term.can_filter());
+      }
+      filter(card) {
+        return this.terms.every((term) => term.filter(card));
+      }
+      to_string() {
+        return this.terms.map((term) => term.to_string(true)).join(" ");
+      }
+    };
+  }
+});
+
+// search/search-term/union.ts
+var Union;
+var init_union = __esm({
+  "search/search-term/union.ts"() {
+    init_search_query();
+    Union = class _Union extends SearchQuery {
+      constructor(terms = []) {
+        super();
+        this.terms = terms;
+        this.terms = this.terms.flatMap((term) => term instanceof _Union ? term.terms : [term]);
+      }
+      terms;
+      static of(terms) {
+        terms = terms.filter(Boolean);
+        return terms.length > 1 ? new _Union(terms) : terms[0] ?? null;
+      }
+      can_filter() {
+        return this.terms.every((term) => term.can_filter());
+      }
+      filter(card) {
+        return this.terms.some((term) => term.filter(card));
+      }
+      to_string(bracket = false) {
+        const string = this.terms.map((term) => term.to_string()).join(" or ");
+        return bracket && this.terms.length > 1 ? `(${string})` : string;
+      }
+    };
+  }
+});
+
+// search/search-term/search-term.ts
+var SearchTerm;
+var init_search_term = __esm({
+  "search/search-term/search-term.ts"() {
+    init_search_query();
+    init_value();
+    SearchTerm = class extends SearchQuery {
+      constructor(value, operator = ":", parity = true, key) {
+        super();
+        this.value = value;
+        this.operator = operator;
+        this.parity = parity;
+        this.key = key;
+        this.key ??= this.constructor.keys[0];
+      }
+      value;
+      operator;
+      parity;
+      key;
+      static keys;
+      static operators = [":", "=", "!=", "<", ">", "<=", ">="];
+      static default_operator = "=";
+      current_operator() {
+        return this.operator === ":" ? this.constructor.default_operator : this.operator;
+      }
+      compare(card_value) {
+        switch (this.current_operator()) {
+          case "=":
+            return card_value === this.value;
+          case "!=":
+            return card_value !== this.value;
+          case "<":
+            return card_value < this.value;
+          case ">":
+            return card_value > this.value;
+          case "<=":
+            return card_value <= this.value;
+          case ">=":
+            return card_value >= this.value;
+        }
+      }
+      value_string() {
+        return `${this.value}`;
+      }
+      to_string() {
+        return [
+          this.parity ? "" : "-",
+          this.key,
+          this.operator,
+          this.value_string()
+        ].join("");
+      }
+      static parse(term) {
+        const regexp = new RegExp(
+          `^(?<negate>-)?(?<key>${this.keys.join("|")})(?<operator>${this.operators.join("|")})(?<value>.+)$`,
+          "i"
+        );
+        const match = term.match(regexp);
+        if (match) {
+          let { negate, key, operator, value } = match.groups;
+          value = this.parse_value(value);
+          if (!is_nullish(value)) {
+            return new this(value, operator, !negate, key);
+          }
+        }
+        return null;
+      }
+      static parse_value(value) {
+        return null;
+      }
+      static strip_quotes(string) {
+        const string_match = string.match(/^"(.+)"$/g) ?? string.match(/^'(.+)'$/g) ?? string.match(/^`(.+)`$/g);
+        return string_match?.[1] ?? string;
+      }
+    };
+  }
+});
+
+// search/search-term/format-term.ts
+var FormatTerm;
+var init_format_term = __esm({
+  "search/search-term/format-term.ts"() {
+    init_format();
+    init_search_term();
+    FormatTerm = class extends SearchTerm {
+      static keys = ["f", "format"];
+      static operators = [":", "="];
+      static parse_value(value) {
+        return Format.match(value);
+      }
+      filter(card) {
+        return this.parity === card.is_legal(this.value);
+      }
+    };
+  }
+});
+
+// search/search-term/game-term.ts
+var GameTerm;
+var init_game_term = __esm({
+  "search/search-term/game-term.ts"() {
+    init_game();
+    init_search_term();
+    GameTerm = class extends SearchTerm {
+      static keys = ["game"];
+      static operators = [":", "="];
+      static parse_value(value) {
+        return Game.match(value);
+      }
+      filter(card) {
+        return this.parity === card.is_available(this.value);
+      }
+    };
+  }
+});
+
+// search/search-term/color-term.ts
+var ColorTerm;
+var init_color_term = __esm({
+  "search/search-term/color-term.ts"() {
+    init_color_set();
+    init_search_term();
+    ColorTerm = class extends SearchTerm {
+      static keys = ["c", "color"];
+      static default_operator = ">=";
+      static parse_value(value) {
+        value = value.replaceAll(/[^0-9A-Z]/gi, "");
+        if (value.match(/^[0-5]$/)) {
+          return Number.parseInt(value);
+        } else {
+          return ColorSet.from_name(value);
+        }
+      }
+      color_sets(card) {
+        return card.all_faces().map((face) => face.colors());
+      }
+      filter(card) {
+        return this.color_sets(card).some((colors) => {
+          if (typeof this.value === "number") {
+            return this.parity === this.compare(colors.size);
+          } else {
+            return this.parity === {
+              "=": colors === this.value,
+              "!=": colors !== this.value,
+              "<": colors.within(this.value) && colors !== this.value,
+              ">": colors.contains(this.value) && colors !== this.value,
+              "<=": colors.within(this.value),
+              ">=": colors.contains(this.value)
+            }[this.current_operator()];
+          }
+        });
+      }
+    };
+  }
+});
+
+// search/search-term/color-identity-term.ts
+var ColorIdentityTerm;
+var init_color_identity_term = __esm({
+  "search/search-term/color-identity-term.ts"() {
+    init_color_term();
+    ColorIdentityTerm = class extends ColorTerm {
+      static keys = ["id", "identity"];
+      static default_operator = "<=";
+      color_sets(card) {
+        return [card.color_identity()];
+      }
+    };
+  }
+});
+
+// search/search-term/negated-term.ts
+var NegatedTerm;
+var init_negated_term = __esm({
+  "search/search-term/negated-term.ts"() {
+    init_search_query();
+    NegatedTerm = class extends SearchQuery {
+      constructor(term) {
+        super();
+        this.term = term;
+      }
+      term;
+      can_filter() {
+        return this.term.can_filter();
+      }
+      filter(card) {
+        return !this.term.filter(card);
+      }
+      to_string(bracket) {
+        return `-${this.term.to_string(bracket)}`;
+      }
+    };
+  }
+});
+
+// search/search-term/regexp-term.ts
+var RegexpTerm;
+var init_regexp_term = __esm({
+  "search/search-term/regexp-term.ts"() {
+    init_search_term();
+    RegexpTerm = class extends SearchTerm {
+      static operators = [":", "="];
+      static parse_value(value) {
+        console.log("VALUE: ", value);
+        const regexp_match = value.match(/^\/(.+)\/$/g);
+        if (regexp_match) {
+          console.log(regexp_match);
+          return new RegExp(regexp_match[1], "gi");
+        }
+        return this.strip_quotes(value).toLowerCase();
+      }
+    };
+  }
+});
+
+// search/search-term/type-term.ts
+var TypeTerm;
+var init_type_term = __esm({
+  "search/search-term/type-term.ts"() {
+    init_regexp_term();
+    TypeTerm = class extends RegexpTerm {
+      static keys = ["t", "type"];
+      filter(card) {
+        return this.parity === (this.value instanceof RegExp ? this.value.test(card.card.type_line) : card.card.type_line.toLowerCase().includes(this.value));
+      }
+    };
+  }
+});
+
+// search/search-term/name-term.ts
+var NameTerm;
+var init_name_term = __esm({
+  "search/search-term/name-term.ts"() {
+    init_regexp_term();
+    NameTerm = class _NameTerm extends RegexpTerm {
+      constructor(value, operator = ":", parity = true, key, exact = false) {
+        super(value, operator, parity, key);
+        this.value = value;
+        this.operator = operator;
+        this.parity = parity;
+        this.key = key;
+        this.exact = exact;
+      }
+      value;
+      operator;
+      parity;
+      key;
+      exact;
+      static keys = ["name"];
+      filter(card) {
+        return this.parity === Object.keys(card.name_face_map()).some((name) => this.value instanceof RegExp ? this.value.test(name) : this.exact ? name.toLowerCase() === this.value : name.toLowerCase().includes(this.value));
+      }
+      static parse_naked(term) {
+        const match = term.match(new RegExp(`^(?<negate>-)?(?<exact>!)?(?<value>.+)$`, "i"));
+        return new _NameTerm(
+          this.parse_value(match.groups.value),
+          void 0,
+          !match.groups.negate,
+          void 0,
+          Boolean(match.groups.exact)
+        );
+      }
+    };
+  }
+});
+
+// search/search-term/unknown-term.ts
+var UnknownTerm;
+var init_unknown_term = __esm({
+  "search/search-term/unknown-term.ts"() {
+    init_search_term();
+    UnknownTerm = class extends SearchTerm {
+      static keys = [".+"];
+      can_filter() {
+        return false;
+      }
+      filter(card) {
+        return false;
+      }
+      static parse_value(value) {
+        return value;
+      }
+    };
+  }
+});
+
+// search/search-term/set-term.ts
+var SetTerm;
+var init_set_term = __esm({
+  "search/search-term/set-term.ts"() {
+    init_search_term();
+    init_api();
+    SetTerm = class extends SearchTerm {
+      static keys = ["s", "set", "e", "edition"];
+      static operators = [":", "="];
+      static parse_value(value) {
+        return API.SETS.normalise(this.strip_quotes(value));
+      }
+      filter(card) {
+        return this.parity === this.compare(card.card.set);
+      }
+    };
+  }
+});
+
+// search/search-parser.ts
+var SearchParser;
+var init_search_parser = __esm({
+  "search/search-parser.ts"() {
+    init_intersection();
+    init_union();
+    init_format_term();
+    init_game_term();
+    init_color_identity_term();
+    init_negated_term();
+    init_color_term();
+    init_type_term();
+    init_name_term();
+    init_unknown_term();
+    init_set_term();
+    SearchParser = class _SearchParser {
+      static parse(query) {
+        const tokens = _SearchParser.tokenise(query);
+        return _SearchParser.parse_tokens(tokens);
+      }
+      static tokenise(query) {
+        return [...query.matchAll(new RegExp([
+          "-?\\(",
+          "\\)",
+          "(-?[a-z]+(!=|<=|>=|[:=<>]))?(\"[^\"]*\"|'[^']*'|`[^`]*`|\\\\/([^\\\\\\\\/]|\\\\\\\\.)*\\\\/)",
+          "\\S*[^\\s()]"
+        ].join("|"), "gi"))].map((match) => match[0]);
+      }
+      static parse_tokens(tokens) {
+        let query = [];
+        let token;
+        parsing:
+          while (token = tokens.shift()) {
+            switch (token.toLowerCase()) {
+              case "(":
+                query.push(_SearchParser.parse_tokens(tokens));
+                break;
+              case "-(":
+                query.push(new NegatedTerm(_SearchParser.parse_tokens(tokens)));
+                break;
+              case ")":
+                break parsing;
+              case "and":
+                break;
+              case "or":
+                return Union.of([
+                  Intersection.of(query),
+                  _SearchParser.parse_tokens(tokens)
+                ]);
+              default:
+                query.push(_SearchParser.parse_term(token));
+            }
+          }
+        return Intersection.of(query);
+      }
+      static parse_term(term) {
+        for (const Term of [
+          ColorTerm,
+          ColorIdentityTerm,
+          FormatTerm,
+          GameTerm,
+          NameTerm,
+          SetTerm,
+          TypeTerm,
+          UnknownTerm
+        ]) {
+          const search_term = Term.parse(term);
+          if (search_term) return search_term;
+        }
+        return NameTerm.parse_naked(term);
+      }
+    };
+  }
+});
+
+// ui/search/search.ts
+var Search;
+var init_search = __esm({
+  "ui/search/search.ts"() {
+    init_xml();
+    init_api();
+    init_deck_card();
+    init_card_view();
+    init_text();
+    init_panel();
+    init_deck();
+    init_deck_add_card();
+    init_search_parser();
+    init_deck_view();
+    init_intersection();
+    init_format_term();
+    init_game_term();
+    init_color_identity_term();
+    Search = class _Search extends Panel {
+      static id = "search-results";
+      static HISTORY = /* @__PURE__ */ new Set();
+      static HISTORY_INDEX = 0;
+      static CURRENT_VALUE = "";
+      static RUNNING_QUERY = null;
+      static CURRENT_QUERY = null;
+      static initialise() {
+        HTML.button({
+          id: "search-collapse",
+          onclick: () => this.toggle()
+        });
+        HTML.form({
+          id: "search-form",
+          onsubmit: (_, event) => {
+            event.preventDefault();
+            this.run(HTML.input({ id: "search-query" }).value);
+          }
+        });
+        HTML.button({
+          id: "search-reset",
+          onclick: () => this.reset()
+        });
+        HTML.button({
+          id: "search-clear",
+          onclick: () => this.clear()
+        });
+        HTML.input({
+          id: "search-results",
+          onwheel: (input, event) => {
+            if (event.deltaX === 0) {
+              input.scrollLeft += event.deltaY;
+              event.preventDefault();
+            }
+          }
+        });
+      }
+      static reset() {
+        HTML.input({ id: "search-query", value: this.default_query() + " " });
+        this.update_current_query(null);
+      }
+      static clear() {
+        HTML.input({ id: "search-query", value: "" });
+        this.update_current_query(null);
+      }
+      static open() {
+        HTML.button({ id: "search-collapse" }, "-");
+        super.open();
+      }
+      static close() {
+        HTML.button({ id: "search-collapse" }, "+");
+        super.close();
+      }
+      static default_query() {
+        const query = new Intersection();
+        if (Deck.CURRENT.format) {
+          query.terms.push(new FormatTerm(Deck.CURRENT.format));
+        }
+        if (Deck.CURRENT.game) {
+          query.terms.push(new GameTerm(Deck.CURRENT.game));
+        }
+        const color_id = Deck.CURRENT.color_identity();
+        if (color_id) {
+          query.terms.push(new ColorIdentityTerm(color_id));
+        }
+        return query.to_string();
+      }
+      static async run(query) {
+        query = query.replaceAll(/^\s+|\s+$/g, "").replaceAll(/\s+/g, " ");
+        HTML.input({ id: "search-query", value: query });
+        if (!query) {
+          this.clear();
+          return;
+        }
+        this.HISTORY.delete(query);
+        this.HISTORY.add(query);
+        this.HISTORY_INDEX = 1;
+        HTML.input({
+          id: "search-query",
+          oninput: (input) => {
+            this.HISTORY_INDEX = 0;
+            this.CURRENT_VALUE = input.value;
+          },
+          onkeydown: (input, event) => {
+            switch (event.key) {
+              case "ArrowUp":
+                if (this.HISTORY_INDEX < this.HISTORY.size) {
+                  this.HISTORY_INDEX++;
+                  input.value = [...this.HISTORY][this.HISTORY.size - this.HISTORY_INDEX];
+                }
+                event.preventDefault();
+                return;
+              case "ArrowDown":
+                if (this.HISTORY_INDEX > 0) {
+                  this.HISTORY_INDEX--;
+                  input.value = [...this.HISTORY][this.HISTORY.size - this.HISTORY_INDEX] ?? this.CURRENT_VALUE;
+                }
+                event.preventDefault();
+                return;
+            }
+          }
+        });
+        this.open();
+        this.element().scrollTo({ left: 0, behavior: "smooth" });
+        HTML.div({ id: "search-status" }, "Searching...");
+        HTML.div({ id: "search-results", class: "searching" }, HTML.div(
+          { class: "groups" },
+          [...Array(Math.max(Math.ceil(window.innerWidth / 208), 3))].map(
+            (_, i) => HTML.div({
+              id: `search-stack-${i}`,
+              class: "stack",
+              style: { "animation_delay": `${i * 0.2}s` }
+            }, [])
+          )
+        ));
+        this.update_current_query(SearchParser.parse(query));
+        _Search.RUNNING_QUERY = query;
+        const card_list = await API.card_search(query);
+        if (_Search.RUNNING_QUERY !== query) return;
+        if (card_list) {
+          HTML.div({ id: "search-status" }, `Found ${count_plural(card_list.total_cards, "card")}`);
+          HTML.div({ id: "search-results", class: [] }, HTML.div(
+            { class: "groups" },
+            card_list.data.map((card) => DeckCard.from_card(card)).map((card, i) => HTML.div(
+              { id: `search-stack-${i}`, class: "stack" },
+              CardView.render(card, `search-result-${i}`, {
+                location: "search",
+                on_click: () => DeckAddCard.do(
+                  Deck.CURRENT,
+                  DeckCard.from_card(card.card),
+                  null,
+                  (new_card, existing_card) => existing_card.card?.id === new_card.card?.id
+                ),
+                on_drag: () => {
+                }
+              })
+            ))
+          ));
+        } else {
+          this.close();
+          HTML.div({ id: "search-status" }, "No cards found");
+          HTML.div({ id: "search-results", class: [] }, []);
+        }
+      }
+      static update_current_query(query) {
+        console.log(query);
+        console.log(query?.to_string());
+        this.CURRENT_QUERY = query?.can_filter() ? query : null;
+        Deck.CURRENT.forEach((card) => {
+          DeckView.toggle_card_class(
+            card,
+            "search-match",
+            this.CURRENT_QUERY?.filter(card) ?? false
+          );
+        });
+      }
+    };
+  }
+});
+
 // ui/card-view.ts
 var CardView;
 var init_card_view = __esm({
@@ -2947,6 +3613,7 @@ var init_card_view = __esm({
     init_card_panel();
     init_language();
     init_dragger();
+    init_search();
     CardView = class {
       static render(card, id = null, options = {}) {
         const {
@@ -2975,6 +3642,9 @@ var init_card_view = __esm({
           }
           if (Dragger.dragging && Dragger.card === card) {
             card_class.add("dragged");
+          }
+          if (Search.CURRENT_QUERY?.filter(card)) {
+            card_class.add("search-match");
           }
         }
         const faces = [];
@@ -3161,8 +3831,8 @@ var init_card_view = __esm({
               tilt.style.setProperty("--cursor-x", `${dx}`);
               tilt.style.setProperty("--cursor-y", `${dy}`);
             },
-            onpointerenter: location === "deck" && (() => DeckView.focus(card)),
-            onpointerleave: location === "deck" && (() => DeckView.unfocus(card)),
+            onpointerenter: location === "deck" && (() => DeckView.add_card_class(card, "focus")),
+            onpointerleave: location === "deck" && (() => DeckView.remove_card_class(card, "focus")),
             onclick: on_click && ((_, event) => {
               event.stopPropagation();
               on_click();
@@ -4029,33 +4699,6 @@ var init_type_primary = __esm({
   }
 });
 
-// ui/panel.ts
-var Panel;
-var init_panel = __esm({
-  "ui/panel.ts"() {
-    init_xml();
-    Panel = class {
-      static id;
-      static element() {
-        return HTML.div({ id: this.id });
-      }
-      static toggle(...args) {
-        if (this.element().classList.contains("collapsed")) {
-          this.open(...args);
-        } else {
-          this.close(...args);
-        }
-      }
-      static open(...args) {
-        this.element().classList.remove("collapsed");
-      }
-      static close(...args) {
-        this.element().classList.add("collapsed");
-      }
-    };
-  }
-});
-
 // ui/dropdown.ts
 var Dropdown;
 var init_dropdown = __esm({
@@ -4076,7 +4719,8 @@ var init_dropdown = __esm({
         }, this.dropdown = HTML.div({
           id: `${attributes.id}-dropdown`,
           class: "dropdown"
-        }, options.map((option) => option.element = HTML.div({
+        }, options.map((option, i) => option.element = HTML.div({
+          id: `${attributes.id}-dropdown-option-${i}`,
           class: [
             "option",
             option.discouraged && "discouraged",
@@ -4084,8 +4728,8 @@ var init_dropdown = __esm({
             option.input_value === attributes.value && "selected"
           ],
           onclick: !option.disabled && (() => this.select(option))
-        }, option.label.split(" // ").flatMap((part, i) => [
-          i > 0 && " // ",
+        }, option.label.split(" // ").flatMap((part, i2) => [
+          i2 > 0 && " // ",
           HTML.span(
             { lang: Language.detect_font(part)?.code() },
             part
@@ -4405,445 +5049,6 @@ var init_deck_panel = __esm({
   }
 });
 
-// search/search-term/search-term.ts
-var SearchTerm;
-var init_search_term = __esm({
-  "search/search-term/search-term.ts"() {
-    SearchTerm = class {
-      is_valid() {
-        return true;
-      }
-    };
-  }
-});
-
-// search/search-term/intersection.ts
-var Intersection;
-var init_intersection = __esm({
-  "search/search-term/intersection.ts"() {
-    init_search_term();
-    Intersection = class _Intersection extends SearchTerm {
-      constructor(terms = []) {
-        super();
-        this.terms = terms;
-        this.terms = this.terms.flatMap((term) => term instanceof _Intersection ? term.terms : [term]);
-      }
-      terms;
-      static of(terms) {
-        terms = terms.filter(Boolean);
-        return terms.length > 1 ? new _Intersection(terms) : terms[0] ?? null;
-      }
-      is_valid() {
-        return this.terms.every((term) => term.is_valid());
-      }
-      filter(card) {
-        return this.terms.every((term) => term.filter(card));
-      }
-      to_string() {
-        return this.terms.map((term) => term.to_string(true)).join(" ");
-      }
-    };
-  }
-});
-
-// search/search-term/union.ts
-var Union;
-var init_union = __esm({
-  "search/search-term/union.ts"() {
-    init_search_term();
-    Union = class _Union extends SearchTerm {
-      constructor(terms = []) {
-        super();
-        this.terms = terms;
-        this.terms = this.terms.flatMap((term) => term instanceof _Union ? term.terms : [term]);
-      }
-      terms;
-      static of(terms) {
-        terms = terms.filter(Boolean);
-        return terms.length > 1 ? new _Union(terms) : terms[0] ?? null;
-      }
-      is_valid() {
-        return this.terms.every((term) => term.is_valid());
-      }
-      filter(card) {
-        return this.terms.some((term) => term.filter(card));
-      }
-      to_string(bracket = false) {
-        const string = this.terms.map((term) => term.to_string()).join(" or ");
-        return bracket && this.terms.length > 1 ? `(${string})` : string;
-      }
-    };
-  }
-});
-
-// search/search-term/unknown-term.ts
-var UnknownTerm;
-var init_unknown_term = __esm({
-  "search/search-term/unknown-term.ts"() {
-    init_search_term();
-    UnknownTerm = class extends SearchTerm {
-      constructor(term) {
-        super();
-        this.term = term;
-      }
-      term;
-      is_valid() {
-        return false;
-      }
-      filter(card) {
-        return false;
-      }
-      to_string() {
-        return this.term;
-      }
-    };
-  }
-});
-
-// search/search-term/format-term.ts
-var FormatTerm;
-var init_format_term = __esm({
-  "search/search-term/format-term.ts"() {
-    init_search_term();
-    init_format();
-    FormatTerm = class _FormatTerm extends SearchTerm {
-      constructor(format2) {
-        super();
-        this.format = format2;
-      }
-      format;
-      static parse(term) {
-        const match = term.match(/^(f|format)[:=](?<value>.+)$/i);
-        if (match) {
-          const { value } = match.groups;
-          const format2 = Format.match(value);
-          if (format2) return new _FormatTerm(format2);
-        }
-      }
-      filter(card) {
-        return card.is_legal(this.format);
-      }
-      to_string() {
-        return `f:${this.format}`;
-      }
-    };
-  }
-});
-
-// search/search-term/game-term.ts
-var GameTerm;
-var init_game_term = __esm({
-  "search/search-term/game-term.ts"() {
-    init_search_term();
-    init_game();
-    GameTerm = class _GameTerm extends SearchTerm {
-      constructor(game) {
-        super();
-        this.game = game;
-      }
-      game;
-      static parse(term) {
-        const match = term.match(/^game[:=](?<value>.+)$/i);
-        if (match) {
-          const { value } = match.groups;
-          const game = Game.match(value);
-          if (game) return new _GameTerm(game);
-        }
-      }
-      filter(card) {
-        return card.is_available(this.game);
-      }
-      to_string() {
-        return `game:${this.game}`;
-      }
-    };
-  }
-});
-
-// search/search-term/color-identity-term.ts
-var ColorIdentityTerm;
-var init_color_identity_term = __esm({
-  "search/search-term/color-identity-term.ts"() {
-    init_search_term();
-    init_color_set();
-    ColorIdentityTerm = class _ColorIdentityTerm extends SearchTerm {
-      constructor(op = ":", value) {
-        super();
-        this.op = op;
-        this.value = value;
-      }
-      op;
-      value;
-      static parse(term) {
-        const match = term.match(/^(id|identity)(?<op>!=|<=|>=|[:=<>])(?<value>.+)$/i);
-        if (match) {
-          let { op, value } = match.groups;
-          value = value.replaceAll(/[^0-9A-Z]/gi, "");
-          if (value.match(/^[0-5]$/)) {
-            const num = Number.parseInt(value);
-            return new _ColorIdentityTerm(op, num);
-          } else {
-            const id = ColorSet.from_name(value);
-            return id ? new _ColorIdentityTerm(op, id) : null;
-          }
-        }
-      }
-      filter(card) {
-        if (typeof this.value === "number") {
-          switch (this.op) {
-            case ":":
-            case "=":
-              return card.color_identity().size === this.value;
-            case "!=":
-              return card.color_identity().size !== this.value;
-            case "<":
-              return card.color_identity().size < this.value;
-            case ">":
-              return card.color_identity().size > this.value;
-            case "<=":
-              return card.color_identity().size <= this.value;
-            case ">=":
-              return card.color_identity().size >= this.value;
-          }
-        } else {
-          switch (this.op) {
-            case ":":
-              return card.color_identity().within(this.value);
-            case "=":
-              return card.color_identity() === this.value;
-            case "!=":
-              return card.color_identity() !== this.value;
-            case "<":
-              return card.color_identity().within(this.value) && card.color_identity() !== this.value;
-            case ">":
-              return card.color_identity().contains(this.value) && card.color_identity() !== this.value;
-            case "<=":
-              return card.color_identity().within(this.value);
-            case ">=":
-              return card.color_identity().contains(this.value);
-          }
-        }
-      }
-      to_string() {
-        return `id:${this.value}`;
-      }
-    };
-  }
-});
-
-// search/search-parser.ts
-var SearchParser;
-var init_search_parser = __esm({
-  "search/search-parser.ts"() {
-    init_intersection();
-    init_union();
-    init_unknown_term();
-    init_format_term();
-    init_game_term();
-    init_color_identity_term();
-    SearchParser = class _SearchParser {
-      static parse(query) {
-        const tokens = _SearchParser.tokenise(query);
-        return _SearchParser.parse_tokens(tokens);
-      }
-      static tokenise(query) {
-        return [...query.matchAll(new RegExp([
-          "\\(",
-          "\\)",
-          "(-?[a-z]+(!=|<=|>=|[:=<>]))?(\"[^\"]*\"|'[^']*'|`[^`]*`|\\\\/([^\\\\\\\\/]|\\\\\\\\.)*\\\\/)",
-          "\\S*[^\\s()]"
-        ].join("|"), "gi"))].map((match) => match[0]);
-      }
-      static parse_tokens(tokens) {
-        let terms = [];
-        let token;
-        parsing:
-          while (token = tokens.shift()) {
-            switch (token.toLowerCase()) {
-              case "(":
-                terms.push(_SearchParser.parse_tokens(tokens));
-                break;
-              case ")":
-                break parsing;
-              case "and":
-                break;
-              case "or":
-                const previous = Intersection.of(terms);
-                const next = _SearchParser.parse_tokens(tokens);
-                return Union.of([previous, next]);
-              default:
-                terms.push(_SearchParser.parse_term(token));
-            }
-          }
-        return Intersection.of(terms);
-      }
-      static parse_term(term) {
-        for (const Term of [
-          ColorIdentityTerm,
-          FormatTerm,
-          GameTerm
-        ]) {
-          const search_term = Term.parse(term);
-          if (search_term) return search_term;
-        }
-        return new UnknownTerm(term);
-      }
-    };
-  }
-});
-
-// ui/search/search.ts
-var Search;
-var init_search = __esm({
-  "ui/search/search.ts"() {
-    init_xml();
-    init_api();
-    init_deck_card();
-    init_card_view();
-    init_text();
-    init_panel();
-    init_deck();
-    init_deck_add_card();
-    init_search_parser();
-    init_deck_view();
-    Search = class _Search extends Panel {
-      static id = "search-results";
-      static HISTORY = /* @__PURE__ */ new Set();
-      static HISTORY_INDEX = 0;
-      static CURRENT_VALUE = "";
-      static RUNNING_QUERY = null;
-      static initialise() {
-        HTML.button({
-          id: "search-collapse",
-          onclick: () => this.toggle()
-        });
-        HTML.form({
-          id: "search-form",
-          onsubmit: (_, event) => {
-            event.preventDefault();
-            this.run(HTML.input({ id: "search-query" }).value);
-          }
-        });
-        HTML.button({
-          id: "search-clear",
-          onclick: () => HTML.input({ id: "search-query", value: "" })
-        });
-        HTML.input({
-          id: "search-results",
-          onwheel: (input, event) => {
-            if (event.deltaX === 0) {
-              input.scrollLeft += event.deltaY;
-              event.preventDefault();
-            }
-          }
-        });
-      }
-      static open() {
-        HTML.button({ id: "search-collapse" }, "-");
-        super.open();
-      }
-      static close() {
-        HTML.button({ id: "search-collapse" }, "+");
-        super.close();
-      }
-      static async run(query) {
-        query = query.replaceAll(/^\s+|\s+$/g, "").replaceAll(/\s+/g, " ");
-        HTML.input({ id: "search-query", value: query });
-        if (!query) return;
-        this.HISTORY.delete(query);
-        this.HISTORY.add(query);
-        this.HISTORY_INDEX = 1;
-        HTML.input({
-          id: "search-query",
-          oninput: (input) => {
-            this.HISTORY_INDEX = 0;
-            this.CURRENT_VALUE = input.value;
-          },
-          onkeydown: (input, event) => {
-            switch (event.key) {
-              case "ArrowUp":
-                if (this.HISTORY_INDEX < this.HISTORY.size) {
-                  this.HISTORY_INDEX++;
-                  input.value = [...this.HISTORY][this.HISTORY.size - this.HISTORY_INDEX];
-                }
-                event.preventDefault();
-                return;
-              case "ArrowDown":
-                if (this.HISTORY_INDEX > 0) {
-                  this.HISTORY_INDEX--;
-                  input.value = [...this.HISTORY][this.HISTORY.size - this.HISTORY_INDEX] ?? this.CURRENT_VALUE;
-                }
-                event.preventDefault();
-                return;
-            }
-          }
-        });
-        this.open();
-        this.element().scrollTo({ left: 0, behavior: "smooth" });
-        HTML.div({ id: "search-status" }, "Searching...");
-        HTML.div({ id: "search-results", class: "searching" }, HTML.div(
-          { class: "groups" },
-          [...Array(Math.max(Math.ceil(window.innerWidth / 208), 3))].map(
-            (_, i) => HTML.div({
-              id: `search-stack-${i}`,
-              class: "stack",
-              style: { "animation_delay": `${i * 0.2}s` }
-            }, [])
-          )
-        ));
-        if (Deck.CURRENT.format) {
-          query += ` format:${Deck.CURRENT.format}`;
-        }
-        if (Deck.CURRENT.game) {
-          query += ` game:${Deck.CURRENT.game}`;
-        }
-        const color_id = Deck.CURRENT.color_identity();
-        if (color_id) {
-          query += ` id:${color_id.code()}`;
-        }
-        const term = SearchParser.parse(query);
-        console.log(term, term.to_string());
-        Deck.CURRENT.forEach((card) => {
-          if (term?.is_valid() && term.filter(card)) {
-            console.log(`\u2705 ${card.name}`);
-            DeckView.focus(card);
-          } else {
-            if (term?.is_valid()) console.log(`\u274C ${card.name}`);
-            DeckView.unfocus(card);
-          }
-        });
-        _Search.RUNNING_QUERY = query;
-        const card_list = await API.card_search(query);
-        if (_Search.RUNNING_QUERY !== query) return;
-        if (card_list) {
-          HTML.div({ id: "search-status" }, `Found ${count_plural(card_list.total_cards, "card")}`);
-          HTML.div({ id: "search-results", class: [] }, HTML.div(
-            { class: "groups" },
-            card_list.data.map((card) => DeckCard.from_card(card)).map((card, i) => HTML.div(
-              { id: `search-stack-${i}`, class: "stack" },
-              CardView.render(card, `search-result-${i}`, {
-                location: "search",
-                on_click: () => DeckAddCard.do(
-                  Deck.CURRENT,
-                  DeckCard.from_card(card.card),
-                  null,
-                  (new_card, existing_card) => existing_card.card?.id === new_card.card?.id
-                ),
-                on_drag: () => {
-                }
-              })
-            ))
-          ));
-        } else {
-          this.close();
-          HTML.div({ id: "search-status" }, "No cards found");
-          HTML.div({ id: "search-results", class: [] }, []);
-        }
-      }
-    };
-  }
-});
-
 // history/card-edit-name.ts
 var CardEditName, RevertCardName;
 var init_card_edit_name = __esm({
@@ -4871,7 +5076,7 @@ var init_card_edit_name = __esm({
       }
       execute() {
         const { card, name, face_id, name_key } = this;
-        this.reset_card = !card.selectable_names()[name];
+        this.reset_card = !card.name_face_map()[name];
         this.old_values = {
           name: card.name,
           set: card.set,
@@ -4965,6 +5170,9 @@ var init_card_panel = __esm({
     init_deck();
     init_deck_delete_card();
     init_card_edit_fields();
+    init_intersection();
+    init_name_term();
+    init_set_term();
     CardPanel = class _CardPanel extends Panel {
       static id = "card-panel";
       static SELECTED = null;
@@ -4982,8 +5190,8 @@ var init_card_panel = __esm({
         });
       }
       static open(card) {
-        DeckView.deselect(this.SELECTED);
-        DeckView.select(card);
+        DeckView.remove_card_class(this.SELECTED, "select");
+        DeckView.add_card_class(card, "select");
         this.SELECTED = card;
         if (window.innerWidth < 848) {
           DeckPanel.close();
@@ -5028,7 +5236,7 @@ var init_card_panel = __esm({
             lang: Language.detect_font(card.name)?.code()
           },
           ({ label, value }) => CardEditName.do(card, label, value.face_id, value.name_key),
-          Object.entries(card.selectable_names()).map(([name, face]) => ({
+          Object.entries(card.name_face_map()).map(([name, face]) => ({
             label: name,
             value: face
           }))
@@ -5084,6 +5292,15 @@ var init_card_panel = __esm({
             value: language
           }))
         );
+        this.language_search(card).then((languages) => {
+          if (card === this.SELECTED) {
+            Language.all().forEach((language, i) => {
+              if (!languages[language.code()]) {
+                HTML.div({ id: `language-input-dropdown-option-${i}` }).classList.add("discouraged");
+              }
+            });
+          }
+        });
         new Dropdown(
           {
             id: "finish-input",
@@ -5136,9 +5353,52 @@ var init_card_panel = __esm({
         });
       }
       static close() {
-        DeckView.deselect(this.SELECTED);
+        DeckView.remove_card_class(this.SELECTED, "select");
         this.SELECTED = null;
         super.close();
+      }
+      static async language_search(card) {
+        if (!card.name) return {};
+        let query = "";
+        if (card.name && !card.collector_number) {
+          const name = card.card_name("name").replace(/^(.+) \/\/ \1$/, "$1");
+          query += card.card ? `!"${name}"` : name;
+        }
+        if (card.set) {
+          query += ` s:${card.set}`;
+          if (card.collector_number) {
+            query += ` cn:${card.collector_number}`;
+          }
+        }
+        query += ` lang:any`;
+        query += " unique:prints";
+        const card_list = await API.card_search(query);
+        const languages = {};
+        card_list?.data.forEach((card2) => languages[card2.lang] = true);
+        return languages;
+      }
+      static language_query(card) {
+        const query = new Intersection();
+        if (card.name && !card.collector_number) {
+          const name = card.card_name("name");
+          if (card.card) {
+            query.terms.push(new NameTerm(
+              name.replace(/^(.+) \/\/ \1$/, "$1"),
+              void 0,
+              void 0,
+              void 0,
+              true
+            ));
+          } else {
+            name.split(/\s+/g).forEach((word) => {
+              query.terms.push(new NameTerm(word));
+            });
+          }
+        }
+        if (card.set) {
+          query.terms.push(new SetTerm(card.set));
+        }
+        return query.to_string();
       }
     };
   }
@@ -5858,17 +6118,14 @@ var init_deck_view = __esm({
           )
         );
       }
-      static focus(card) {
-        _DeckView.card_views.get(card)?.forEach((element) => element.classList.add("focus"));
+      static add_card_class(card, class_name) {
+        _DeckView.card_views.get(card)?.forEach((element) => element.classList.add(class_name));
       }
-      static unfocus(card) {
-        _DeckView.card_views.get(card)?.forEach((element) => element.classList.remove("focus"));
+      static remove_card_class(card, class_name) {
+        _DeckView.card_views.get(card)?.forEach((element) => element.classList.remove(class_name));
       }
-      static select(card) {
-        _DeckView.card_views.get(card)?.forEach((element) => element.classList.add("select"));
-      }
-      static deselect(card) {
-        _DeckView.card_views.get(card)?.forEach((element) => element.classList.remove("select"));
+      static toggle_card_class(card, class_name, value) {
+        _DeckView.card_views.get(card)?.forEach((element) => element.classList.toggle(class_name, value));
       }
     };
   }
@@ -6151,7 +6408,7 @@ var init_deck_card = __esm({
           }
           if (this.name) {
             let max_similarity = 0;
-            Object.entries(this.selectable_names()).forEach(([name, { face_id, name_key }]) => {
+            Object.entries(this.name_face_map()).forEach(([name, { face_id, name_key }]) => {
               const target = face_id === null ? this.name : this.name.split(/\s+\/+\s+/g)[0];
               const similarity = name === target ? 1 : trigram(
                 normalise(name, null, /[^\s\d\p{L}]/giu),
@@ -6234,7 +6491,7 @@ var init_deck_card = __esm({
       all_names(key = this.display_name_key) {
         return this.card_name(key)?.split(/\s+\/+\s+/g) ?? [];
       }
-      selectable_names() {
+      name_face_map() {
         const names = {};
         [
           "name",

@@ -16,6 +16,9 @@ import {CardEditName} from "../../history/card-edit-name";
 import {Deck} from "../../deck";
 import {DeckDeleteCard} from "../../history/deck-delete-card";
 import {CardEditFields} from "../../history/card-edit-fields";
+import {Intersection} from "../../search/search-term/intersection";
+import {NameTerm} from "../../search/search-term/name-term";
+import {SetTerm} from "../../search/search-term/set-term";
 
 export class CardPanel extends Panel {
     static id: string = 'card-panel';
@@ -37,8 +40,8 @@ export class CardPanel extends Panel {
     }
 
     static open(card: DeckCard): void {
-        DeckView.deselect(this.SELECTED);
-        DeckView.select(card);
+        DeckView.remove_card_class(this.SELECTED, 'select');
+        DeckView.add_card_class(card, 'select');
         this.SELECTED = card;
         if (window.innerWidth < 848) {
             DeckPanel.close();
@@ -90,7 +93,7 @@ export class CardPanel extends Panel {
                 lang: Language.detect_font(card.name)?.code(),
             },
             ({label, value}) => CardEditName.do(card, label, value.face_id, value.name_key),
-            Object.entries(card.selectable_names()).map(([name, face]) => ({
+            Object.entries(card.name_face_map()).map(([name, face]) => ({
                 label: name,
                 value: face,
             })),
@@ -156,6 +159,19 @@ export class CardPanel extends Panel {
                 })),
         );
 
+        this.language_search(card)
+            .then(languages => {
+                if (card === this.SELECTED) {
+                    Language.all()
+                        .forEach((language, i) => {
+                            if (!languages[language.code()]) {
+                                HTML.div({id: `language-input-dropdown-option-${i}`})
+                                    .classList.add('discouraged');
+                            }
+                        });
+                }
+            });
+
         new Dropdown(
             {
                 id: 'finish-input',
@@ -216,8 +232,65 @@ export class CardPanel extends Panel {
     }
 
     static close(): void {
-        DeckView.deselect(this.SELECTED);
+        DeckView.remove_card_class(this.SELECTED, 'select');
         this.SELECTED = null;
         super.close();
+    }
+
+    static async language_search(card: DeckCard): Promise<Record<string, boolean>> {
+        if (!card.name) return {};
+
+        let query: string = '';
+
+        if (card.name && !card.collector_number) {
+            const name = card.card_name('name').replace(/^(.+) \/\/ \1$/, '$1');
+            query += card.card
+                ? `!"${name}"`
+                : name;
+        }
+
+        if (card.set) {
+            query += ` s:${card.set}`;
+
+            if (card.collector_number) {
+                query += ` cn:${card.collector_number}`;
+            }
+        }
+
+        query += ` lang:any`;
+        query += ' unique:prints';
+
+        const card_list = await API.card_search(query);
+
+        const languages: Record<string, boolean> = {};
+        card_list?.data.forEach(card => languages[card.lang] = true);
+        return languages;
+    }
+
+    static language_query(card: DeckCard): string {
+        const query = new Intersection();
+
+        if (card.name && !card.collector_number) {
+            const name = card.card_name('name');
+            if (card.card) {
+                query.terms.push(new NameTerm(
+                    name.replace(/^(.+) \/\/ \1$/, '$1'),
+                    undefined,
+                    undefined,
+                    undefined,
+                    true,
+                ));
+            } else {
+                name.split(/\s+/g).forEach(word => {
+                    query.terms.push(new NameTerm(word));
+                });
+            }
+        }
+
+        if (card.set) {
+            query.terms.push(new SetTerm(card.set));
+        }
+
+        return query.to_string();
     }
 }
