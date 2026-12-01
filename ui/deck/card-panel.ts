@@ -13,12 +13,13 @@ import {Search} from "../search/search";
 import {DeckView} from "./deck-view";
 import {Dropdown} from "../dropdown";
 import {CardEditName} from "../../history/card-edit-name";
-import {Deck} from "../../deck";
 import {DeckDeleteCard} from "../../history/deck-delete-card";
 import {CardEditFields} from "../../history/card-edit-fields";
 import {Intersection} from "../../search/search-term/intersection";
 import {NameTerm} from "../../search/search-term/name-term";
 import {SetTerm} from "../../search/search-term/set-term";
+import {Tag} from "../../designation/tag";
+import {CardEditTags} from "../../history/card-edit-tags";
 
 export class CardPanel extends Panel {
     static id: string = 'card-panel';
@@ -27,13 +28,18 @@ export class CardPanel extends Panel {
 
     static {
         document.addEventListener('keydown', event => {
-            if (event.target instanceof HTMLInputElement) return;
+            if (event.target instanceof HTMLInputElement
+                || (event.target as HTMLElement).contentEditable === 'true'
+            ) {
+                return;
+            }
+
             if ([
                 'Backspace',
                 'Delete',
             ].includes(event.key)) {
                 if (this.SELECTED) {
-                    DeckDeleteCard.do(Deck.CURRENT, this.SELECTED);
+                    DeckDeleteCard.do(this.SELECTED);
                 }
             }
         });
@@ -49,6 +55,14 @@ export class CardPanel extends Panel {
         super.open();
 
         CardPanel.element().scrollTo({top: 0, behavior: 'smooth'});
+
+        const url = card.display_face().face?.image_uris?.art;
+        HTML.div({
+            id: 'card-panel',
+            style: url && {
+                '--card-image-url': `url(${url})`,
+            },
+        });
 
         HTML.div(
             {id: 'card-panel-card-container'},
@@ -90,9 +104,9 @@ export class CardPanel extends Panel {
                 id: 'name-input',
                 value: card.name || '',
                 onchange: input => CardEditName.do(card, input.value || null),
+                onoptionfocus: ({label, value}) => CardEditName.do(card, label, value.face_id, value.name_key),
                 lang: Language.detect_font(card.name)?.code(),
             },
-            ({label, value}) => CardEditName.do(card, label, value.face_id, value.name_key),
             Object.entries(card.name_face_map()).map(([name, face]) => ({
                 label: name,
                 value: face,
@@ -150,8 +164,8 @@ export class CardPanel extends Panel {
                 class: card.invalid_language() && 'error',
                 value: card.language.name,
                 readonly: true,
+                onoptionselect: ({value}) => CardEditFields.do(card, {language: value}),
             },
-            ({value}) => CardEditFields.do(card, {language: value}),
             Language.all()
                 .map(language => ({
                     label: language.name,
@@ -161,7 +175,7 @@ export class CardPanel extends Panel {
 
         this.language_search(card)
             .then(languages => {
-                if (card === this.SELECTED) {
+                if (languages && card === this.SELECTED) {
                     Language.all()
                         .forEach((language, i) => {
                             if (!languages[language.code()]) {
@@ -177,8 +191,8 @@ export class CardPanel extends Panel {
                 id: 'finish-input',
                 value: card.finish.name,
                 readonly: true,
+                onoptionfocus: ({value}) => CardEditFields.do(card, {finish: value}),
             },
-            ({value}) => CardEditFields.do(card, {finish: value}),
             Finish.all()
                 .map(finish => ({
                     label: finish.name,
@@ -192,8 +206,8 @@ export class CardPanel extends Panel {
                 id: 'condition-input',
                 value: card.condition?.name || '',
                 readonly: true,
+                onoptionfocus: ({value}) => CardEditFields.do(card, {condition: value}),
             },
-            ({value}) => CardEditFields.do(card, {condition: value}),
             [
                 {
                     label: 'Unspecified',
@@ -215,8 +229,8 @@ export class CardPanel extends Panel {
                 class: !card.zone.can_include(card) && 'error',
                 value: card.zone.name,
                 readonly: true,
+                onoptionfocus: ({value}) => CardEditFields.do(card, {zone: value}),
             },
-            ({value}) => CardEditFields.do(card, {zone: value}),
             Zone.all()
                 .filter(zone => zone.can_include(card))
                 .map(zone => ({
@@ -225,9 +239,38 @@ export class CardPanel extends Panel {
                 })),
         );
 
+        new Dropdown(
+            {
+                id: 'tag-input',
+                onchange: input => {
+                    CardEditTags.do(card, {[input.value]: true});
+                    input.value = '';
+                },
+                onoptionselect: ({value}, input) => {
+                    CardEditTags.do(card, {[value.name]: true});
+                    input.value = '';
+                },
+            },
+            Tag.all()
+                .filter(tag => !card.tags.has(tag))
+                .map(tag => ({
+                    label: tag.name,
+                    value: tag,
+                })),
+        );
+
+        HTML.div(
+            {id: 'card-tags'},
+            [...card.tags]
+                .map(tag => HTML.div(
+                    {class: 'tag'},
+                    tag.name,
+                )),
+        );
+
         HTML.button({
             id: 'delete-card',
-            onclick: () => DeckDeleteCard.do(Deck.CURRENT, card),
+            onclick: () => DeckDeleteCard.do(card),
         });
     }
 
@@ -238,7 +281,7 @@ export class CardPanel extends Panel {
     }
 
     static async language_search(card: DeckCard): Promise<Record<string, boolean>> {
-        if (!card.name) return {};
+        if (!card.name) return null;
 
         let query: string = '';
 
@@ -253,7 +296,7 @@ export class CardPanel extends Panel {
             query += ` s:${card.set}`;
 
             if (card.collector_number) {
-                query += ` cn:${card.collector_number}`;
+                query += ` cn:"${card.collector_number}"`;
             }
         }
 
@@ -261,9 +304,10 @@ export class CardPanel extends Panel {
         query += ' unique:prints';
 
         const card_list = await API.card_search(query);
+        if (!card_list) return null;
 
         const languages: Record<string, boolean> = {};
-        card_list?.data.forEach(card => languages[card.lang] = true);
+        card_list.data.forEach(card => languages[card.lang] = true);
         return languages;
     }
 

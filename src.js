@@ -2520,7 +2520,9 @@ var init_history = __esm({
       }
     };
     window.addEventListener("keydown", (event) => {
-      if (event.target instanceof HTMLInputElement) return;
+      if (event.target instanceof HTMLInputElement || event.target.contentEditable === "true") {
+        return;
+      }
       if (event.ctrlKey || event.metaKey) {
         switch (event.key) {
           case "y":
@@ -2621,17 +2623,16 @@ var DeckDeleteCard;
 var init_deck_delete_card = __esm({
   "history/deck-delete-card.ts"() {
     init_action();
-    init_deck_view();
+    init_deck();
     init_card_panel();
     init_deck_add_card();
     DeckDeleteCard = class extends Action {
-      constructor(deck, card) {
+      constructor(card) {
         super();
-        this.deck = deck;
         this.card = card;
       }
-      deck;
       card;
+      deck = Deck.CURRENT;
       index;
       message() {
         return `Delete card "${this.card.name}"`;
@@ -2641,7 +2642,7 @@ var init_deck_delete_card = __esm({
         this.index = deck.indexOf(card);
         if (this.index > -1) {
           deck.splice(this.index, 1);
-          DeckView.render();
+          deck.render_hooks();
           if (card === CardPanel.SELECTED) {
             CardPanel.close();
           }
@@ -2649,7 +2650,6 @@ var init_deck_delete_card = __esm({
       }
       reverse() {
         return new DeckAddCard(
-          this.deck,
           this.card,
           this.index
         );
@@ -2691,6 +2691,9 @@ var init_card_edit_fields = __esm({
           "collector_number",
           "language"
         ].some((field) => field in fields)) {
+          if ("language" in fields) {
+            card.name = card.front_face().card_name("name");
+          }
           card.reload(Deck.CURRENT.game);
         }
         card.render_hooks();
@@ -2713,21 +2716,20 @@ var DeckAddCard;
 var init_deck_add_card = __esm({
   "history/deck-add-card.ts"() {
     init_action();
-    init_deck_view();
+    init_deck();
     init_deck_delete_card();
     init_card_edit_fields();
     DeckAddCard = class extends Action {
-      constructor(deck, card, index = null, match_existing = null) {
+      constructor(card, index = null, match_existing = null) {
         super();
-        this.deck = deck;
         this.card = card;
         this.index = index;
         this.match_existing = match_existing;
       }
-      deck;
       card;
       index;
       match_existing;
+      deck = Deck.CURRENT;
       original_quantity = null;
       message() {
         return `Add card "${this.card.name}"`;
@@ -2750,12 +2752,11 @@ var init_deck_add_card = __esm({
         } else {
           deck.splice(index, 0, card);
         }
-        DeckView.render();
+        deck.render_hooks();
       }
       reverse() {
         if (this.original_quantity === null) {
           return new DeckDeleteCard(
-            this.deck,
             this.card
           );
         } else {
@@ -2824,7 +2825,6 @@ var init_dragger = __esm({
   "ui/dragger.ts"() {
     init_xml();
     init_deck_view();
-    init_deck();
     init_card_view();
     init_card_panel();
     init_deck_add_card();
@@ -2909,7 +2909,6 @@ var init_dragger = __esm({
               switch (_Dragger.destination) {
                 case "deck":
                   DeckAddCard.do(
-                    Deck.CURRENT,
                     _Dragger.card,
                     null,
                     (new_card, existing_card) => existing_card.card?.id === new_card.card?.id
@@ -2930,14 +2929,16 @@ var init_dragger = __esm({
         HTML.div({ id: CardPanel.id, data_drop: null });
       }
       static destination_at(x, y) {
-        const is_inside = (element) => {
-          const { top, left, width, height } = element.getBoundingClientRect();
-          return x >= left && x < left + width && y >= top && y < top + height;
-        };
-        if (!is_inside(document.body)) return null;
-        if (is_inside(HTML.div({ id: "search" }))) return "search";
-        if (is_inside(CardPanel.element())) return "panel";
-        if (is_inside(DeckView.DECK_ELEMENT)) return "deck";
+        if (y < HTML.div({ id: "search" }).getBoundingClientRect().height) {
+          return "search";
+        }
+        if (x >= CardPanel.element().getBoundingClientRect().left - 64) {
+          return "panel";
+        }
+        const { top, height } = DeckView.DECK_ELEMENT.getBoundingClientRect();
+        if (y < top + height) {
+          return "deck";
+        }
         return null;
       }
       static render_card() {
@@ -3577,7 +3578,6 @@ var init_search = __esm({
               CardView.render(card, `search-result-${i}`, {
                 location: "search",
                 on_click: () => DeckAddCard.do(
-                  Deck.CURRENT,
                   DeckCard.from_card(card.card),
                   null,
                   (new_card, existing_card) => existing_card.card?.id === new_card.card?.id
@@ -4712,12 +4712,19 @@ var init_dropdown = __esm({
     init_xml();
     init_language();
     Dropdown = class {
-      constructor(attributes, on_select, options) {
-        this.on_select = on_select;
+      constructor(attributes, options) {
         this.options = options;
+        this.on_focus = attributes.onoptionfocus;
+        this.on_select = attributes.onoptionselect ?? this.on_focus;
+        delete attributes.onoptionfocus;
+        delete attributes.onoptionselect;
+        this.input_value = attributes.value ?? "";
         options.forEach((option) => {
           option.label ??= `${option.value}`;
           option.input_value ??= option.label;
+          if (option.input_value === this.input_value) {
+            this.selected = option;
+          }
         });
         this.input = HTML.input({
           ...attributes,
@@ -4733,7 +4740,7 @@ var init_dropdown = __esm({
             option.disabled && "disabled",
             option.input_value === attributes.value && "selected"
           ],
-          onclick: !option.disabled && (() => this.select(option))
+          onclick: !option.disabled && (() => this.select(option, true))
         }, option.label.split(" // ").flatMap((part, i2) => [
           i2 > 0 && " // ",
           HTML.span(
@@ -4742,66 +4749,90 @@ var init_dropdown = __esm({
           )
         ])))));
       }
-      on_select;
       options;
       input;
       dropdown;
+      on_focus;
+      on_select;
       closing_timeout = null;
+      selected = null;
+      input_value = "";
       event_listeners() {
         return {
           onfocus: (target) => this.open(target),
           onclick: (target) => this.open(target),
           onblur: () => this.close(),
           onkeydown: (target, event) => {
-            let index = this.options.findIndex(({ input_value }) => input_value === this.input.value);
+            let index = this.options.indexOf(this.selected);
             switch (event.key) {
               case "Enter":
+                if (this.selected) {
+                  this.select(this.selected, true);
+                }
+                this.input_value = this.input.value;
+                target.blur();
+                return;
+              case "Escape":
                 target.blur();
                 return;
               case "ArrowUp":
                 index = index < 0 ? this.options.length - 1 : (index + this.options.length - 1) % this.options.length;
                 this.select(this.options[index]);
-                this.open(target, true);
+                this.open(target, false);
                 event.preventDefault();
                 return;
               case "ArrowDown":
                 index = index < 0 ? 0 : (index + 1) % this.options.length;
                 this.select(this.options[index]);
-                this.open(target, true);
+                this.open(target, false);
                 event.preventDefault();
                 return;
-              default:
-                this.open(target);
             }
-          }
+          },
+          oninput: (target) => this.open(target)
         };
       }
-      select(option) {
+      select(option, submit = false) {
+        this.selected = option;
         this.input.value = option.input_value;
         this.options.forEach((o) => o.element.classList.toggle("selected", o === option));
-        this.on_select(option);
+        if (submit) {
+          this.input_value = option.input_value;
+          this.on_select?.(option, this.input);
+        } else {
+          this.on_focus?.(option, this.input);
+        }
       }
-      open(target, instant = false) {
+      open(target, initial = true) {
+        if (initial) {
+          this.selected = null;
+          this.input_value = this.input.value;
+        }
         this.options.forEach((option) => {
-          option.element.classList.toggle("selected", option.input_value === this.input.value);
+          const selected = option.input_value === this.input.value;
+          option.element.classList.toggle("selected", selected);
+          if (initial && selected) {
+            this.selected = option;
+          }
         });
-        if (this.options.length < 2 || this.dropdown.classList.contains("opening") || this.dropdown.classList.contains("open")) return;
+        if (this.options.filter(({ input_value }) => input_value !== this.input_value).length < 1 || this.dropdown.classList.contains("opening") || this.dropdown.classList.contains("open")) return;
         const { offsetTop, offsetHeight, offsetLeft } = target;
         this.dropdown.style.top = `${offsetTop + offsetHeight + 8}px`;
         this.dropdown.style.left = `${offsetLeft}px`;
         target.parentElement.append(this.dropdown);
         clearTimeout(this.closing_timeout);
-        if (instant) {
-          this.dropdown.classList.add("open");
-        } else {
+        if (initial) {
           this.dropdown.classList.add("opening");
           setTimeout(() => {
             this.dropdown.classList.remove("opening");
             this.dropdown.classList.add("open");
           });
+        } else {
+          this.dropdown.classList.add("open");
         }
       }
       close() {
+        this.input.value = this.input_value;
         this.dropdown.classList.remove("open");
         this.closing_timeout = setTimeout(() => this.dropdown.remove(), 200);
       }
@@ -4815,7 +4846,6 @@ var init_deck_edit_field = __esm({
   "history/deck-edit-field.ts"() {
     init_action();
     init_deck();
-    init_deck_panel();
     init_deck_view();
     DeckEditField = class _DeckEditField extends Action {
       constructor(field, value) {
@@ -4825,18 +4855,18 @@ var init_deck_edit_field = __esm({
       }
       field;
       value;
+      deck = Deck.CURRENT;
       old_value;
       message() {
         return `Set deck ${this.field} to ${this.value}`;
       }
       execute() {
-        const { field, value } = this;
+        const { deck, field, value } = this;
         this.old_value = Deck.CURRENT[field];
-        Deck.CURRENT[field] = value;
-        DeckPanel.update();
-        DeckView.render();
+        deck[field] = value;
+        deck.render_hooks();
         if (field === "game") {
-          Deck.CURRENT.load(() => DeckView.render());
+          deck.load(() => DeckView.render(deck));
         }
       }
       reverse() {
@@ -4960,11 +4990,11 @@ var init_deck_panel = __esm({
           {
             id: "group-by",
             value: DeckView.ORDERING.name,
-            readonly: true
-          },
-          ({ value }) => {
-            DeckView.GROUPING = value;
-            DeckView.render();
+            readonly: true,
+            onoptionfocus: ({ value }) => {
+              DeckView.GROUPING = value;
+              DeckView.render();
+            }
           },
           this.CARD_GROUPINGS.map((grouping) => ({
             label: grouping.name,
@@ -4975,11 +5005,11 @@ var init_deck_panel = __esm({
           {
             id: "order-by",
             value: DeckView.ORDERING.name,
-            readonly: true
-          },
-          ({ value }) => {
-            DeckView.ORDERING = value;
-            DeckView.render();
+            readonly: true,
+            onoptionfocus: ({ value }) => {
+              DeckView.ORDERING = value;
+              DeckView.render();
+            }
           },
           this.CARD_ORDERINGS.map((ordering) => ({
             label: ordering.name,
@@ -4990,9 +5020,9 @@ var init_deck_panel = __esm({
           {
             id: "deck-format",
             value: Deck.CURRENT.format?.name ?? "",
-            readonly: true
+            readonly: true,
+            onoptionfocus: ({ value }) => DeckEditField.do("format", value)
           },
-          ({ value }) => DeckEditField.do("format", value),
           [
             {
               label: "Unspecified",
@@ -5010,9 +5040,9 @@ var init_deck_panel = __esm({
           {
             id: "deck-game",
             value: Deck.CURRENT.game?.name ?? "",
-            readonly: true
+            readonly: true,
+            onoptionfocus: ({ value }) => DeckEditField.do("game", value)
           },
-          ({ value }) => DeckEditField.do("game", value),
           [
             {
               label: "Unspecified",
@@ -5032,7 +5062,7 @@ var init_deck_panel = __esm({
         HTML.h2({ id: "deck-format", value: Deck.CURRENT.format?.name ?? "" });
         HTML.h2({ id: "deck-game", value: Deck.CURRENT.game?.name ?? "" });
         for (let i = 0; i < Deck.CURRENT.length; i++) {
-          const url = Deck.CURRENT[i].display_face().face?.image_uris.art;
+          const url = Deck.CURRENT[i].display_face().face?.image_uris?.art;
           if (url) {
             HTML.div({
               id: "background",
@@ -5155,6 +5185,53 @@ var init_card_edit_name = __esm({
   }
 });
 
+// history/card-edit-tags.ts
+var CardEditTags;
+var init_card_edit_tags = __esm({
+  "history/card-edit-tags.ts"() {
+    init_action();
+    init_tag();
+    CardEditTags = class _CardEditTags extends Action {
+      constructor(card, tag_map) {
+        super();
+        this.card = card;
+        this.tag_map = tag_map;
+      }
+      card;
+      tag_map;
+      message() {
+        return `Edit card tags: ${Object.entries(this.tag_map).map(([tag, include]) => (include ? "+" : "-") + tag).join(", ")}`;
+      }
+      execute() {
+        const { card, tag_map } = this;
+        Object.entries(tag_map).forEach(([tag_name, include]) => {
+          if (!tag_name) return;
+          const tag = Tag.match_or_new(tag_name);
+          if (include) {
+            card.tags.add(tag);
+          } else {
+            card.tags.delete(tag);
+          }
+        });
+        card.render_hooks();
+      }
+      reverse() {
+        return new _CardEditTags(
+          this.card,
+          Object.fromEntries(Object.entries(this.tag_map).map(([tag_name, include]) => [tag_name, !include]))
+        );
+      }
+      is_noop() {
+        const { card, tag_map } = this;
+        return Object.entries(tag_map).every(([tag_name, include]) => {
+          const tag = Tag.match(tag_name);
+          return tag_name && include === card.tags.has(tag);
+        });
+      }
+    };
+  }
+});
+
 // ui/deck/card-panel.ts
 var CardPanel;
 var init_card_panel = __esm({
@@ -5173,24 +5250,27 @@ var init_card_panel = __esm({
     init_deck_view();
     init_dropdown();
     init_card_edit_name();
-    init_deck();
     init_deck_delete_card();
     init_card_edit_fields();
     init_intersection();
     init_name_term();
     init_set_term();
+    init_tag();
+    init_card_edit_tags();
     CardPanel = class _CardPanel extends Panel {
       static id = "card-panel";
       static SELECTED = null;
       static {
         document.addEventListener("keydown", (event) => {
-          if (event.target instanceof HTMLInputElement) return;
+          if (event.target instanceof HTMLInputElement || event.target.contentEditable === "true") {
+            return;
+          }
           if ([
             "Backspace",
             "Delete"
           ].includes(event.key)) {
             if (this.SELECTED) {
-              DeckDeleteCard.do(Deck.CURRENT, this.SELECTED);
+              DeckDeleteCard.do(this.SELECTED);
             }
           }
         });
@@ -5204,6 +5284,13 @@ var init_card_panel = __esm({
         }
         super.open();
         _CardPanel.element().scrollTo({ top: 0, behavior: "smooth" });
+        const url = card.display_face().face?.image_uris?.art;
+        HTML.div({
+          id: "card-panel",
+          style: url && {
+            "--card-image-url": `url(${url})`
+          }
+        });
         HTML.div(
           { id: "card-panel-card-container" },
           CardView.render(card, `card-panel-card`, { location: "panel" })
@@ -5239,9 +5326,9 @@ var init_card_panel = __esm({
             id: "name-input",
             value: card.name || "",
             onchange: (input) => CardEditName.do(card, input.value || null),
+            onoptionfocus: ({ label, value }) => CardEditName.do(card, label, value.face_id, value.name_key),
             lang: Language.detect_font(card.name)?.code()
           },
-          ({ label, value }) => CardEditName.do(card, label, value.face_id, value.name_key),
           Object.entries(card.name_face_map()).map(([name, face]) => ({
             label: name,
             value: face
@@ -5290,16 +5377,16 @@ var init_card_panel = __esm({
             id: "language-input",
             class: card.invalid_language() && "error",
             value: card.language.name,
-            readonly: true
+            readonly: true,
+            onoptionselect: ({ value }) => CardEditFields.do(card, { language: value })
           },
-          ({ value }) => CardEditFields.do(card, { language: value }),
           Language.all().map((language) => ({
             label: language.name,
             value: language
           }))
         );
         this.language_search(card).then((languages) => {
-          if (card === this.SELECTED) {
+          if (languages && card === this.SELECTED) {
             Language.all().forEach((language, i) => {
               if (!languages[language.code()]) {
                 HTML.div({ id: `language-input-dropdown-option-${i}` }).classList.add("discouraged");
@@ -5311,9 +5398,9 @@ var init_card_panel = __esm({
           {
             id: "finish-input",
             value: card.finish.name,
-            readonly: true
+            readonly: true,
+            onoptionfocus: ({ value }) => CardEditFields.do(card, { finish: value })
           },
-          ({ value }) => CardEditFields.do(card, { finish: value }),
           Finish.all().map((finish) => ({
             label: finish.name,
             value: finish,
@@ -5324,9 +5411,9 @@ var init_card_panel = __esm({
           {
             id: "condition-input",
             value: card.condition?.name || "",
-            readonly: true
+            readonly: true,
+            onoptionfocus: ({ value }) => CardEditFields.do(card, { condition: value })
           },
-          ({ value }) => CardEditFields.do(card, { condition: value }),
           [
             {
               label: "Unspecified",
@@ -5345,17 +5432,41 @@ var init_card_panel = __esm({
             id: "zone-input",
             class: !card.zone.can_include(card) && "error",
             value: card.zone.name,
-            readonly: true
+            readonly: true,
+            onoptionfocus: ({ value }) => CardEditFields.do(card, { zone: value })
           },
-          ({ value }) => CardEditFields.do(card, { zone: value }),
           Zone.all().filter((zone) => zone.can_include(card)).map((zone) => ({
             label: zone.name,
             value: zone
           }))
         );
+        new Dropdown(
+          {
+            id: "tag-input",
+            onchange: (input) => {
+              CardEditTags.do(card, { [input.value]: true });
+              input.value = "";
+            },
+            onoptionselect: ({ value }, input) => {
+              CardEditTags.do(card, { [value.name]: true });
+              input.value = "";
+            }
+          },
+          Tag.all().filter((tag) => !card.tags.has(tag)).map((tag) => ({
+            label: tag.name,
+            value: tag
+          }))
+        );
+        HTML.div(
+          { id: "card-tags" },
+          [...card.tags].map((tag) => HTML.div(
+            { class: "tag" },
+            tag.name
+          ))
+        );
         HTML.button({
           id: "delete-card",
-          onclick: () => DeckDeleteCard.do(Deck.CURRENT, card)
+          onclick: () => DeckDeleteCard.do(card)
         });
       }
       static close() {
@@ -5364,7 +5475,7 @@ var init_card_panel = __esm({
         super.close();
       }
       static async language_search(card) {
-        if (!card.name) return {};
+        if (!card.name) return null;
         let query = "";
         if (card.name && !card.collector_number) {
           const name = card.card_name("name").replace(/^(.+) \/\/ \1$/, "$1");
@@ -5373,14 +5484,15 @@ var init_card_panel = __esm({
         if (card.set) {
           query += ` s:${card.set}`;
           if (card.collector_number) {
-            query += ` cn:${card.collector_number}`;
+            query += ` cn:"${card.collector_number}"`;
           }
         }
         query += ` lang:any`;
         query += " unique:prints";
         const card_list = await API.card_search(query);
+        if (!card_list) return null;
         const languages = {};
-        card_list?.data.forEach((card2) => languages[card2.lang] = true);
+        card_list.data.forEach((card2) => languages[card2.lang] = true);
         return languages;
       }
       static language_query(card) {
@@ -5917,7 +6029,10 @@ var init_deck = __esm({
         return this;
       }
       render_hooks() {
-        DeckView.render();
+        if (this === _Deck.CURRENT) {
+          DeckPanel.update();
+          DeckView.render(this);
+        }
       }
       zone(...zones) {
         return this.filter((card) => card.in_zone(...zones));
@@ -6349,7 +6464,7 @@ var init_deck_card = __esm({
           this.hydrate();
         }
       }
-      async load(game) {
+      async load(game, keep_display = false) {
         this.load_from_cache(game);
         const { name, set, collector_number, language } = this;
         let card = this.card;
@@ -6373,7 +6488,8 @@ var init_deck_card = __esm({
           }
           card ??= await API.card_named(name);
           if (card && card.lang !== language.code() && !language.is_default()) {
-            let query = `oracle_id:${card.oracle_id} lang:${language}`;
+            let query = new Face(card).oracle_ids().map((id) => `oracle_id:${id}`).join(" ");
+            query += ` lang:${language}`;
             if (set && !is_alchemy_set) query += ` set:${set}`;
             card = await API.first_card(query) ?? card;
           }
@@ -6387,10 +6503,10 @@ var init_deck_card = __esm({
         if (Object.entries({ name, set, collector_number, language }).some(([key, field]) => this[key] !== field)) {
           return;
         }
-        return this.hydrate(card).cache(game);
+        return this.hydrate(card, void 0, keep_display).cache(game);
       }
-      async reload(game) {
-        return this.flush().load(game);
+      async reload(game, keep_display = false) {
+        return this.flush().load(game, keep_display);
       }
       flush() {
         this.raw = null;
@@ -6406,13 +6522,13 @@ var init_deck_card = __esm({
         this.finish = Finish.first_for_card(card) ?? Finish.DEFAULT;
         this.hydrate(card);
       }
-      hydrate(card = this.card) {
-        super.hydrate(card);
+      hydrate(card = this.card, face, keep_display) {
+        super.hydrate(card, face);
         if (card) {
           if (this.language.code() !== card.lang && this.language.is_default()) {
             this.language = Language.match(card.lang);
           }
-          if (this.name) {
+          if (this.name && !keep_display) {
             let max_similarity = 0;
             Object.entries(this.name_face_map()).forEach(([name, { face_id, name_key }]) => {
               const target = face_id === null ? this.name : this.name.split(/\s+\/+\s+/g)[0];

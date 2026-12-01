@@ -204,6 +204,12 @@ button {
     font-weight: bold;
     white-space: nowrap;
     outline: none;
+    display: flex;
+    align-items: center;
+}
+
+button:has(.icon) {
+    padding: 4px;
 }
 
 button:disabled {
@@ -301,6 +307,7 @@ button:disabled {
 
 #background {
     --card-image-url: none;
+
     width: 100%;
     height: 100%;
     display: flex;
@@ -405,7 +412,7 @@ button:disabled {
     z-index: 5;
     background-color: #0000007f;
     backdrop-filter: blur(4px);
-    transition-property: left, right;
+    transition-property: left, right, box-shadow;
     overflow-y: auto;
 }
 
@@ -432,8 +439,11 @@ button:disabled {
 }
 
 #card-panel {
+    --card-image-url: none;
+
     width: calc(var(--card-panel-width) - 8px);
     right: 0;
+    overflow: visible;
 }
 
 #card-panel.collapsed {
@@ -461,13 +471,29 @@ button:disabled {
 #card-panel::before {
     content: "";
     position: absolute;
-    inset: 16px;
-    filter: blur(16px);
+    top: 0;
+    left: -64px;
+    width: 64px;
+    height: 100%;
+    background-image: linear-gradient(to right, transparent, var(--theme));
+    opacity: 0;
+    transition-property: opacity;
+    pointer-events: none;
+}
+
+#card-panel.collapsed[data-drop=deck]::before {
+    opacity: 100%;
+}
+
+#card-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
     z-index: -1;
     transition-property: background-color;
 }
 
-#card-panel[data-drop=deck]::before {
+#card-panel[data-drop=deck]::after {
     background-color: rgba(var(--theme-rgb) / 30%);
 }
 
@@ -499,6 +525,21 @@ button:disabled {
 
 #print-search {
     flex: 0;
+}
+
+#card-tags {
+    margin-left: calc(20% + 8px);
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+#card-tags > .tag {
+    margin: 4px;
+    padding: 4px 8px;
+    border: 2px solid white;
+    border-radius: 99px;
+    /*box-shadow: 0 0 4px 1px var(--theme), inset 0 0 4px 1px var(--theme);*/
 }
 
 #deck-info {
@@ -686,9 +727,6 @@ body.dragging * {
     height: 24px;
     margin: -4px;
     object-fit: contain;
-}
-
-.label .icon {
     filter: invert(100%);
 }
 

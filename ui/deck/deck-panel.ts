@@ -116,10 +116,10 @@ export class DeckPanel extends Panel {
                 id: 'group-by',
                 value: DeckView.ORDERING.name,
                 readonly: true,
-            },
-            ({value}) => {
-                DeckView.GROUPING = value;
-                DeckView.render();
+                onoptionfocus: ({value}) => {
+                    DeckView.GROUPING = value;
+                    DeckView.render();
+                },
             },
             this.CARD_GROUPINGS.map(grouping => ({
                 label: grouping.name,
@@ -132,10 +132,10 @@ export class DeckPanel extends Panel {
                 id: 'order-by',
                 value: DeckView.ORDERING.name,
                 readonly: true,
-            },
-            ({value}) => {
-                DeckView.ORDERING = value;
-                DeckView.render();
+                onoptionfocus: ({value}) => {
+                    DeckView.ORDERING = value;
+                    DeckView.render();
+                },
             },
             this.CARD_ORDERINGS.map(ordering => ({
                 label: ordering.name,
@@ -148,8 +148,8 @@ export class DeckPanel extends Panel {
                 id: 'deck-format',
                 value: Deck.CURRENT.format?.name ?? '',
                 readonly: true,
+                onoptionfocus: ({value}) => DeckEditField.do('format', value),
             },
-            ({value}) => DeckEditField.do('format', value),
             [
                 {
                     label: 'Unspecified',
@@ -169,8 +169,8 @@ export class DeckPanel extends Panel {
                 id: 'deck-game',
                 value: Deck.CURRENT.game?.name ?? '',
                 readonly: true,
+                onoptionfocus: ({value}) => DeckEditField.do('game', value),
             },
-            ({value}) => DeckEditField.do('game', value),
             [
                 {
                     label: 'Unspecified',
@@ -192,12 +192,13 @@ export class DeckPanel extends Panel {
         HTML.h2({id: 'deck-game', value: Deck.CURRENT.game?.name ?? ''});
 
         for (let i = 0; i < Deck.CURRENT.length; i++) {
-            const url = Deck.CURRENT[i].display_face().face?.image_uris.art;
+            const url = Deck.CURRENT[i].display_face().face?.image_uris?.art;
             if (url) {
                 HTML.div({
-                    id: 'background', style: {
+                    id: 'background',
+                    style: {
                         '--card-image-url': `url(${url})`,
-                    }
+                    },
                 });
                 break;
             }

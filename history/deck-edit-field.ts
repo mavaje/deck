@@ -1,10 +1,10 @@
 import {Action} from "./action";
 import {Deck} from "../deck";
-import {DeckPanel} from "../ui/deck/deck-panel";
 import {DeckView} from "../ui/deck/deck-view";
 
 export class DeckEditField<K extends keyof Deck & string> extends Action {
 
+    private deck: Deck = Deck.CURRENT;
     private old_value: Deck[K];
 
     constructor(
@@ -19,13 +19,12 @@ export class DeckEditField<K extends keyof Deck & string> extends Action {
     }
 
     execute(): void {
-        const {field, value} = this;
+        const {deck, field, value} = this;
         this.old_value = Deck.CURRENT[field];
-        Deck.CURRENT[field] = value;
-        DeckPanel.update();
-        DeckView.render();
+        deck[field] = value;
+        deck.render_hooks();
         if (field === 'game') {
-            Deck.CURRENT.load(() => DeckView.render());
+            deck.load(() => DeckView.render(deck));
         }
     }
 

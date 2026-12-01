@@ -12,7 +12,9 @@
 <div id="background">
     <div id="search">
         <div id="search-controls">
-            <button id="search-collapse">+</button>
+            <button id="search-collapse">
+                <img class="icon" src="public/icon/plus.svg">
+            </button>
             <form id="search-form">
                 <label for="search-query" class="hidden">Search</label>
                 <div class="input-group">
@@ -25,12 +27,16 @@
                     <button
                         id="search-reset"
                         type="button"
-                    >×</button>
+                    >
+                        <img class="icon" src="public/icon/reset.svg">
+                    </button>
                     <button
                         id="search-clear"
                         type="button"
                         class="danger"
-                    >×</button>
+                    >
+                        <img class="icon" src="public/icon/cross.svg">
+                    </button>
                 </div>
             </form>
             <span id="search-status"></span>
@@ -128,7 +134,7 @@
                     Search
                 </button>
                 <button id="print-clear">
-                    Unset
+                    <img class="icon" src="public/icon/cross.svg">
                 </button>
             </div>
             <div>
@@ -168,11 +174,23 @@
                     type="text"
                 >
             </div>
+            <div>
+                <label for="tag-input">
+                    Tags
+                </label>
+                <input
+                    id="tag-input"
+                    type="text"
+                >
+            </div>
+            <div id="card-tags"></div>
         </div>
     </div>
     <div class="divider"></div>
     <div id="deck-info">
-        <button id="deck-collapse">+</button>
+        <button id="deck-collapse">
+            <img class="icon" src="public/icon/plus.svg">
+        </button>
 
         <h2 id="deck-title">Deck</h2>
 

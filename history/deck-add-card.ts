@@ -1,16 +1,15 @@
 import {Action} from "./action";
 import {DeckCard} from "../deck-card";
 import {Deck} from "../deck";
-import {DeckView} from "../ui/deck/deck-view";
 import {DeckDeleteCard} from "./deck-delete-card";
 import {CardEditFields} from "./card-edit-fields";
 
 export class DeckAddCard extends Action {
 
+    private deck: Deck = Deck.CURRENT;
     private original_quantity: number = null;
 
     constructor(
-        private deck: Deck,
         private card: DeckCard,
         private index: number = null,
         private match_existing: (new_card: DeckCard, existing_card: DeckCard) => boolean = null,
@@ -45,13 +44,12 @@ export class DeckAddCard extends Action {
             deck.splice(index, 0, card);
         }
 
-        DeckView.render();
+        deck.render_hooks();
     }
 
     reverse(): Action {
         if (this.original_quantity === null) {
             return new DeckDeleteCard(
-                this.deck,
                 this.card,
             );
         } else {

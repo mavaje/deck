@@ -280,7 +280,7 @@ export class DeckCard extends Face {
         }
     }
 
-    async load(game?: Game): Promise<this> {
+    async load(game?: Game, keep_display: boolean = false): Promise<this> {
         this.load_from_cache(game);
 
         const {name, set, collector_number, language} = this;
@@ -311,7 +311,11 @@ export class DeckCard extends Face {
             card ??= await API.card_named(name);
 
             if (card && card.lang !== language.code() && !language.is_default()) {
-                let query = `oracle_id:${card.oracle_id} lang:${language}`;
+                let query = new Face(card)
+                    .oracle_ids()
+                    .map(id => `oracle_id:${id}`)
+                    .join(' ');
+                query += ` lang:${language}`;
                 if (set && !is_alchemy_set) query += ` set:${set}`;
                 card = await API.first_card(query) ?? card;
             }
@@ -333,11 +337,11 @@ export class DeckCard extends Face {
             return;
         }
 
-        return this.hydrate(card).cache(game);
+        return this.hydrate(card, undefined, keep_display).cache(game);
     }
 
-    async reload(game?: Game): Promise<this> {
-        return this.flush().load(game);
+    async reload(game?: Game, keep_display: boolean = false): Promise<this> {
+        return this.flush().load(game, keep_display);
     }
 
     flush(): this {
@@ -356,15 +360,15 @@ export class DeckCard extends Face {
         this.hydrate(card);
     }
 
-    hydrate(card = this.card): this {
-        super.hydrate(card);
+    hydrate(card = this.card, face?: Card, keep_display?: boolean): this {
+        super.hydrate(card, face);
 
         if (card) {
             if (this.language.code() !== card.lang && this.language.is_default()) {
                 this.language = Language.match(card.lang);
             }
 
-            if (this.name) {
+            if (this.name && !keep_display) {
                 let max_similarity = 0;
 
                 Object.entries(this.name_face_map())

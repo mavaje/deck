@@ -1,16 +1,15 @@
 import {Action} from "./action";
 import {DeckCard} from "../deck-card";
 import {Deck} from "../deck";
-import {DeckView} from "../ui/deck/deck-view";
 import {CardPanel} from "../ui/deck/card-panel";
 import {DeckAddCard} from "./deck-add-card";
 
 export class DeckDeleteCard extends Action {
 
+    private deck: Deck = Deck.CURRENT;
     private index: number;
 
     constructor(
-        private deck: Deck,
         private card: DeckCard,
     ) {
         super();
@@ -27,7 +26,8 @@ export class DeckDeleteCard extends Action {
         if (this.index > -1) {
             deck.splice(this.index, 1);
 
-            DeckView.render();
+            deck.render_hooks();
+
             if (card === CardPanel.SELECTED) {
                 CardPanel.close();
             }
@@ -36,7 +36,6 @@ export class DeckDeleteCard extends Action {
 
     reverse(): Action {
         return new DeckAddCard(
-            this.deck,
             this.card,
             this.index,
         );

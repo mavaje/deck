@@ -1,7 +1,6 @@
 import {HTML} from "./xml";
 import {DeckCard} from "../deck-card";
 import {DeckView} from "./deck/deck-view";
-import {Deck} from "../deck";
 import {CardLocation, CardView} from "./card-view";
 import {CardPanel} from "./deck/card-panel";
 import {DeckAddCard} from "../history/deck-add-card";
@@ -123,7 +122,6 @@ export class Dragger {
                     switch (Dragger.destination) {
                         case 'deck':
                             DeckAddCard.do(
-                                Deck.CURRENT,
                                 Dragger.card,
                                 null,
                                 (new_card, existing_card) =>
@@ -150,19 +148,18 @@ export class Dragger {
     }
 
     static destination_at(x: number, y: number): CardLocation {
-        const is_inside = (element: HTMLElement) => {
-            const {top, left, width, height} = element.getBoundingClientRect();
-            return x >= left && x < left + width
-                && y >= top && y < top + height;
-        };
+        if (y < HTML.div({id: 'search'}).getBoundingClientRect().height) {
+            return 'search';
+        }
 
-        if (!is_inside(document.body)) return null;
+        if (x >= CardPanel.element().getBoundingClientRect().left - 64) {
+            return 'panel';
+        }
 
-        if (is_inside(HTML.div({id: 'search'}))) return 'search';
-
-        if (is_inside(CardPanel.element())) return 'panel';
-
-        if (is_inside(DeckView.DECK_ELEMENT)) return 'deck';
+        const {top, height} = DeckView.DECK_ELEMENT.getBoundingClientRect();
+        if (y < top + height) {
+            return 'deck';
+        }
 
         return null;
     }

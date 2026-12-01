@@ -48,7 +48,12 @@ export class History {
 }
 
 window.addEventListener('keydown', (event: KeyboardEvent) => {
-    if (event.target instanceof HTMLInputElement) return
+    if (event.target instanceof HTMLInputElement
+        || (event.target as HTMLElement).contentEditable === 'true'
+    ) {
+        return;
+    }
+
     if (event.ctrlKey || event.metaKey) {
         switch (event.key) {
             case 'y':

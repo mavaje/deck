@@ -173,7 +173,6 @@ export class Search extends Panel {
                         CardView.render(card, `search-result-${i}`, {
                             location: 'search',
                             on_click: () => DeckAddCard.do(
-                                Deck.CURRENT,
                                 DeckCard.from_card(card.card),
                                 null,
                                 (new_card, existing_card) =>

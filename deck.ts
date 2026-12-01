@@ -206,8 +206,10 @@ export class Deck extends CardList {
     }
 
     render_hooks() {
-        DeckView.render();
-
+        if (this === Deck.CURRENT) {
+            DeckPanel.update();
+            DeckView.render(this);
+        }
     }
 
     zone(zone: Zone): CardList;
