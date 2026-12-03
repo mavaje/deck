@@ -1,6 +1,8 @@
 import {Designation} from "./designation/designation";
 
 export class Format extends Designation {
+    protected static prefix: string = 'format';
+
     public static standard = new Format('Standard');
     public static future = new Format('Future Standard', {codes: ['future']});
     public static historic = new Format('Historic');

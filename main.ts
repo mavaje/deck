@@ -3,7 +3,7 @@ import {initialise_ui} from "./ui/initialise-ui";
 import {Deck} from "./deck";
 import {Storage} from "./storage";
 
-run_tests();
+// run_tests();
 
 initialise_ui();
 

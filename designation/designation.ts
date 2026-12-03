@@ -1,7 +1,9 @@
 import {normalise} from "../text";
+import {type LocalisationKey} from "../localisation/localisation";
 
 export abstract class Designation {
 
+    protected static prefix: string;
     protected static allows_numeric_keys: boolean = false;
 
     private static card_names: string[] = [
@@ -14,11 +16,13 @@ export abstract class Designation {
     ) {
     }
 
-    code(upper: boolean = false): string {
-        const code = this.codes[0] ?? this.name;
-        return upper
-            ? code.toUpperCase()
-            : code;
+    l10n_key(): LocalisationKey {
+        const {prefix} = this.constructor as typeof Designation;
+        return `${prefix}.${this.code()}` as LocalisationKey;
+    }
+
+    code(): string {
+        return this.codes[0] ?? this.name;
     }
 
     regexp(code: string): RegExp {

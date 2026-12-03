@@ -2,6 +2,8 @@ import {Designation} from "./designation";
 import {normalise} from "../text";
 
 export class Language extends Designation {
+    protected static prefix: string = 'lang';
+
     static english = new Language('English', ['en'], true);
     static spanish = new Language('Spanish', ['es', 'sp']);
     static french = new Language('French', ['fr']);

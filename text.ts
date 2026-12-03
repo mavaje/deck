@@ -84,7 +84,7 @@ export function fraction(number: number): string {
 export function normalise(
     text: string,
     uppercase: boolean = false,
-    strip: RegExp = /[^\s\w]/gi,
+    strip: RegExp = /[^\s\d\p{L}]/giu,
     separator: string = ' ',
 ): string {
     if (!text) return text;

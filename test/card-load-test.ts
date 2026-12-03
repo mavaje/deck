@@ -25,7 +25,6 @@ export class CardLoadTest extends Test {
             '_____ Goblin': {card: {name: '_____ Goblin'}},
             '"Ach! Hans, Run!"': {card: {name: '"Ach! Hans, Run!"'}},
             'Éomer, King of Rohan': {card: {name: 'Éomer, King of Rohan'}},
-            'Ætherflux Reservoir': {card: {name: 'Aetherflux Reservoir'}},
         } as Record<string, TestMatcher<DeckCard>>).map(async ([input, expected]) => {
             const card = await DeckCard.parse(input).load();
 

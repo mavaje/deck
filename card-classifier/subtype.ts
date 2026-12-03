@@ -49,7 +49,7 @@ export class Subtype extends CardClassifier {
                         }))
                         .sort((a, b) => this.compare_index(a.name, b.name, Subtype.SUBTYPE_ORDER)) ?? [],
                     new Group({
-                        name: `All ${type} types`,
+                        name: `All ${type} Types`,
                         value: `${type} - *`,
                         cards: cards.filter(card => DeckView.FACE_SELECTOR.get(card).some(face => face.is_all_types(type))),
                     }),

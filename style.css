@@ -16,6 +16,7 @@
     transition-duration: calc(0.2s * var(--animation-scale));
     transition-timing-function: ease;
 
+    font-size: 12px;
     font-family: monospace;
 
     scrollbar-width: none;
@@ -26,12 +27,18 @@
     display: none;
 }
 
+::placeholder {
+     font-family: monospace;
+     /*font-size: 14px;*/
+ }
+
 @font-face {
     font-family: 'Phyrexian';
     src: url('public/font/phyrexian.woff') format('woff');
 }
 
-[lang=ph] {
+[lang=ph],
+[placeholder-lang=ph]::placeholder {
     font-family: 'Phyrexian', monospace;
     font-size: 14px;
 }
@@ -41,7 +48,8 @@
     src: url('public/font/tengwar.woff') format('woff');
 }
 
-[lang=qya] {
+[lang=qya],
+[placeholder-lang=qya]::placeholder {
     font-family: 'Tengwar', monospace;
     font-size: 16px;
 }
@@ -79,8 +87,8 @@ body {
 @keyframes fade-in {
     from {
         height: 0;
-        margin-top: 0;
-        margin-bottom: 0;
+        margin: 0;
+        opacity: 0;
     }
 }
 
@@ -88,8 +96,7 @@ body {
 .show-quantity .card.duplicate,
 .card.dragged {
     height: 0 !important;
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
+    margin: 0 !important;
 }
 
 .card.fade-out .card-faces,
@@ -268,11 +275,14 @@ button:disabled {
     background-color: #0000007f;
     backdrop-filter: blur(4px);
     box-shadow: 0 0 4px 1px var(--theme), inset 0 0 4px 1px var(--theme);
+    pointer-events: none;
     opacity: 0;
     transition-property: opacity;
+    z-index: 10;
 }
 
 .dropdown.open {
+    pointer-events: auto;
     opacity: 100%;
 }
 
@@ -514,13 +524,9 @@ button:disabled {
     flex: 1;
 }
 
-#set-input {
-    flex: 0;
-    width: 5ch;
-}
-
+#set-input,
 #collector-number-input {
-    width: 7ch;
+    width: 8ch;
 }
 
 #print-search {
@@ -535,11 +541,31 @@ button:disabled {
 }
 
 #card-tags > .tag {
+    --tag-color: transparent;
+    --tag-color-bg: transparent;
+
     margin: 4px;
     padding: 4px 8px;
+    background-color: var(--tag-color-bg);
     border: 2px solid white;
     border-radius: 99px;
-    /*box-shadow: 0 0 4px 1px var(--theme), inset 0 0 4px 1px var(--theme);*/
+    box-shadow: 0 0 4px 1px var(--tag-color), inset 0 0 4px 1px var(--tag-color);
+    text-shadow: 0 0 2px var(--tag-color);
+    transition-property: opacity;
+}
+
+#card-tags > .tag.fade-in {
+    animation: tag-fade-in calc(0.2s * var(--animation-scale)) ease;
+}
+
+@keyframes tag-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+#card-tags > .tag.fade-out {
+    opacity: 0;
 }
 
 #deck-info {
@@ -549,6 +575,7 @@ button:disabled {
     background-color: #0000007f;
     backdrop-filter: blur(4px);
     transition-property: background-color;
+    position: relative;
 }
 
 #deck-info:has([contenteditable]:focus-visible) {
@@ -562,6 +589,12 @@ button:disabled {
 #deck-title {
     flex: 1;
     margin: 0 4px;
+}
+
+#language {
+    flex: 0;
+    width: 2ch;
+    text-transform: uppercase;
 }
 
 #drag-layer {
@@ -1162,6 +1195,10 @@ body.dragging * {
     --theme: var(--error);
 }
 
+.card.search-match .card-faces {
+    --theme: var(--highlight);
+}
+
 #search-results .card:hover .card-faces,
 #deck-cards .card:hover .card-faces,
 .card.focus .card-faces,
@@ -1169,12 +1206,8 @@ body.dragging * {
     box-shadow: 0 0 2px 1px white, 0 0 8px 2px var(--theme);
 }
 
-.card.select .card-faces {
+#deck-cards .card.select .card-faces {
     box-shadow: 0 0 2px 2px white, 0 0 8px 4px var(--theme);
-}
-
-.card.search-match .card-faces {
-    box-shadow: 0 0 2px 1px white, 0 0 8px 2px var(--highlight);
 }
 
 .face-shadow {

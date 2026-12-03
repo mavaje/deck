@@ -199,3 +199,17 @@ export const SVG = new Proxy(
 ) as {
     [T in keyof SVGElementTagNameMap]: SVGConstructor<T>;
 };
+
+export function fade_out_class(class_name: string, duration: number): Attributes<HTMLElement> {
+    let remove_timeout: number = null;
+    return {
+        onremove: element => {
+            element.classList.add(class_name);
+            remove_timeout = setTimeout(() => element.remove(), duration);
+        },
+        onrefresh: element => {
+            element.classList.remove(class_name);
+            clearTimeout(remove_timeout);
+        },
+    } as Attributes<HTMLElement>;
+}

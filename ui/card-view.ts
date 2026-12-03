@@ -1,4 +1,4 @@
-import {HTML} from "./xml";
+import {fade_out_class, HTML} from "./xml";
 import {DeckCard} from "../deck-card";
 import {data_url, skeleton, skeleton_back} from "./skeleton";
 import {DeckView} from "./deck/deck-view";
@@ -261,7 +261,6 @@ export class CardView {
         });
 
         let tilt: HTMLDivElement = null;
-        let remove_timeout: number = null;
         return HTML.div(
             {
                 id,
@@ -283,14 +282,7 @@ export class CardView {
                     event.stopPropagation();
                     on_click();
                 }),
-                onremove: card_view => {
-                    card_view.classList.add('fade-out');
-                    remove_timeout = setTimeout(() => card_view.remove(), 200);
-                },
-                onrefresh: card_view => {
-                    card_view.classList.remove('fade-out');
-                    clearTimeout(remove_timeout);
-                },
+                ...fade_out_class('fade-out', 200),
             },
             HTML.div({class: 'trigger'}),
             HTML.div(

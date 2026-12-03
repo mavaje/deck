@@ -2,6 +2,8 @@ import {Card, Finish as SFFinish} from "../scryfall/types";
 import {Designation} from "./designation";
 
 export class Finish extends Designation {
+    protected static prefix: string = 'fin';
+
     static nonfoil = new Finish('Non-Foil', ['nf']);
     static foil = new Finish('Foil', ['f']);
     static etched = new Finish('Etched', ['et']);

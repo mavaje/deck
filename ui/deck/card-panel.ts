@@ -1,4 +1,4 @@
-import {HTML} from "../xml";
+import {fade_out_class, HTML} from "../xml";
 import {DeckCard} from "../../deck-card";
 import {Language} from "../../designation/language";
 import {is_nullish} from "../../value";
@@ -20,6 +20,7 @@ import {NameTerm} from "../../search/search-term/name-term";
 import {SetTerm} from "../../search/search-term/set-term";
 import {Tag} from "../../designation/tag";
 import {CardEditTags} from "../../history/card-edit-tags";
+import {data_l10n_value} from "../../localisation/localisation";
 
 export class CardPanel extends Panel {
     static id: string = 'card-panel';
@@ -55,14 +56,6 @@ export class CardPanel extends Panel {
         super.open();
 
         CardPanel.element().scrollTo({top: 0, behavior: 'smooth'});
-
-        const url = card.display_face().face?.image_uris?.art;
-        HTML.div({
-            id: 'card-panel',
-            style: url && {
-                '--card-image-url': `url(${url})`,
-            },
-        });
 
         HTML.div(
             {id: 'card-panel-card-container'},
@@ -162,13 +155,13 @@ export class CardPanel extends Panel {
             {
                 id: 'language-input',
                 class: card.invalid_language() && 'error',
-                value: card.language.name,
+                ...data_l10n_value(card.language.l10n_key()),
                 readonly: true,
                 onoptionselect: ({value}) => CardEditFields.do(card, {language: value}),
             },
             Language.all()
                 .map(language => ({
-                    label: language.name,
+                    l10n: language.l10n_key(),
                     value: language,
                 })),
         );
@@ -189,13 +182,13 @@ export class CardPanel extends Panel {
         new Dropdown(
             {
                 id: 'finish-input',
-                value: card.finish.name,
+                ...data_l10n_value(card.finish.l10n_key()),
                 readonly: true,
                 onoptionfocus: ({value}) => CardEditFields.do(card, {finish: value}),
             },
             Finish.all()
                 .map(finish => ({
-                    label: finish.name,
+                    l10n: finish.l10n_key(),
                     value: finish,
                     discouraged: card.card && !card.card.finishes.includes(finish.sf_finish()),
                 })),
@@ -204,20 +197,21 @@ export class CardPanel extends Panel {
         new Dropdown(
             {
                 id: 'condition-input',
-                value: card.condition?.name || '',
+                value: '',
+                ...data_l10n_value(card.condition?.l10n_key()),
                 readonly: true,
                 onoptionfocus: ({value}) => CardEditFields.do(card, {condition: value}),
             },
             [
                 {
-                    label: 'Unspecified',
-                    input_value: '',
+                    l10n: 'unspecified',
                     value: null,
+                    input_value: '',
                     discouraged: true,
                 },
                 ...Condition.all()
                     .map(condition => ({
-                        label: condition.name,
+                        l10n: condition.l10n_key(),
                         value: condition,
                     })),
             ],
@@ -227,14 +221,14 @@ export class CardPanel extends Panel {
             {
                 id: 'zone-input',
                 class: !card.zone.can_include(card) && 'error',
-                value: card.zone.name,
+                ...data_l10n_value(card.zone.l10n_key()),
                 readonly: true,
                 onoptionfocus: ({value}) => CardEditFields.do(card, {zone: value}),
             },
             Zone.all()
                 .filter(zone => zone.can_include(card))
                 .map(zone => ({
-                    label: zone.name,
+                    l10n: zone.l10n_key(),
                     value: zone,
                 })),
         );
@@ -263,7 +257,16 @@ export class CardPanel extends Panel {
             {id: 'card-tags'},
             [...card.tags]
                 .map(tag => HTML.div(
-                    {class: 'tag'},
+                    {
+                        id: `card-tag:${tag.name}`,
+                        class: ['tag', 'fade-in'],
+                        style: {
+                            '--tag-color': tag.hex,
+                            '--tag-color-bg': tag.hex + '4d',
+                        },
+                        onclick: () => CardEditTags.do(card, {[tag.name]: false}),
+                        ...fade_out_class('fade-out', 200),
+                    },
                     tag.name,
                 )),
         );

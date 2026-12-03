@@ -3,6 +3,8 @@ import {DeckCard} from "../deck-card";
 import {normalise} from "../text";
 
 export class Zone extends Designation {
+    protected static prefix: string = 'zone';
+
     static vanguard = new Zone('Vanguard', ['vanguard'], 1, 1, ['Vanguard']);
     static conspiracy = new Zone('Conspiracy', ['conspiracy'], [0], null, ['Conspiracy']);
     static hero = new Zone('Hero', ['hero'], 1, 1, ['Hero']);
@@ -12,10 +14,10 @@ export class Zone extends Designation {
     static deck = new Zone('Deck', ['main', 'main board', 'main deck']);
     static sideboard = new Zone('Sideboard', ['sb', 'side board', 'side']);
     static stickers = new Zone('Sticker Deck', ['stickers'], [10], 1, ['Stickers']);
-    static attractions = new Zone('Attraction Deck', ['attraction', 'attractions'], 10, 1, ['Artifact - Attraction']);
-    static contraptions = new Zone('Contraption Deck', ['contraption', 'contraptions'], [15], 1, ['Artifact - Contraption']);
+    static attractions = new Zone('Attraction Deck', ['attractions'], 10, 1, ['Artifact - Attraction']);
+    static contraptions = new Zone('Contraption Deck', ['contraptions'], [15], 1, ['Artifact - Contraption']);
     static planar = new Zone('Planar Deck', ['planar', 'planes'], [10], 1, ['Plane', 'Phenomenon']);
-    static schemes = new Zone('Scheme Deck', ['scheme', 'schemes', 'archenemy'], [20], 2, ['Scheme']);
+    static schemes = new Zone('Scheme Deck', ['schemes', 'archenemy'], [20], 2, ['Scheme']);
     static tokens = new Zone('Tokens', ['tokens', 'emblems', 'dungeons'], [20], 2, ['Token', 'Emblem', 'Dungeon', 'Card']);
     static maybeboard = new Zone('Maybeboard', ['mb', 'maybe board', 'maybe']);
     static acquireboard = new Zone('Acquireboard', ['ab', 'acquire', 'acquire board']);

@@ -6283,7 +6283,7 @@ const TEST_FIXTURE: Record<string, Card> = {
             "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Forest&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
         }
     },
-    "forest (KTK::en)": {
+    "forest (:ktk:en)": {
         "object": "card",
         "id": "3e5342f9-3f91-48e4-bfd1-49fbf9ca89cf",
         "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
@@ -6433,7 +6433,7 @@ const TEST_FIXTURE: Record<string, Card> = {
             "cardhoarder": "https://www.cardhoarder.com/cards/54240?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
         }
     },
-    "forest (KTK::fr)": {
+    "forest (:ktk:fr)": {
         "object": "card",
         "id": "b539bdb6-5403-4e08-8e1f-578f06b96d3e",
         "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",

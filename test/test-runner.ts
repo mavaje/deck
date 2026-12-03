@@ -21,14 +21,14 @@ export async function run_tests() {
     await Catalog.load();
 
     await Promise.all([
-        // TextNormaliseTest.test(),
-        // TextWordsToNumberTest.test(),
-        // DesignationTest.test(),
-        // CardParseTest.test(),
-        // CardLoadTest.test(),
-        // DeckParseTest.test(),
-        // DeckLoadTest.test(),
-        // DeckValidationTest.test(),
+        TextNormaliseTest.test(),
+        TextWordsToNumberTest.test(),
+        DesignationTest.test(),
+        CardParseTest.test(),
+        CardLoadTest.test(),
+        DeckParseTest.test(),
+        DeckLoadTest.test(),
+        DeckValidationTest.test(),
         SearchParseTest.test(),
     ]).finally(() => {
         Test.log();

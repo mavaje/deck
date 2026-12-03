@@ -13,29 +13,48 @@
     <div id="search">
         <div id="search-controls">
             <button id="search-collapse">
-                <img class="icon" src="public/icon/plus.svg">
+                <img
+                    class="icon"
+                    src="public/icon/plus.svg"
+                    alt="+"
+                >
             </button>
             <form id="search-form">
-                <label for="search-query" class="hidden">Search</label>
+                <label
+                    for="search-query"
+                    class="hidden"
+                    data-l10n="search"
+                >
+                    Search
+                </label>
                 <div class="input-group">
                     <input
                         id="search-query"
                         type="text"
                         placeholder="Search"
                         enterkeyhint="search"
+                        data-l10n-placeholder="search"
                     >
                     <button
                         id="search-reset"
                         type="button"
                     >
-                        <img class="icon" src="public/icon/reset.svg">
+                        <img
+                            class="icon"
+                            src="public/icon/reset.svg"
+                            alt="<"
+                        >
                     </button>
                     <button
                         id="search-clear"
                         type="button"
                         class="danger"
                     >
-                        <img class="icon" src="public/icon/cross.svg">
+                        <img
+                            class="icon"
+                            src="public/icon/cross.svg"
+                            alt="x"
+                        >
                     </button>
                 </div>
             </form>
@@ -49,17 +68,26 @@
         <div id="deck-panel">
             <div>
                 <input id="by-zone" type="checkbox" checked>
-                <label for="by-zone">By Zone</label>
+                <label
+                    for="by-zone"
+                    data-l10n="by-zone"
+                >By Zone</label>
             </div>
             <div>
-                <label for="group-by">Group by</label>
+                <label
+                    for="group-by"
+                    data-l10n="group-by"
+                >Group by</label>
                 <input
                     id="group-by"
                     type="text"
                 >
             </div>
             <div>
-                <label for="order-by">Order by</label>
+                <label
+                    for="order-by"
+                    data-l10n="order-by"
+                >Order by</label>
                 <input
                     id="order-by"
                     type="text"
@@ -67,19 +95,27 @@
             </div>
             <hr>
             <div>
-                <label for="deck-format">Format</label>
+                <label
+                    for="deck-format"
+                    data-l10n="format"
+                >Format</label>
                 <input
                     id="deck-format"
                     type="text"
                     placeholder="Unspecified"
+                    data-l10n-placeholder="unspecified"
                 >
             </div>
             <div>
-                <label for="deck-game">Game</label>
+                <label
+                    for="deck-game"
+                    data-l10n="game"
+                >Game</label>
                 <input
                     id="deck-game"
                     type="text"
                     placeholder="Unspecified"
+                    data-l10n-placeholder="unspecified"
                 >
             </div>
         </div>
@@ -87,58 +123,101 @@
         <div id="card-panel" class="collapsed">
             <div id="card-panel-card-container"></div>
             <div>
-                <label for="quantity-input">
+                <label
+                    for="quantity-input"
+                    data-l10n="quantity"
+                >
                     Quantity
                 </label>
                 <div class="input-group">
-                    <button id="quantity-decrement">-</button>
+                    <button id="quantity-decrement">
+                        <img
+                            class="icon"
+                            src="public/icon/minus.svg"
+                            alt="-"
+                        >
+                    </button>
                     <input
                         id="quantity-input"
                         type="number"
                         min="0"
                         max="99"
                     >
-                    <button id="quantity-increment">+</button>
+                    <button id="quantity-increment">
+                        <img
+                            class="icon"
+                            src="public/icon/plus.svg"
+                            alt="+"
+                        >
+                    </button>
                 </div>
-                <button id="delete-card" class="danger">
+                <button
+                    id="delete-card"
+                    class="danger"
+                    data-l10n="delete"
+                >
                     Delete
                 </button>
             </div>
             <div>
-                <label for="name-input">
+                <label
+                    for="name-input"
+                    data-l10n="name"
+                >
                     Name
                 </label>
                 <input
                     id="name-input"
                     type="text"
+                    placeholder="Card Name"
+                    data-l10n-placeholder="card-name"
                 >
             </div>
             <div>
-                <label for="set-input">
+                <label
+                    for="set-input"
+                    data-l10n="print"
+                >
                     Print
                 </label>
                 <input
                     id="set-input"
                     type="text"
                     placeholder="Set"
+                    data-l10n-placeholder="set"
                 >
-                <label for="collector-number-input" class="hidden">
+                <label
+                    for="collector-number-input"
+                    class="hidden"
+                    data-l10n="collector-number"
+                >
                     Collector Number
                 </label>
                 <input
                     id="collector-number-input"
                     type="text"
                     placeholder="Number"
+                    data-l10n-placeholder="number"
                 >
-                <button id="print-search">
+                <button
+                    id="print-search"
+                    data-l10n="search"
+                >
                     Search
                 </button>
                 <button id="print-clear">
-                    <img class="icon" src="public/icon/cross.svg">
+                    <img
+                        class="icon"
+                        src="public/icon/cross.svg"
+                        alt="x"
+                    >
                 </button>
             </div>
             <div>
-                <label for="language-input">
+                <label
+                    for="language-input"
+                    data-l10n="language"
+                >
                     Language
                 </label>
                 <input
@@ -147,7 +226,10 @@
                 >
             </div>
             <div>
-                <label for="finish-input">
+                <label
+                    for="finish-input"
+                    data-l10n="finish"
+                >
                     Finish
                 </label>
                 <input
@@ -156,17 +238,24 @@
                 >
             </div>
             <div>
-                <label for="condition-input">
+                <label
+                    for="condition-input"
+                    data-l10n="condition"
+                >
                     Condition
                 </label>
                 <input
                     id="condition-input"
                     type="text"
                     placeholder="Unspecified"
+                    data-l10n-placeholder="unspecified"
                 >
             </div>
             <div>
-                <label for="zone-input">
+                <label
+                    for="zone-input"
+                    data-l10n="zone"
+                >
                     Zone
                 </label>
                 <input
@@ -175,12 +264,17 @@
                 >
             </div>
             <div>
-                <label for="tag-input">
+                <label
+                    for="tag-input"
+                    data-l10n="tags"
+                >
                     Tags
                 </label>
                 <input
                     id="tag-input"
                     type="text"
+                    placeholder="Add a Tag"
+                    data-l10n-placeholder="tag.add"
                 >
             </div>
             <div id="card-tags"></div>
@@ -189,15 +283,37 @@
     <div class="divider"></div>
     <div id="deck-info">
         <button id="deck-collapse">
-            <img class="icon" src="public/icon/plus.svg">
+            <img
+                class="icon"
+                src="public/icon/plus.svg"
+                alt="+"
+            >
         </button>
 
         <h2 id="deck-title">Deck</h2>
 
         <input id="deck-file-input" type="file">
-        <button id="deck-upload">Import</button>
+        <button
+            id="deck-upload"
+            data-l10n="import"
+        >Import</button>
 
-        <button id="deck-download">Export</button>
+        <button
+            id="deck-download"
+            data-l10n="export"
+        >Export</button>
+
+        <label
+            for="language"
+            class="hidden"
+            data-l10n="language"
+        >
+            Language
+        </label>
+        <input
+            id="language"
+            value="en"
+        >
     </div>
     <div id="drag-layer"></div>
 </div>

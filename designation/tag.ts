@@ -1,6 +1,7 @@
 import {Designation} from "./designation";
 
 export class Tag extends Designation {
+    protected static prefix: string = 'tag';
 
     protected static allows_numeric_keys: boolean = true;
 

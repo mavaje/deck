@@ -230,19 +230,27 @@ export class DeckCard extends Face {
         if (this.card) {
             const {set, collector_number, lang} = this.card;
             keys.add(`(${set}:${collector_number}:${lang})`);
-        }
+            const names = Object.keys(this.name_face_map());
+            if (!(this.set && this.collector_number)) names.push(this.raw_name);
 
-        if (this.set && this.collector_number) {
-            keys.add(`(${this.set}:${this.collector_number}:${this.language})`);
-        } else if (this.name) {
-            [
-                this.raw_name,
-                this.card_name(),
-            ].forEach(name => {
+            names
+                .map(name => normalise(name))
+                .forEach(name => {
+                if (name) ['', ...this.card.games].forEach(game => {
+                        ['', set].forEach(set => {
+                            keys.add(`${name} (${game}:${set}:${lang})`);
+                        });
+                    });
+                });
+        } else {
+            if (this.set && this.collector_number) {
+                keys.add(`(${this.set}:${this.collector_number}:${this.language})`);
+            } else if (this.name) {
+                const name = normalise(this.raw_name);
                 if (name) {
-                    keys.add(`${normalise(name)} (${game ?? ''}:${this.set ?? ''}:${this.language})`);
+                    keys.add(`${name} (${game ?? ''}:${this.set ?? ''}:${this.language})`);
                 }
-            });
+            }
         }
 
         return [...keys];
@@ -337,7 +345,7 @@ export class DeckCard extends Face {
             return;
         }
 
-        return this.hydrate(card, undefined, keep_display).cache(game);
+        return this.hydrate(card, undefined, keep_display).cache();
     }
 
     async reload(game?: Game, keep_display: boolean = false): Promise<this> {
@@ -379,8 +387,8 @@ export class DeckCard extends Face {
                         const similarity = name === target
                             ? 1
                             : trigram(
-                                normalise(name, null, /[^\s\d\p{L}]/giu),
-                                normalise(target, null, /[^\s\d\p{L}]/giu),
+                                normalise(name),
+                                normalise(target),
                             );
                         if (similarity > max_similarity) {
                             max_similarity = similarity;
@@ -409,9 +417,9 @@ export class DeckCard extends Face {
         }
     }
 
-    cache(game?: Game): this {
+    cache(): this {
         if (this.card) {
-            DeckCard.CACHE.put_each(this.cache_keys(game), this.card);
+            DeckCard.CACHE.put_each(this.cache_keys(), this.card);
         }
 
         return this;
@@ -500,13 +508,14 @@ export class DeckCard extends Face {
             'printed_name',
             'flavor_name',
         ] as NameKey[]).forEach(key => {
-            names[this.card_name(key)] ??= {
+            const name = this.card_name(key);
+            if (name) names[name] ??= {
                 face_id: null,
                 name_key: key,
             };
 
             this.all_names(key).forEach((name, id) => {
-                if (this.is_layout('prepare') && id > 0) return;
+                if (!name || this.is_layout('prepare') && id > 0) return;
                 names[name] ??= {
                     face_id: id,
                     name_key: key,

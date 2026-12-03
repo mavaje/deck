@@ -23,6 +23,8 @@ import {Dropdown} from "../dropdown";
 import {DeckEditField} from "../../history/deck-edit-field";
 import {Format} from "../../format";
 import {Game} from "../../game";
+import {Language} from "../../designation/language";
+import {change_language, CURRENT_LANGUAGE, data_l10n_value, localise} from "../../localisation/localisation";
 
 export class DeckPanel extends Panel {
     static id: string = 'deck-panel';
@@ -76,6 +78,23 @@ export class DeckPanel extends Panel {
                 DeckCard.CACHE.dump();
             },
         });
+
+        new Dropdown(
+            {
+                id: 'language',
+                value: CURRENT_LANGUAGE.code().toUpperCase(),
+                data_alignment: 'top-left',
+                onoptionfocus: ({value}, input) => {
+                    change_language(value);
+                    input.style.width = `${value.code().length}ch`;
+                },
+            },
+            Language.all().map(language => ({
+                label: `${language.code().toUpperCase()} - ${localise(language.l10n_key(), language)}`,
+                input_value: language.code().toUpperCase(),
+                value: language,
+            })),
+        )
 
         HTML.h2({
             id: 'deck-title',
@@ -146,19 +165,20 @@ export class DeckPanel extends Panel {
         new Dropdown(
             {
                 id: 'deck-format',
-                value: Deck.CURRENT.format?.name ?? '',
+                value: '',
+                ...data_l10n_value(Deck.CURRENT.format?.l10n_key()),
                 readonly: true,
                 onoptionfocus: ({value}) => DeckEditField.do('format', value),
             },
             [
                 {
-                    label: 'Unspecified',
-                    input_value: '',
+                    l10n: 'unspecified',
                     value: null,
+                    input_value: '',
                     discouraged: true,
                 },
                 ...Format.all().map(format => ({
-                    label: format.name,
+                    l10n: format.l10n_key(),
                     value: format,
                 })),
             ],
@@ -167,19 +187,20 @@ export class DeckPanel extends Panel {
         new Dropdown(
             {
                 id: 'deck-game',
-                value: Deck.CURRENT.game?.name ?? '',
+                value: '',
+                ...data_l10n_value(Deck.CURRENT.game?.l10n_key()),
                 readonly: true,
                 onoptionfocus: ({value}) => DeckEditField.do('game', value),
             },
             [
                 {
-                    label: 'Unspecified',
-                    input_value: '',
+                    l10n: 'unspecified',
                     value: null,
+                    input_value: '',
                     discouraged: true,
                 },
                 ...Game.all().map(game => ({
-                    label: game.name,
+                    l10n: game.l10n_key(),
                     value: game,
                 })),
             ],
