@@ -3,11 +3,13 @@ import {Language} from "../designation/language";
 import {LocalisationKey, localise} from "../localisation/localisation";
 import {is_nullish} from "../value";
 
-export type OptionEventListener<T> = (option: DropdownOption<T>, input: HTMLInputElement) => any;
+export type OptionEventListener<T> = (option: DropdownOption<T>, input: HTMLInputElement, dropdown: Dropdown<T>) => any;
 
 export type DropdownAttributes<T> = Attributes<HTMLInputElement, HTMLElementEventMap> & {
+    ontextsubmit?: (input: HTMLInputElement, dropdown: Dropdown<T>) => any;
     onoptionfocus?: OptionEventListener<T>;
     onoptionselect?: OptionEventListener<T>;
+    splitby?: string;
 };
 
 export type DropdownOption<T = any> = {
@@ -22,30 +24,38 @@ export type DropdownOption<T = any> = {
 };
 
 export class Dropdown<T = any> {
+    static LAYER = HTML.div({id: 'dropdown-layer'});
+    static OPEN: Dropdown = null;
+
     input: HTMLInputElement;
     dropdown: HTMLDivElement;
 
-    private on_focus: OptionEventListener<T>;
-    private on_select: OptionEventListener<T>;
+    on_text: (input: HTMLInputElement, dropdown: Dropdown<T>) => any;
+    on_focus: OptionEventListener<T>;
+    on_select: OptionEventListener<T>;
 
-    private selected: DropdownOption<T> = null;
-    private initial_value: string = '';
-    private initial_l10n: LocalisationKey = null;
-
-    private clicking: boolean = false;
+    changed: boolean = false;
+    selected: DropdownOption<T> = null;
+    value: string = '';
+    l10n: LocalisationKey = null;
 
     constructor(
         attributes: DropdownAttributes<T>,
         private options: DropdownOption<T>[],
     ) {
+        this.on_text = attributes.ontextsubmit;
         this.on_focus = attributes.onoptionfocus;
         this.on_select = attributes.onoptionselect ?? this.on_focus;
 
+        const split_by = attributes.splitby;
+
+        delete attributes.ontextsubmit;
         delete attributes.onoptionfocus;
         delete attributes.onoptionselect;
+        delete attributes.splitby;
 
-        this.initial_value = attributes.value ?? '';
-        this.initial_l10n = attributes.data_l10n ?? null;
+        this.value = attributes.value ?? '';
+        this.l10n = attributes.data_l10n ?? null;
 
         options.forEach(option => {
             option.label ??= localise(option.l10n)
@@ -57,12 +67,10 @@ export class Dropdown<T = any> {
                 option.l10n_iv = option.l10n;
             }
 
-            if (option.input_value === this.initial_value) {
+            if (option.input_value === this.value) {
                 this.selected = option;
             }
         });
-
-        console.log(options);
 
         this.input = HTML.input({
             ...attributes,
@@ -72,7 +80,7 @@ export class Dropdown<T = any> {
         this.dropdown = HTML.div({
             id: `${this.input.id}-dropdown`,
             class: 'dropdown',
-            onpointerdown: () => this.clicking = true,
+            onpointerdown: () => this.dropdown.classList.add('clicking'),
         }, options.map((option, i) => option.element = HTML.div({
             id: `${this.input.id}-dropdown-option-${i}`,
             class: [
@@ -82,9 +90,9 @@ export class Dropdown<T = any> {
                 option.input_value === this.input.value && 'selected',
             ],
             onclick: !option.disabled && (() => this.select(option, true)),
-        }, option.label.split(' // ')
+        }, option.label.split(split_by ?? /[]/g)
             .flatMap((part, i, a) => [
-                i > 0 && ' // ',
+                i > 0 && split_by,
                 HTML.span(
                     {
                         lang: Language.detect_font(part)?.code(),
@@ -95,18 +103,29 @@ export class Dropdown<T = any> {
             ]))));
 
         if (!this.dropdown.isConnected) {
-            this.input.parentElement.append(this.dropdown);
+            Dropdown.LAYER.append(this.dropdown);
         }
 
-        document.addEventListener('onpointerup', () => this.clicking = false);
+        document.addEventListener('pointerup', () => {
+            this.dropdown.classList.remove('clicking');
+        });
     }
 
     event_listeners(): Attributes<HTMLElement, HTMLElementEventMap> {
         return {
-            onfocus: target => this.open(target),
-            onclick: target => this.open(target),
+            onfocus: target => this.open(target, true),
+            onclick: target => this.open(target, true),
+            oninput: target => {
+                this.open(target, true);
+                this.changed = true;
+            },
             onblur: () => {
-                if (!this.clicking) this.close();
+                if (!this.dropdown.classList.contains('clicking')) {
+                    if (this.changed) {
+                        this.on_text?.(this.input, this);
+                    }
+                    this.close();
+                }
             },
             onkeydown: (target, event) => {
                 let index = this.options.indexOf(this.selected);
@@ -115,13 +134,13 @@ export class Dropdown<T = any> {
                         if (this.selected) {
                             this.select(this.selected, true);
                         }
-                        this.initial_value = this.input.value;
-                        this.initial_l10n = null;
+                        this.value = this.input.value;
+                        this.l10n = null;
                         target.blur();
                         return;
 
                     case 'Escape':
-                        target.blur();
+                        this.close();
                         return;
 
                     case 'ArrowUp':
@@ -129,7 +148,7 @@ export class Dropdown<T = any> {
                             ? this.options.length - 1
                             : (index + this.options.length - 1) % this.options.length;
                         this.select(this.options[index]);
-                        this.open(target, false);
+                        this.open(target);
                         event.preventDefault();
                         return;
 
@@ -138,12 +157,11 @@ export class Dropdown<T = any> {
                             ? 0
                             : (index + 1) % this.options.length;
                         this.select(this.options[index]);
-                        this.open(target, false);
+                        this.open(target);
                         event.preventDefault();
                         return;
                 }
             },
-            oninput: target => this.open(target),
         }
     }
 
@@ -153,19 +171,26 @@ export class Dropdown<T = any> {
         this.options.forEach(o =>
             o.element.classList.toggle('selected', o === option));
         if (submit) {
-            this.initial_value = option.input_value;
-            this.initial_l10n = option.l10n_iv;
-            this.on_select?.(option, this.input);
+            this.value = option.input_value;
+            this.l10n = option.l10n_iv;
+            this.on_select?.(option, this.input, this);
+            this.close();
         } else {
-            this.on_focus?.(option, this.input);
+            this.on_focus?.(option, this.input, this);
         }
     }
 
-    open(target: HTMLElement, initial: boolean = true): Dropdown {
+    open(target: HTMLElement, initial: boolean = false): Dropdown {
+        Dropdown.close_any();
+        Dropdown.OPEN = this;
+
+        this.dropdown.classList.remove('clicking');
+
         if (initial) {
+            this.changed = false;
             this.selected = null;
-            this.initial_value = this.input.value;
-            this.initial_l10n = this.input.dataset.l10nValue as LocalisationKey;
+            this.value = this.input.value;
+            this.l10n = this.input.dataset.l10nValue as LocalisationKey;
         }
 
         this.options.forEach(option => {
@@ -177,37 +202,45 @@ export class Dropdown<T = any> {
         });
 
         if (this.options
-                .filter(({input_value}) => input_value !== this.initial_value)
+                .filter(({input_value}) => input_value !== this.value)
                 .length < 1
             || this.dropdown.classList.contains('opening')
             || this.dropdown.classList.contains('open')
         ) return;
 
-        const parent = (target.offsetParent as HTMLElement);
         const alignment = target.dataset.alignment;
+        const {top, bottom, left, right} = target.getBoundingClientRect();
 
         if (alignment?.startsWith('top-')) {
-            this.dropdown.style.bottom = `${parent.offsetHeight - target.offsetTop - 2}px`;
+            this.dropdown.style.bottom = `${window.innerHeight - top - 2}px`;
         } else {
-            this.dropdown.style.top = `${target.offsetTop + target.offsetHeight - 2}px`;
+            this.dropdown.style.top = `${bottom - 2}px`;
         }
 
         if (alignment?.endsWith('left')) {
-            this.dropdown.style.right = `${parent.offsetWidth - target.offsetLeft - target.offsetWidth}px`;
+            this.dropdown.style.right = `${window.innerWidth - right}px`;
         } else {
-            this.dropdown.style.left = `${target.offsetLeft}px`;
+            this.dropdown.style.left = `${left}px`;
         }
 
         this.dropdown.classList.add('open');
     }
 
     close() {
-        this.input.value = this.initial_value;
-        if (this.initial_l10n) {
-            this.input.dataset.l10nValue = this.initial_l10n;
+        if (Dropdown.OPEN === this) {
+            Dropdown.OPEN = null;
+        }
+
+        this.input.value = this.value;
+        if (this.l10n) {
+            this.input.dataset.l10nValue = this.l10n;
         } else {
             delete this.input.dataset.l10nValue;
         }
         this.dropdown.classList.remove('open');
+    }
+
+    static close_any() {
+        this.OPEN?.close();
     }
 }

@@ -36,7 +36,7 @@ export class Format extends Designation {
     public has_signature_spell: boolean = false;
 
     constructor(name: string, format: Partial<Format> = {}) {
-        super(name, format.codes ?? [name.toLowerCase().replaceAll(/\s/g, '')]);
+        super(name, format.codes ?? [name.toLowerCase().replaceAll(/\s/g, '_')]);
         Object.assign(this, format);
     }
 

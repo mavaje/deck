@@ -84,17 +84,19 @@ export class DeckPanel extends Panel {
                 id: 'language',
                 value: CURRENT_LANGUAGE.code().toUpperCase(),
                 data_alignment: 'top-left',
-                onoptionfocus: ({value}, input) => {
+                onoptionfocus: ({value}, input, dropdown) => {
                     change_language(value);
+                    dropdown.value = value.code().toUpperCase();
                     input.style.width = `${value.code().length}ch`;
                 },
+                splitby: ' - ',
             },
             Language.all().map(language => ({
                 label: `${language.code().toUpperCase()} - ${localise(language.l10n_key(), language)}`,
                 input_value: language.code().toUpperCase(),
                 value: language,
             })),
-        )
+        );
 
         HTML.h2({
             id: 'deck-title',

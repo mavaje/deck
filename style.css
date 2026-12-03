@@ -29,7 +29,6 @@
 
 ::placeholder {
      font-family: monospace;
-     /*font-size: 14px;*/
  }
 
 @font-face {
@@ -123,6 +122,8 @@ hr {
 
 label {
     margin: 4px;
+    white-space: nowrap;
+    height: 14px;
 }
 
 input {
@@ -201,6 +202,7 @@ button.danger:hover {
 button {
     margin: 4px;
     padding: 4px 8px;
+    height: 28px;
     color: white;
     background-color: transparent;
     border: 2px solid #ffffff3f;
@@ -449,11 +451,8 @@ button:disabled {
 }
 
 #card-panel {
-    --card-image-url: none;
-
     width: calc(var(--card-panel-width) - 8px);
     right: 0;
-    overflow: visible;
 }
 
 #card-panel.collapsed {
@@ -783,7 +782,7 @@ body.dragging * {
     transition-property: border-color;
 }
 
-.stack:not(:has(.card:not(.dragged)))::before {
+.stack:not(:has(.card:not(.fade-out)))::before {
     border-color: #ffffff7f;
 }
 
@@ -994,6 +993,13 @@ body.dragging * {
 }
 
 .card.landscape.transform .card-faces {
+    transform-origin: 50% calc(var(--card-height) / 2);
+    --transform-initial: translateX(calc(var(--card-width) - var(--card-height))) rotateZ(90deg) rotateY(0);
+    --transform-final: translateX(calc(var(--card-width) - var(--card-height))) rotateZ(90deg) rotateY(-180deg);
+}
+
+.card.double.landscape.transform .card-faces {
+    transform-origin: calc(var(--card-width) / 2) 50%;
     --transform-initial: rotateZ(90deg) rotateY(0);
     --transform-final: rotateZ(90deg) rotateY(-180deg);
 }

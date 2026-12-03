@@ -57,6 +57,8 @@ export class CardPanel extends Panel {
 
         CardPanel.element().scrollTo({top: 0, behavior: 'smooth'});
 
+        CardPanel.element().addEventListener('scroll', () => Dropdown.close_any());
+
         HTML.div(
             {id: 'card-panel-card-container'},
             CardView.render(card, `card-panel-card`, {location: 'panel'}),
@@ -96,9 +98,10 @@ export class CardPanel extends Panel {
             {
                 id: 'name-input',
                 value: card.name || '',
-                onchange: input => CardEditName.do(card, input.value || null),
+                ontextsubmit: input => CardEditName.do(card, input.value || null),
                 onoptionfocus: ({label, value}) => CardEditName.do(card, label, value.face_id, value.name_key),
                 lang: Language.detect_font(card.name)?.code(),
+                splitby: ' // ',
             },
             Object.entries(card.name_face_map()).map(([name, face]) => ({
                 label: name,
@@ -236,13 +239,15 @@ export class CardPanel extends Panel {
         new Dropdown(
             {
                 id: 'tag-input',
-                onchange: input => {
+                ontextsubmit: (input, dropdown) => {
                     CardEditTags.do(card, {[input.value]: true});
                     input.value = '';
+                    dropdown.value = '';
                 },
-                onoptionselect: ({value}, input) => {
+                onoptionselect: ({value}, input, dropdown) => {
                     CardEditTags.do(card, {[value.name]: true});
                     input.value = '';
+                    dropdown.value = '';
                 },
             },
             Tag.all()

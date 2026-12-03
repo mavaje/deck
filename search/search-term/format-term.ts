@@ -13,4 +13,8 @@ export class FormatTerm extends SearchTerm<Format> {
     filter(card: DeckCard): boolean {
         return this.parity === card.is_legal(this.value);
     }
+
+    value_string(): string {
+        return `${this.value.code().replaceAll(/_/g, '')}`;
+    }
 }
