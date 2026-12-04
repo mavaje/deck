@@ -43,7 +43,8 @@ export class CardEditName extends Action {
             card.language = Language.DEFAULT;
             card.display_face_id = null;
             card.display_name_key = 'flavor_name';
-            card.reload(Deck.CURRENT.game);
+            card.reload(Deck.CURRENT.game)
+                .then(() => card.render_hooks());
         }
         card.render_hooks();
     }
@@ -86,7 +87,10 @@ class RevertCardName extends Action {
     execute(): void {
         const {card, values, was_reset} = this;
         Object.assign(card, values);
-        if (was_reset) card.reload(Deck.CURRENT.game);
+        if (was_reset) {
+            card.reload(Deck.CURRENT.game)
+                .then(() => card.render_hooks());
+        }
         card.render_hooks();
     }
 

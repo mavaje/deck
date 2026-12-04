@@ -181,8 +181,10 @@ export class Dropdown<T = any> {
     }
 
     open(target: HTMLElement, initial: boolean = false): Dropdown {
-        Dropdown.close_any();
-        Dropdown.OPEN = this;
+        if (Dropdown.OPEN?.input !== this.input) {
+            Dropdown.close_any();
+            Dropdown.OPEN = this;
+        }
 
         this.dropdown.classList.remove('clicking');
 

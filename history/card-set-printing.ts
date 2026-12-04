@@ -30,6 +30,7 @@ export class CardSetPrinting extends Action {
             card: card.card,
         };
         card.hydrate_printing(printing);
+        card.render_hooks();
     }
 
     reverse(): Action {

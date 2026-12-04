@@ -33,7 +33,8 @@ export class CardEditFields extends Action {
             if ('language' in fields) {
                 card.name = card.front_face().card_name('name');
             }
-            card.reload(Deck.CURRENT.game);
+            card.reload(Deck.CURRENT.game)
+                .then(() => card.render_hooks());
         }
         card.render_hooks();
     }

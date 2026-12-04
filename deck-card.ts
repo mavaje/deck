@@ -402,8 +402,6 @@ export class DeckCard extends Face {
             this.name = this.display_name();
         }
 
-        this.render_hooks();
-
         return this;
     }
 

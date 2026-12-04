@@ -1713,7 +1713,7 @@ var init_card_edit_fields = __esm({
           if ("language" in fields) {
             card.name = card.front_face().card_name("name");
           }
-          card.reload(Deck.CURRENT.game);
+          card.reload(Deck.CURRENT.game).then(() => card.render_hooks());
         }
         card.render_hooks();
       }
@@ -1823,6 +1823,7 @@ var init_card_set_printing = __esm({
           card: card.card
         };
         card.hydrate_printing(printing);
+        card.render_hooks();
       }
       reverse() {
         return new CardEditFields(
@@ -2109,7 +2110,7 @@ var init_format = __esm({
       has_oathbreaker = false;
       has_signature_spell = false;
       constructor(name, format = {}) {
-        super(name, format.codes ?? [name.toLowerCase().replaceAll(/\s/g, "")]);
+        super(name, format.codes ?? [name.toLowerCase().replaceAll(/\s/g, "_")]);
         Object.assign(this, format);
       }
       min_cards() {
@@ -2217,6 +2218,9 @@ var init_format_term = __esm({
       }
       filter(card) {
         return this.parity === card.is_legal(this.value);
+      }
+      value_string() {
+        return `${this.value.code().replaceAll(/_/g, "")}`;
       }
     };
   }
@@ -2959,10 +2963,10 @@ var init_card_view = __esm({
   }
 });
 
-// localisation/en.ts
+// localisation/english.ts
 var en;
-var init_en = __esm({
-  "localisation/en.ts"() {
+var init_english = __esm({
+  "localisation/english.ts"() {
     en = {
       "artist": "Artist",
       "artist.none": "No Art",
@@ -3180,10 +3184,10 @@ var init_en = __esm({
   }
 });
 
-// localisation/es.ts
+// localisation/spanish.ts
 var es;
-var init_es = __esm({
-  "localisation/es.ts"() {
+var init_spanish = __esm({
+  "localisation/spanish.ts"() {
     es = {
       "artist": "Artista",
       "artist.none": "Sin ilustraci\xF3n",
@@ -3401,10 +3405,10 @@ var init_es = __esm({
   }
 });
 
-// localisation/fr.ts
+// localisation/french.ts
 var fr;
-var init_fr = __esm({
-  "localisation/fr.ts"() {
+var init_french = __esm({
+  "localisation/french.ts"() {
     fr = {
       "artist": "Artiste",
       "artist.none": "Sans illustration",
@@ -3622,10 +3626,10 @@ var init_fr = __esm({
   }
 });
 
-// localisation/de.ts
+// localisation/german.ts
 var de;
-var init_de = __esm({
-  "localisation/de.ts"() {
+var init_german = __esm({
+  "localisation/german.ts"() {
     de = {
       "artist": "K\xFCnstler",
       "artist.none": "Ohne Illustration",
@@ -3780,7 +3784,7 @@ var init_de = __esm({
       "mtg.zagoth": "Zagoth",
       "mtg.savai": "Savai",
       "mtg.ketria": "Ketria",
-      "mtg.apocalypse-wedge": "Apokalypse-Wedge",
+      "mtg.apocalypse-wedge": "Apokalypse-Keil",
       "mtg.necra": "Necra",
       "mtg.raka": "Raka",
       "mtg.ana": "Vela",
@@ -3827,7 +3831,7 @@ var init_de = __esm({
       "zone.vanguard": "Vanguard",
       "zone.conspiracy": "Verschw\xF6rung",
       "zone.hero": "Held",
-      "zone.cmdr": "Commander",
+      "zone.cmdr": "Kommandeur",
       "zone.cmpn": "Gef\xE4hrte",
       "zone.main": "Deck",
       "zone.sb": "Sideboard",
@@ -3843,10 +3847,10 @@ var init_de = __esm({
   }
 });
 
-// localisation/it.ts
+// localisation/italian.ts
 var it;
-var init_it = __esm({
-  "localisation/it.ts"() {
+var init_italian = __esm({
+  "localisation/italian.ts"() {
     it = {
       "artist": "Artista",
       "artist.none": "Senza illustrazione",
@@ -4064,10 +4068,10 @@ var init_it = __esm({
   }
 });
 
-// localisation/pt.ts
+// localisation/portuguese.ts
 var pt;
-var init_pt = __esm({
-  "localisation/pt.ts"() {
+var init_portuguese = __esm({
+  "localisation/portuguese.ts"() {
     pt = {
       "artist": "Artista",
       "artist.none": "Sem ilustra\xE7\xE3o",
@@ -4193,11 +4197,11 @@ var init_pt = __esm({
       "mtg.lorehold": "Sapioforte",
       "mtg.quandrix": "Quandrix",
       "mtg.hexhaven-college": "Escola de Hexhaven",
-      "mtg.fatehold": "Fatehold",
+      "mtg.fatehold": "Fadoforte",
       "mtg.theorix": "Theorix",
-      "mtg.stingerquill": "Stingerquill",
+      "mtg.stingerquill": "Ferr\xE3opena",
       "mtg.konstrari": "Konstrari",
-      "mtg.vigorbloom": "Vigorbloom",
+      "mtg.vigorbloom": "Vigorflor",
       "mtg.alara-shard": "Fragmento de Alara",
       "mtg.esper": "Esper",
       "mtg.grixis": "Grixis",
@@ -4285,10 +4289,10 @@ var init_pt = __esm({
   }
 });
 
-// localisation/ko.ts
+// localisation/korean.ts
 var ko;
-var init_ko = __esm({
-  "localisation/ko.ts"() {
+var init_korean = __esm({
+  "localisation/korean.ts"() {
     ko = {
       "artist": "\uC544\uD2F0\uC2A4\uD2B8",
       "artist.none": "\uC77C\uB7EC\uC2A4\uD2B8 \uC5C6\uC74C",
@@ -4362,7 +4366,7 @@ var init_ko = __esm({
       "format.duel": "\uB4C0\uC5BC \uCEE4\uB9E8\uB354",
       "format.oldschool": "\uC62C\uB4DC \uC2A4\uCFE8 93/94",
       "format.premodern": "\uD504\uB9AC\uBAA8\uB358",
-      "format.predh": "PreDH",
+      "format.predh": "\uD504\uB9ACEDH",
       "format.tlr": "\uD0C0\uC774\uB2C8 \uB9AC\uB354\uC2A4: \uB9AC\uBCF8",
       "game": "\uD50C\uB7AB\uD3FC",
       "game.paper": "\uC2E4\uBB3C",
@@ -4455,11 +4459,11 @@ var init_ko = __esm({
       "mtg.altruism": "\uC774\uD0C0\uC2EC",
       "mtg.growth": "\uC131\uC7A5",
       "mtg.nephilim": "\uB124\uD544\uB9BC",
-      "mtg.yore-tiller": "Yore-Tiller",
-      "mtg.glint-eye": "Glint-Eye",
-      "mtg.dune-brood": "Dune-Brood",
-      "mtg.ink-treader": "Ink-Treader",
-      "mtg.witch-maw": "Witch-Maw",
+      "mtg.yore-tiller": "\uACFC\uAC70 \uACBD\uC791\uC790",
+      "mtg.glint-eye": "\uBC88\uB729\uC774\uB294 \uB208",
+      "mtg.dune-brood": "\uBAA8\uB798\uC5B8\uB355 \uD0DC\uC0DD",
+      "mtg.ink-treader": "\uBA39\uBB3C \uBC1F\uB294 \uC790",
+      "mtg.witch-maw": "\uB9C8\uB140\uC758 \uC544\uAC00\uB9AC",
       "name": "\uC774\uB984",
       "number": "\uBC88\uD638",
       "order-by": "\uC815\uB82C \uAE30\uC900",
@@ -4506,10 +4510,10 @@ var init_ko = __esm({
   }
 });
 
-// localisation/ja.ts
+// localisation/japanese.ts
 var ja;
-var init_ja = __esm({
-  "localisation/ja.ts"() {
+var init_japanese = __esm({
+  "localisation/japanese.ts"() {
     ja = {
       "artist": "\u30A2\u30FC\u30C6\u30A3\u30B9\u30C8",
       "artist.none": "\u30A4\u30E9\u30B9\u30C8\u306A\u3057",
@@ -4583,7 +4587,7 @@ var init_ja = __esm({
       "format.duel": "\u30C7\u30E5\u30A8\u30EB\u30FB\u30B3\u30DE\u30F3\u30C0\u30FC",
       "format.oldschool": "\u30AA\u30FC\u30EB\u30C9\u30B9\u30AF\u30FC\u30EB 93/94",
       "format.premodern": "\u30D7\u30EC\u30E2\u30C0\u30F3",
-      "format.predh": "PreDH",
+      "format.predh": "\u30D7\u30ECEDH",
       "format.tlr": "\u30BF\u30A4\u30CB\u30FC\u30FB\u30EA\u30FC\u30C0\u30FC\u30BA\uFF1A\u30EA\u30DC\u30FC\u30F3",
       "game": "\u30D7\u30E9\u30C3\u30C8\u30D5\u30A9\u30FC\u30E0",
       "game.paper": "\u7D19",
@@ -4727,10 +4731,10 @@ var init_ja = __esm({
   }
 });
 
-// localisation/zht.ts
+// localisation/traditional-chinese.ts
 var zht;
-var init_zht = __esm({
-  "localisation/zht.ts"() {
+var init_traditional_chinese = __esm({
+  "localisation/traditional-chinese.ts"() {
     zht = {
       "artist": "\u756B\u5BB6",
       "artist.none": "\u7121\u63D2\u756B",
@@ -4793,7 +4797,7 @@ var init_zht = __esm({
       "format.legacy": "\u85AA\u50B3",
       "format.pauper": "\u7D14\u9435",
       "format.vintage": "\u7279\u9078",
-      "format.penny": "Penny Dreadful",
+      "format.penny": "\u4FBF\u58EB\u6050\u6016",
       "format.commander": "\u6307\u63EE\u5B98\uFF08EDH\uFF09",
       "format.oathbreaker": "\u7834\u8A93\u8005",
       "format.standardbrawl": "\u6A19\u6E96\u722D\u92D2",
@@ -4804,7 +4808,7 @@ var init_zht = __esm({
       "format.duel": "\u6C7A\u9B25\u6307\u63EE\u5B98",
       "format.oldschool": "\u8001\u6D3E 93/94",
       "format.premodern": "\u524D\u8FD1\u4EE3",
-      "format.predh": "PreDH",
+      "format.predh": "\u524DEDH",
       "format.tlr": "\u5C0F\u9818\u8896\uFF1A\u91CD\u751F",
       "game": "\u5E73\u53F0",
       "game.paper": "\u5BE6\u9AD4",
@@ -4897,11 +4901,11 @@ var init_zht = __esm({
       "mtg.altruism": "\u5229\u4ED6",
       "mtg.growth": "\u6210\u9577",
       "mtg.nephilim": "\u5DE8\u795E\u9748",
-      "mtg.yore-tiller": "\u559A\u5F80",
-      "mtg.glint-eye": "\u720D\u76EE",
-      "mtg.dune-brood": "\u821E\u7802",
-      "mtg.ink-treader": "\u6620\u58A8",
-      "mtg.witch-maw": "\u98F2\u5492",
+      "mtg.yore-tiller": "\u8015\u53E4",
+      "mtg.glint-eye": "\u9583\u7738",
+      "mtg.dune-brood": "\u6C99\u88D4",
+      "mtg.ink-treader": "\u8E0F\u58A8",
+      "mtg.witch-maw": "\u5DEB\u984E",
       "name": "\u540D\u7A31",
       "number": "\u7DE8\u865F",
       "order-by": "\u6392\u5E8F\u65B9\u5F0F",
@@ -4948,10 +4952,10 @@ var init_zht = __esm({
   }
 });
 
-// localisation/zhs.ts
+// localisation/simplified-chinese.ts
 var zhs;
-var init_zhs = __esm({
-  "localisation/zhs.ts"() {
+var init_simplified_chinese = __esm({
+  "localisation/simplified-chinese.ts"() {
     zhs = {
       "artist": "\u753B\u5E08",
       "artist.none": "\u65E0\u63D2\u753B",
@@ -5014,7 +5018,7 @@ var init_zhs = __esm({
       "format.legacy": "\u85AA\u4F20",
       "format.pauper": "\u7EAF\u94C1",
       "format.vintage": "\u7279\u9009",
-      "format.penny": "Penny Dreadful",
+      "format.penny": "\u4FBF\u58EB\u6050\u6016",
       "format.commander": "\u6307\u6325\u5B98\uFF08EDH\uFF09",
       "format.oathbreaker": "\u7834\u8A93\u8005",
       "format.standardbrawl": "\u6807\u51C6\u4E89\u950B",
@@ -5025,7 +5029,7 @@ var init_zhs = __esm({
       "format.duel": "\u51B3\u6597\u6307\u6325\u5B98",
       "format.oldschool": "\u8001\u6D3E 93/94",
       "format.premodern": "\u524D\u8FD1\u4EE3",
-      "format.predh": "PreDH",
+      "format.predh": "\u524DEDH",
       "format.tlr": "\u5C0F\u9886\u8896\uFF1A\u91CD\u751F",
       "game": "\u5E73\u53F0",
       "game.paper": "\u5B9E\u4F53",
@@ -5169,10 +5173,10 @@ var init_zhs = __esm({
   }
 });
 
-// localisation/ru.ts
+// localisation/russian.ts
 var ru;
-var init_ru = __esm({
-  "localisation/ru.ts"() {
+var init_russian = __esm({
+  "localisation/russian.ts"() {
     ru = {
       "artist": "\u0425\u0443\u0434\u043E\u0436\u043D\u0438\u043A",
       "artist.none": "\u0411\u0435\u0437 \u0438\u043B\u043B\u044E\u0441\u0442\u0440\u0430\u0446\u0438\u0438",
@@ -5235,23 +5239,23 @@ var init_ru = __esm({
       "format.legacy": "\u041B\u0435\u0433\u0430\u0441\u0438",
       "format.pauper": "\u041F\u0430\u0443\u043F\u0435\u0440",
       "format.vintage": "\u0412\u0438\u043D\u0442\u0430\u0436",
-      "format.penny": "Penny Dreadful",
+      "format.penny": "\u041F\u0435\u043D\u043D\u0438 \u0414\u0440\u0435\u0434\u0444\u0443\u043B",
       "format.commander": "\u041A\u043E\u043C\u0430\u043D\u0434\u0438\u0440 (EDH)",
-      "format.oathbreaker": "Oathbreaker",
+      "format.oathbreaker": "\u041E\u0443\u0441\u0431\u0440\u0435\u0439\u043A\u0435\u0440",
       "format.standardbrawl": "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u0439 \u0411\u0440\u0430\u0432\u043B",
       "format.brawl": "\u0411\u0440\u0430\u0432\u043B",
       "format.competitivebrawl": "\u0421\u043E\u0440\u0435\u0432\u043D\u043E\u0432\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0411\u0440\u0430\u0432\u043B",
       "format.alchemy": "\u0410\u043B\u0445\u0438\u043C\u0438\u044F",
       "format.paupercommander": "\u041F\u0430\u0443\u043F\u0435\u0440-\u041A\u043E\u043C\u0430\u043D\u0434\u0438\u0440",
       "format.duel": "\u0414\u0443\u044D\u043B\u044C\u043D\u044B\u0439 \u041A\u043E\u043C\u0430\u043D\u0434\u0438\u0440",
-      "format.oldschool": "Old School 93/94",
+      "format.oldschool": "\u041E\u043B\u0434\u0441\u043A\u0443\u043B 93/94",
       "format.premodern": "\u041F\u0440\u0435\u043C\u043E\u0434\u0435\u0440\u043D",
-      "format.predh": "PreDH",
-      "format.tlr": "Tiny Leaders: Reborn",
+      "format.predh": "\u041F\u0440\u0435-EDH",
+      "format.tlr": "\u0422\u0430\u0439\u043D\u0438 \u041B\u0438\u0434\u0435\u0440\u0441: \u0420\u0435\u0431\u043E\u0440\u043D",
       "game": "\u041F\u043B\u0430\u0442\u0444\u043E\u0440\u043C\u0430",
       "game.paper": "\u0411\u0443\u043C\u0430\u0436\u043D\u0430\u044F",
-      "game.mtgo": "Magic Online",
-      "game.arena": "Arena",
+      "game.mtgo": "\u041C\u044D\u0434\u0436\u0438\u043A \u041E\u043D\u043B\u0430\u0439\u043D",
+      "game.arena": "\u0410\u0440\u0435\u043D\u0430",
       "group-by": "\u0413\u0440\u0443\u043F\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043F\u043E",
       "import": "\u0418\u043C\u043F\u043E\u0440\u0442",
       "keyword": "\u041A\u043B\u044E\u0447\u0435\u0432\u043E\u0435 \u0441\u043B\u043E\u0432\u043E",
@@ -5390,10 +5394,10 @@ var init_ru = __esm({
   }
 });
 
-// localisation/he.ts
+// localisation/hebrew.ts
 var he;
-var init_he = __esm({
-  "localisation/he.ts"() {
+var init_hebrew = __esm({
+  "localisation/hebrew.ts"() {
     he = {
       "artist": "\u05D0\u05DE\u05DF",
       "artist.none": "\u05DC\u05DC\u05D0 \u05D0\u05D9\u05D5\u05E8",
@@ -5611,10 +5615,10 @@ var init_he = __esm({
   }
 });
 
-// localisation/la.ts
+// localisation/latin.ts
 var la;
-var init_la = __esm({
-  "localisation/la.ts"() {
+var init_latin = __esm({
+  "localisation/latin.ts"() {
     la = {
       "artist": "Pictor",
       "artist.none": "Sine pictura",
@@ -5734,17 +5738,17 @@ var init_la = __esm({
       "mtg.boros": "Boros",
       "mtg.simic": "Simic",
       "mtg.strixhaven-college": "Collegium Strixhaveniae",
-      "mtg.silverquill": "Silverquill",
+      "mtg.silverquill": "Argentipenna",
       "mtg.prismari": "Prismari",
-      "mtg.witherbloom": "Witherbloom",
-      "mtg.lorehold": "Lorehold",
+      "mtg.witherbloom": "Marcidiflos",
+      "mtg.lorehold": "Sapientiarx",
       "mtg.quandrix": "Quandrix",
       "mtg.hexhaven-college": "Collegium Hexhaveniae",
-      "mtg.fatehold": "Fatehold",
+      "mtg.fatehold": "Fatarx",
       "mtg.theorix": "Theorix",
-      "mtg.stingerquill": "Stingerquill",
+      "mtg.stingerquill": "Aculeipenna",
       "mtg.konstrari": "Konstrari",
-      "mtg.vigorbloom": "Vigorbloom",
+      "mtg.vigorbloom": "Vigoriflos",
       "mtg.alara-shard": "Fragmentum Alarae",
       "mtg.esper": "Esper",
       "mtg.grixis": "Grixis",
@@ -5753,10 +5757,10 @@ var init_la = __esm({
       "mtg.bant": "Bant",
       "mtg.new-capenna-family": "Familia Novae Capennae",
       "mtg.obscura": "Obscura",
-      "mtg.maestros": "Maestros",
-      "mtg.riveteers": "Riveteers",
+      "mtg.maestros": "Magistri",
+      "mtg.riveteers": "Clavifabri",
       "mtg.cabaretti": "Cabaretti",
-      "mtg.brokers": "Brokers",
+      "mtg.brokers": "Intercessores",
       "mtg.tarkir-clan": "Gens Tarkiris",
       "mtg.abzan": "Abzan",
       "mtg.jeskai": "Jeskai",
@@ -5832,10 +5836,10 @@ var init_la = __esm({
   }
 });
 
-// localisation/grc.ts
+// localisation/ancient-greek.ts
 var grc;
-var init_grc = __esm({
-  "localisation/grc.ts"() {
+var init_ancient_greek = __esm({
+  "localisation/ancient-greek.ts"() {
     grc = {
       "artist": "\u0396\u03C9\u03B3\u03C1\u03AC\u03C6\u03BF\u03C2",
       "artist.none": "\u1F0C\u03BD\u03B5\u03C5 \u03B5\u1F30\u03BA\u03CC\u03BD\u03BF\u03C2",
@@ -6053,10 +6057,10 @@ var init_grc = __esm({
   }
 });
 
-// localisation/ar.ts
+// localisation/arabic.ts
 var ar;
-var init_ar = __esm({
-  "localisation/ar.ts"() {
+var init_arabic = __esm({
+  "localisation/arabic.ts"() {
     ar = {
       "artist": "\u0627\u0644\u0641\u0646\u0627\u0646",
       "artist.none": "\u0628\u0644\u0627 \u0631\u0633\u0645",
@@ -6274,10 +6278,10 @@ var init_ar = __esm({
   }
 });
 
-// localisation/sa.ts
+// localisation/sanskrit.ts
 var sa;
-var init_sa = __esm({
-  "localisation/sa.ts"() {
+var init_sanskrit = __esm({
+  "localisation/sanskrit.ts"() {
     sa = {
       "artist": "\u091A\u093F\u0924\u094D\u0930\u0915\u093E\u0930\u0903",
       "artist.none": "\u091A\u093F\u0924\u094D\u0930\u0930\u0939\u093F\u0924\u092E\u094D",
@@ -6495,50 +6499,50 @@ var init_sa = __esm({
   }
 });
 
-// localisation/ph.ts
+// localisation/phyrexian.ts
 var ph;
-var init_ph = __esm({
-  "localisation/ph.ts"() {
+var init_phyrexian = __esm({
+  "localisation/phyrexian.ts"() {
     ph = {
       "artist": "|artist.",
-      "artist.none": "|no art.",
-      "by-zone": "|by zone.",
-      "card-name": "|card name.",
-      "collector-number": "|collector number.",
+      "artist.none": "|Fsart.",
+      "by-zone": "|by,ZFst.",
+      "card-name": "|GvEng,name.",
+      "collector-number": "|collector,eLFrZ.",
       "color": "|LopgEht.",
-      "color-identity": "|color identity.",
+      "color-identity": "|LopgEht,identity.",
       "color.colorless": "|FsLopgEht.",
       "color.w": "|white.",
       "color.u": "|blue.",
       "color.b": "|iest.",
       "color.r": "|red.",
       "color.g": "|REvv.",
-      "color.wu": "|white & blue.",
-      "color.ub": "|blue & black.",
-      "color.br": "|black & red.",
-      "color.rg": "|red & green.",
-      "color.gw": "|green & white.",
-      "color.wb": "|white & black.",
-      "color.ur": "|blue & red.",
-      "color.bg": "|black & green.",
-      "color.rw": "|red & white.",
-      "color.gu": "|green & blue.",
-      "color.wub": "|white blue & black.",
-      "color.ubr": "|blue black & red.",
-      "color.brg": "|black red & green.",
-      "color.rgw": "|red green & white.",
-      "color.gwu": "|green white & blue.",
-      "color.wbg": "|white black & green.",
-      "color.urw": "|blue red & white.",
-      "color.bgu": "|black green & blue.",
-      "color.rwb": "|red white & black.",
-      "color.gur": "|green blue & red.",
-      "color.ubrg": "|non-white.",
-      "color.brgw": "|non-blue.",
-      "color.rgwu": "|non-black.",
-      "color.gwub": "|non-red.",
-      "color.wubr": "|non-green.",
-      "color.wubrg": "|five-color.",
+      "color.wu": "|white,bluesF.",
+      "color.ub": "|blue,iestsF.",
+      "color.br": "|iest,redsF.",
+      "color.rg": "|red,REvvsF.",
+      "color.gw": "|REvv,whitesF.",
+      "color.wb": "|white,iestsF.",
+      "color.ur": "|blue,redsF.",
+      "color.bg": "|iest,REvvsF.",
+      "color.rw": "|red,whitesF.",
+      "color.gu": "|REvv,bluesF.",
+      "color.wub": "|white,blue,iestsF.",
+      "color.ubr": "|blue,iest,redsF.",
+      "color.brg": "|iest,red,REvvsF.",
+      "color.rgw": "|red,REvv,whitesF.",
+      "color.gwu": "|REvv,white,bluesF.",
+      "color.wbg": "|white,iest,REvvsF.",
+      "color.urw": "|blue,red,whitesF.",
+      "color.bgu": "|iest,REvv,bluesF.",
+      "color.rwb": "|red,white,iestsF.",
+      "color.gur": "|REvv,blue,redsF.",
+      "color.ubrg": "|Fswhite.",
+      "color.brgw": "|Fsblue.",
+      "color.rgwu": "|Fsiest.",
+      "color.gwub": "|Fsred.",
+      "color.wubr": "|FsREvv.",
+      "color.wubrg": "|five,LopgEht.",
       "condition": "|condition.",
       "cond.nm": "|near mint.",
       "cond.sl": "|slightly played.",
@@ -6547,8 +6551,8 @@ var init_ph = __esm({
       "delete": "|CebYD.",
       "export": "|export.",
       "finish": "|finish.",
-      "fin.nf": "|non-foil.",
-      "fin.f": "|foil.",
+      "fin.nf": "|FsfDhEtl.",
+      "fin.f": "|fDhEtl.",
       "fin.et": "|etched.",
       "format": "|format.",
       "format.standard": "|standard.",
@@ -6578,11 +6582,11 @@ var init_ph = __esm({
       "game.paper": "|paper.",
       "game.mtgo": "|magic online.",
       "game.arena": "|CebDZFst.",
-      "group-by": "|group by.",
+      "group-by": "|pork.",
       "import": "|import.",
       "keyword": "|keyword.",
-      "keyword.none": "|no keywords.",
-      "language": "|language.",
+      "keyword.none": "|Fskeywords.",
+      "language": "|RUDz.",
       "lang.en": "|english.",
       "lang.es": "|spanish.",
       "lang.fr": "|french.",
@@ -6604,7 +6608,7 @@ var init_ph = __esm({
       "lang.dw": "|dwarvish.",
       "lang.tlh": "|klingon.",
       "mana-value": "|fcrSenweLFrZ.",
-      "mana-value.none": "|no mana cost.",
+      "mana-value.none": "|FsmeDnSenw.",
       "mtg.land": "|ZFGK.",
       "mtg.ravnica-guild": "|ravnica guild.",
       "mtg.azorius": "|azorius.",
@@ -6635,7 +6639,7 @@ var init_ph = __esm({
       "mtg.jund": "|jund.",
       "mtg.naya": "|naya.",
       "mtg.bant": "|bant.",
-      "mtg.new-capenna-family": "|new capenna family.",
+      "mtg.new-capenna-family": "|goprept,capenna,hu&n.",
       "mtg.obscura": "|obscura.",
       "mtg.maestros": "|maestros.",
       "mtg.riveteers": "|riveteers.",
@@ -6653,7 +6657,7 @@ var init_ph = __esm({
       "mtg.zagoth": "|zagoth.",
       "mtg.savai": "|savai.",
       "mtg.ketria": "|ketria.",
-      "mtg.apocalypse-wedge": "|apocalypse wedge.",
+      "mtg.apocalypse-wedge": "|nETemk,wedge.",
       "mtg.necra": "|necra.",
       "mtg.raka": "|raka.",
       "mtg.ana": "|ana.",
@@ -6675,7 +6679,7 @@ var init_ph = __esm({
       "order-by": "|order by.",
       "price": "|price.",
       "print": "|print.",
-      "quantity": "|quantity.",
+      "quantity": "|eLFrZ.",
       "rank": "|rank.",
       "rarity": "|rarity.",
       "rarity.common": "|common.",
@@ -6684,31 +6688,31 @@ var init_ph = __esm({
       "rarity.mythic": "|mythic rare.",
       "rarity.special": "|special.",
       "rarity.bonus": "|bonus.",
-      "search": "|search.",
+      "search": "|SEDFtLsn.",
       "set": "|set.",
       "tag": "|tag.",
-      "tag.none": "|untagged.",
-      "tag.add": "|add a tag.",
+      "tag.none": "|Fstagged.",
+      "tag.add": "|tag,bebYk.",
       "tags": "|tags.",
       "type": "|pOhh.",
-      "type.all-creature": "|all creature types.",
-      "type.all-land": "|all land types.",
-      "type.primary": "|primary type.",
-      "type.sub": "|subtype.",
+      "type.all-creature": "|all,fuDsPOOhh.",
+      "type.all-land": "|all,ZFGKPOOhh.",
+      "type.primary": "|DEEtApOhh.",
+      "type.sub": "|sub,pOhh.",
       "unspecified": "|unspecified.",
       "zone": "|ZFst.",
       "zone.vanguard": "|vanguard.",
       "zone.conspiracy": "|conspiracy.",
       "zone.hero": "|hero.",
-      "zone.cmdr": "|commander.",
+      "zone.cmdr": "|ne%mDYsuC.",
       "zone.cmpn": "|companion.",
-      "zone.main": "|deck.",
+      "zone.main": "|tuhtZFst.",
       "zone.sb": "|sideboard.",
-      "zone.stickers": "|sticker deck.",
-      "zone.attractions": "|attraction deck.",
-      "zone.contraptions": "|contraption deck.",
-      "zone.planar": "|planar deck.",
-      "zone.schemes": "|scheme deck.",
+      "zone.stickers": "|sticker,tuhtZFst.",
+      "zone.attractions": "|attraction,tuhtZFst.",
+      "zone.contraptions": "|contraption,tuhtZFst.",
+      "zone.planar": "|huZFGKtuhtZFst.",
+      "zone.schemes": "|scheme,tuhtZFst.",
       "zone.tokens": "|ieDEpZ.",
       "zone.mb": "|maybeboard.",
       "zone.ab": "|acquireboard."
@@ -6716,10 +6720,10 @@ var init_ph = __esm({
   }
 });
 
-// localisation/qya.ts
+// localisation/quenya.ts
 var qya;
-var init_qya = __esm({
-  "localisation/qya.ts"() {
+var init_quenya = __esm({
+  "localisation/quenya.ts"() {
     qya = {
       "artist": "\uE02E\uE046\uE011\uE051\uE040\uE000\uE040\uE010\uE04A",
       "artist.none": "\uE001\uE046\uE010 \uE02E\uE046\uE011\uE051\uE040",
@@ -6937,10 +6941,10 @@ var init_qya = __esm({
   }
 });
 
-// localisation/dw.ts
+// localisation/dwarvish.ts
 var dw;
-var init_dw = __esm({
-  "localisation/dw.ts"() {
+var init_dwarvish = __esm({
+  "localisation/dwarvish.ts"() {
     dw = {
       "artist": "\u16AA\u16B1\u16CF\u16C1\u16E5",
       "artist.none": "\u16BE\u16A9\u16EB\u16AA\u16B1\u16CF",
@@ -7158,10 +7162,10 @@ var init_dw = __esm({
   }
 });
 
-// localisation/tlh.ts
+// localisation/klingon.ts
 var tlh;
-var init_tlh = __esm({
-  "localisation/tlh.ts"() {
+var init_klingon = __esm({
+  "localisation/klingon.ts"() {
     tlh = {
       "artist": "mIllogh chenmoHwI'",
       "artist.none": "mIllogh pagh",
@@ -7442,26 +7446,26 @@ var CURRENT_LANGUAGE;
 var init_localisation = __esm({
   "localisation/localisation.ts"() {
     init_language();
-    init_en();
-    init_es();
-    init_fr();
-    init_de();
-    init_it();
-    init_pt();
-    init_ko();
-    init_ja();
-    init_zht();
-    init_zhs();
-    init_ru();
-    init_he();
-    init_la();
-    init_grc();
-    init_ar();
-    init_sa();
-    init_ph();
-    init_qya();
-    init_dw();
-    init_tlh();
+    init_english();
+    init_spanish();
+    init_french();
+    init_german();
+    init_italian();
+    init_portuguese();
+    init_korean();
+    init_japanese();
+    init_traditional_chinese();
+    init_simplified_chinese();
+    init_russian();
+    init_hebrew();
+    init_latin();
+    init_ancient_greek();
+    init_arabic();
+    init_sanskrit();
+    init_phyrexian();
+    init_quenya();
+    init_dwarvish();
+    init_klingon();
     CURRENT_LANGUAGE = Language.DEFAULT;
     change_language(Language.DEFAULT);
   }
@@ -7606,8 +7610,10 @@ var init_dropdown = __esm({
         }
       }
       open(target, initial = false) {
-        _Dropdown.close_any();
-        _Dropdown.OPEN = this;
+        if (_Dropdown.OPEN?.input !== this.input) {
+          _Dropdown.close_any();
+          _Dropdown.OPEN = this;
+        }
         this.dropdown.classList.remove("clicking");
         if (initial) {
           this.changed = false;
@@ -7701,7 +7707,7 @@ var init_card_edit_name = __esm({
           card.language = Language.DEFAULT;
           card.display_face_id = null;
           card.display_name_key = "flavor_name";
-          card.reload(Deck.CURRENT.game);
+          card.reload(Deck.CURRENT.game).then(() => card.render_hooks());
         }
         card.render_hooks();
       }
@@ -7741,7 +7747,9 @@ var init_card_edit_name = __esm({
       execute() {
         const { card, values, was_reset } = this;
         Object.assign(card, values);
-        if (was_reset) card.reload(Deck.CURRENT.game);
+        if (was_reset) {
+          card.reload(Deck.CURRENT.game).then(() => card.render_hooks());
+        }
         card.render_hooks();
       }
       reverse() {
@@ -7847,7 +7855,8 @@ var init_card_panel = __esm({
           }
         });
       }
-      static open(card) {
+      static open(card = this.SELECTED) {
+        if (!card) return;
         DeckView.remove_card_class(this.SELECTED, "select");
         DeckView.add_card_class(card, "select");
         this.SELECTED = card;
@@ -7887,12 +7896,19 @@ var init_card_panel = __esm({
           disabled: card.quantity >= 99,
           onclick: () => CardEditFields.do(card, { quantity: card.quantity + 1 })
         });
+        console.log(card.name);
         new Dropdown(
           {
             id: "name-input",
             value: card.name || "",
-            ontextsubmit: (input) => CardEditName.do(card, input.value || null),
-            onoptionfocus: ({ label, value }) => CardEditName.do(card, label, value.face_id, value.name_key),
+            ontextsubmit: (input) => {
+              console.log("typed name " + input.value);
+              CardEditName.do(card, input.value || null);
+            },
+            onoptionfocus: ({ label, value }) => {
+              console.log("chose name " + label);
+              CardEditName.do(card, label, value.face_id, value.name_key);
+            },
             lang: Language.detect_font(card.name)?.code(),
             splitby: " // "
           },
@@ -8067,7 +8083,7 @@ var init_card_panel = __esm({
           }
         }
         query += ` lang:any`;
-        query += " unique:prints";
+        query += ` include:extras`;
         const card_list = await API.card_search(query);
         if (!card_list) return null;
         const languages = {};
@@ -8401,7 +8417,6 @@ var init_deck_card = __esm({
           }
           this.name = this.display_name();
         }
-        this.render_hooks();
         return this;
       }
       render_hooks() {
@@ -9122,7 +9137,7 @@ var init_deck = __esm({
           Tag.clear();
           _Deck.CURRENT = _Deck.parse(input, title, invalid_zones);
           DeckView.render();
-          await _Deck.CURRENT.load(() => DeckView.render());
+          await _Deck.CURRENT.load();
           invalid_zones = Zone.all().filter((zone) => {
             if (!zone.has_filter()) return false;
             const cards = _Deck.CURRENT.zone(zone);
@@ -9159,10 +9174,16 @@ var init_deck = __esm({
         _Deck.CURRENT.push(...deck.cards.map((card, id) => DeckCard.from_json(card, id)));
         DeckPanel.update();
         DeckView.render();
-        await _Deck.CURRENT.load(() => DeckView.render());
+        await _Deck.CURRENT.load();
         return _Deck.CURRENT;
       }
       async load(on_progress = null) {
+        if (this === _Deck.CURRENT) {
+          on_progress ??= () => {
+            DeckView.render(this);
+            CardPanel.open();
+          };
+        }
         this.forEach((card) => card.load_from_cache(this.game));
         on_progress?.();
         const card_map = {};
@@ -9192,8 +9213,9 @@ var init_deck = __esm({
           on_progress?.();
         }
         await Promise.all(this.map(async (card) => {
+          const sf_card = card.card;
           await card.load(this.game);
-          on_progress?.();
+          if (card.card !== sf_card) on_progress?.();
         }));
         return this;
       }
@@ -9443,7 +9465,6 @@ var init_deck_view = __esm({
       static FACE_SELECTOR = FaceSelector.front;
       static DECK_ELEMENT = HTML.div({ id: "deck" });
       static render(deck = Deck.CURRENT) {
-        console.log("rendering deck");
         this.errors = new DeckValidator(deck).validate();
         _DeckView.card_views = /* @__PURE__ */ new WeakMap();
         const show_zones = this.BY_ZONE && deck.some((card) => !card.zone.is_default());
@@ -10255,7 +10276,6 @@ var init_deck_edit_field = __esm({
   "history/deck-edit-field.ts"() {
     init_action();
     init_deck();
-    init_deck_view();
     DeckEditField = class _DeckEditField extends Action {
       constructor(field, value) {
         super();
@@ -10275,7 +10295,7 @@ var init_deck_edit_field = __esm({
         deck[field] = value;
         deck.render_hooks();
         if (field === "game") {
-          deck.load(() => DeckView.render(deck));
+          deck.load();
         }
       }
       reverse() {

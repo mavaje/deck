@@ -1,6 +1,5 @@
 import {Action} from "./action";
 import {Deck} from "../deck";
-import {DeckView} from "../ui/deck/deck-view";
 
 export class DeckEditField<K extends keyof Deck & string> extends Action {
 
@@ -24,7 +23,7 @@ export class DeckEditField<K extends keyof Deck & string> extends Action {
         deck[field] = value;
         deck.render_hooks();
         if (field === 'game') {
-            deck.load(() => DeckView.render(deck));
+            deck.load();
         }
     }
 

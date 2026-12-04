@@ -122,8 +122,7 @@ hr {
 
 label {
     margin: 4px;
-    white-space: nowrap;
-    height: 14px;
+    min-height: 14px;
 }
 
 input {

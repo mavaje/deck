@@ -104,7 +104,7 @@ export class Deck extends CardList {
             Deck.CURRENT = Deck.parse(input, title, invalid_zones);
             DeckView.render();
 
-            await Deck.CURRENT.load(() => DeckView.render());
+            await Deck.CURRENT.load();
 
             invalid_zones = Zone.all()
                 .filter(zone => {
@@ -153,12 +153,19 @@ export class Deck extends CardList {
         DeckPanel.update();
         DeckView.render();
 
-        await Deck.CURRENT.load(() => DeckView.render());
+        await Deck.CURRENT.load();
 
         return Deck.CURRENT;
     }
 
     async load(on_progress: () => void = null): Promise<this> {
+        if (this === Deck.CURRENT) {
+            on_progress ??= () => {
+                DeckView.render(this);
+                CardPanel.open();
+            };
+        }
+
         this.forEach(card => card.load_from_cache(this.game));
         on_progress?.();
 
@@ -198,8 +205,9 @@ export class Deck extends CardList {
         }
 
         await Promise.all(this.map(async card => {
+            const sf_card = card.card;
             await card.load(this.game);
-            on_progress?.();
+            if (card.card !== sf_card) on_progress?.();
         }));
 
         return this;

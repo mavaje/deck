@@ -46,7 +46,9 @@ export class CardPanel extends Panel {
         });
     }
 
-    static open(card: DeckCard): void {
+    static open(card: DeckCard = this.SELECTED): void {
+        if (!card) return;
+
         DeckView.remove_card_class(this.SELECTED, 'select');
         DeckView.add_card_class(card, 'select');
         this.SELECTED = card;
@@ -94,12 +96,20 @@ export class CardPanel extends Panel {
             onclick: () => CardEditFields.do(card, {quantity: card.quantity + 1}),
         });
 
+        console.log(card.name);
+
         new Dropdown(
             {
                 id: 'name-input',
                 value: card.name || '',
-                ontextsubmit: input => CardEditName.do(card, input.value || null),
-                onoptionfocus: ({label, value}) => CardEditName.do(card, label, value.face_id, value.name_key),
+                ontextsubmit: input => {
+                    console.log('typed name ' + input.value);
+                    CardEditName.do(card, input.value || null)
+                },
+                onoptionfocus: ({label, value}) => {
+                    console.log('chose name ' + label);
+                    CardEditName.do(card, label, value.face_id, value.name_key)
+                },
                 lang: Language.detect_font(card.name)?.code(),
                 splitby: ' // ',
             },
@@ -309,7 +319,7 @@ export class CardPanel extends Panel {
         }
 
         query += ` lang:any`;
-        query += ' unique:prints';
+        query += ` include:extras`;
 
         const card_list = await API.card_search(query);
         if (!card_list) return null;

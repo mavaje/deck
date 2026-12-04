@@ -25,7 +25,7 @@ export class DeckView {
     static DECK_ELEMENT = HTML.div({id: 'deck'});
 
     static render(deck: Deck = Deck.CURRENT): HTMLDivElement {
-        console.log('rendering deck');
+        // console.log('rendering deck');
 
         this.errors = new DeckValidator(deck).validate();
 
