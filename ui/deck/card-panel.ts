@@ -96,22 +96,16 @@ export class CardPanel extends Panel {
             onclick: () => CardEditFields.do(card, {quantity: card.quantity + 1}),
         });
 
-        console.log(card.name);
-
         new Dropdown(
             {
                 id: 'name-input',
                 value: card.name || '',
-                ontextsubmit: input => {
-                    console.log('typed name ' + input.value);
-                    CardEditName.do(card, input.value || null)
-                },
-                onoptionfocus: ({label, value}) => {
-                    console.log('chose name ' + label);
-                    CardEditName.do(card, label, value.face_id, value.name_key)
-                },
+                ontextsubmit: input => CardEditName.do(card, input.value || null),
+                onoptionfocus: ({label, value}) => CardEditName.replace(card, label, value.face_id, value.name_key),
+                onoptionselect: ({label, value}) => CardEditName.do(card, label, value.face_id, value.name_key),
                 lang: Language.detect_font(card.name)?.code(),
                 splitby: ' // ',
+                synconfocus: true,
             },
             Object.entries(card.name_face_map()).map(([name, face]) => ({
                 label: name,
@@ -197,7 +191,8 @@ export class CardPanel extends Panel {
                 id: 'finish-input',
                 ...data_l10n_value(card.finish.l10n_key()),
                 readonly: true,
-                onoptionfocus: ({value}) => CardEditFields.do(card, {finish: value}),
+                onoptionfocus: ({value}) => CardEditFields.replace(card, {finish: value}),
+                onoptionselect: ({value}) => CardEditFields.do(card, {finish: value}),
             },
             Finish.all()
                 .map(finish => ({
@@ -213,7 +208,9 @@ export class CardPanel extends Panel {
                 value: '',
                 ...data_l10n_value(card.condition?.l10n_key()),
                 readonly: true,
-                onoptionfocus: ({value}) => CardEditFields.do(card, {condition: value}),
+                onoptionfocus: ({value}) => CardEditFields.replace(card, {condition: value}),
+                onoptionselect: ({value}) => CardEditFields.do(card, {condition: value}),
+                synconfocus: true,
             },
             [
                 {
@@ -236,7 +233,9 @@ export class CardPanel extends Panel {
                 class: !card.zone.can_include(card) && 'error',
                 ...data_l10n_value(card.zone.l10n_key()),
                 readonly: true,
-                onoptionfocus: ({value}) => CardEditFields.do(card, {zone: value}),
+                onoptionfocus: ({value}) => CardEditFields.replace(card, {zone: value}),
+                onoptionselect: ({value}) => CardEditFields.do(card, {zone: value}),
+                synconfocus: true,
             },
             Zone.all()
                 .filter(zone => zone.can_include(card))

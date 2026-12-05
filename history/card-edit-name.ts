@@ -18,9 +18,13 @@ export class CardEditName extends Action {
         super();
     }
 
+    can_replace(action: Action): boolean {
+        return action instanceof CardEditName
+            && action.card === this.card;
+    }
+
     message(): string {
-        const {name, face_id, name_key} = this;
-        return `Set card name to ${name} (${face_id}:${name_key})`;
+        return `Setting card name to "${this.name}"`;
     }
 
     execute(): void {

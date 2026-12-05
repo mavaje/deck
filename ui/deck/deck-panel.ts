@@ -88,6 +88,7 @@ export class DeckPanel extends Panel {
                     change_language(value);
                     dropdown.value = value.code().toUpperCase();
                     input.style.width = `${value.code().length}ch`;
+                    document.body.setAttribute('dir', value.is_rtl ? 'rtl' : 'ltr');
                 },
                 splitby: ' - ',
             },
@@ -214,6 +215,10 @@ export class DeckPanel extends Panel {
         HTML.h2({id: 'deck-format', value: Deck.CURRENT.format?.name ?? ''});
         HTML.h2({id: 'deck-game', value: Deck.CURRENT.game?.name ?? ''});
 
+        this.update_background();
+    }
+
+    static update_background(): void {
         for (let i = 0; i < Deck.CURRENT.length; i++) {
             const url = Deck.CURRENT[i].display_face().face?.image_uris?.art;
             if (url) {

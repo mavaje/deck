@@ -534,37 +534,36 @@ var init_language = __esm({
     init_designation();
     init_text();
     Language = class _Language extends Designation {
-      constructor(name, codes = [], ignore_for_search = false, detector = null, has_font = false) {
-        super(name, codes);
-        this.ignore_for_search = ignore_for_search;
-        this.detector = detector;
-        this.has_font = has_font;
-      }
-      ignore_for_search;
-      detector;
-      has_font;
       static prefix = "lang";
-      static english = new _Language("English", ["en"], true);
+      static english = new _Language("English", ["en"], { ignore_for_search: true });
       static spanish = new _Language("Spanish", ["es", "sp"]);
       static french = new _Language("French", ["fr"]);
       static german = new _Language("German", ["de", "ge"]);
       static italian = new _Language("Italian", ["it"]);
       static portuguese = new _Language("Portuguese", ["pt"]);
-      static korean = new _Language("Korean", ["ko", "kr"], false, /[\u1100-\u11FF\u3130-\u318F\uA960-\uA97F\uAC00-\uD7AF\uD7B0-\uD7FF]/);
-      static japanese = new _Language("Japanese", ["ja", "jp"], false, /[\u3040-\u309F\u30A0-\u30FA\u30FC-\u30FF\u31F0-\u31FF\uFF66-\uFF9F\u3005]/);
-      static russian = new _Language("Russian", ["ru", "rs"], false, /[\u0400-\u04FF]/);
-      static chinese_simplified = new _Language("Simplified Chinese", ["zhs", "cs"], false, /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u{20000}-\u{3134F}]/u);
-      static chinese_traditional = new _Language("Traditional Chinese", ["zht", "ct"], false);
-      static hebrew = new _Language("Hebrew", ["he"], true, /[\u0590-\u05FF\uFB1D-\uFB4F]/);
-      static latin = new _Language("Latin", ["la"], true);
-      static ancient_greek = new _Language("Ancient Greek", ["grc", "ag"], true, /[\u0370-\u03FF\u1F00-\u1FFF]/);
-      static arabic = new _Language("Arabic", ["ar"], true, /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/);
-      static sanskrit = new _Language("Sanskrit", ["sa"], true, /[\u0900-\u097F\uA8E0-\uA8FF\u1CD0-\u1CFF]/);
-      static phyrexian = new _Language("Phyrexian", ["ph"], true, /^\|/, true);
-      static quenya = new _Language("Quenya", ["qya"], true, /[\uE000-\uE07F]/, true);
-      static dwarvish = new _Language("Dwarvish", ["dw"], true, /[\u16A0-\u16FF\uE080-\uE0FF]/);
-      static klingon = new _Language("Klingon", ["tlh", "kl"], true, /[\uF8D0-\uF8FF]/);
+      static korean = new _Language("Korean", ["ko", "kr"], { detector: /[\u1100-\u11FF\u3130-\u318F\uA960-\uA97F\uAC00-\uD7AF\uD7B0-\uD7FF]/ });
+      static japanese = new _Language("Japanese", ["ja", "jp"], { detector: /[\u3040-\u309F\u30A0-\u30FA\u30FC-\u30FF\u31F0-\u31FF\uFF66-\uFF9F\u3005]/ });
+      static russian = new _Language("Russian", ["ru", "rs"], { detector: /[\u0400-\u04FF]/ });
+      static chinese_simplified = new _Language("Simplified Chinese", ["zhs", "cs"], { detector: /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u{20000}-\u{3134F}]/u });
+      static chinese_traditional = new _Language("Traditional Chinese", ["zht", "ct"]);
+      static hebrew = new _Language("Hebrew", ["he"], { ignore_for_search: true, is_rtl: true, detector: /[\u0590-\u05FF\uFB1D-\uFB4F]/ });
+      static latin = new _Language("Latin", ["la"], { ignore_for_search: true });
+      static ancient_greek = new _Language("Ancient Greek", ["grc", "ag"], { ignore_for_search: true, detector: /[\u0370-\u03FF\u1F00-\u1FFF]/ });
+      static arabic = new _Language("Arabic", ["ar"], { ignore_for_search: true, is_rtl: true, detector: /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/ });
+      static sanskrit = new _Language("Sanskrit", ["sa"], { ignore_for_search: true, detector: /[\u0900-\u097F\uA8E0-\uA8FF\u1CD0-\u1CFF]/ });
+      static phyrexian = new _Language("Phyrexian", ["ph"], { ignore_for_search: true, has_font: true, detector: /^\|/ });
+      static quenya = new _Language("Quenya", ["qya"], { ignore_for_search: true, has_font: true, detector: /[\uE000-\uE07F]/ });
+      static dwarvish = new _Language("Dwarvish", ["dw"], { ignore_for_search: true, detector: /[\u16A0-\u16FF\uE080-\uE0FF]/ });
+      static klingon = new _Language("Klingon", ["tlh", "kl"], { ignore_for_search: true, detector: /[\uF8D0-\uF8FF]/ });
       static DEFAULT = this.english;
+      ignore_for_search = false;
+      is_rtl = false;
+      has_font = false;
+      detector = null;
+      constructor(name, codes = [], config = {}) {
+        super(name, codes);
+        Object.assign(this, config);
+      }
       is_default() {
         return this === _Language.DEFAULT;
       }
@@ -1593,6 +1592,22 @@ var init_history = __esm({
         this.future = [];
         Storage.store_deck();
       }
+      static replace_for(action) {
+        const last = this.past.pop();
+        if (!last) return;
+        if (last.replaceable && action.can_replace(last)) {
+          const reverse = last.reverse();
+          reverse.execute();
+        } else {
+          this.past.push(last);
+        }
+      }
+      static dump() {
+        console.log("HISTORY");
+        this.past.forEach((action) => {
+          console.log(action?.message() ?? "null");
+        });
+      }
     };
     window.addEventListener("keydown", (event) => {
       if (event.target instanceof HTMLInputElement || event.target.contentEditable === "true") {
@@ -1620,18 +1635,26 @@ var init_action = __esm({
   "history/action.ts"() {
     init_history();
     Action = class {
+      replaceable = false;
       is_noop() {
         return false;
       }
-      do() {
+      do(replace = false) {
+        this.replaceable = replace;
+        History.replace_for(this);
         if (!this.is_noop()) {
-          console.log(this.message());
           this.execute();
           History.record(this);
         }
       }
+      can_replace(action) {
+        return false;
+      }
       static do(...parameters) {
         new this(...parameters).do();
+      }
+      static replace(...parameters) {
+        new this(...parameters).do(true);
       }
     };
   }
@@ -1696,6 +1719,9 @@ var init_card_edit_fields = __esm({
       card;
       fields;
       old_fields;
+      can_replace(action) {
+        return action instanceof _CardEditFields && action.card === this.card && Object.keys(action.fields).join(",") === Object.keys(this.fields).join(",");
+      }
       message() {
         return `Set card ${Object.entries(this.fields).map(([key, value]) => `${key} to ${value}`).join(", ")}`;
       }
@@ -3032,11 +3058,11 @@ var init_english = __esm({
       "format.penny": "Penny Dreadful",
       "format.commander": "Commander (EDH)",
       "format.oathbreaker": "Oathbreaker",
-      "format.standardbrawl": "Standard Brawl",
+      "format.standard_brawl": "Standard Brawl",
       "format.brawl": "Brawl",
-      "format.competitivebrawl": "Competitive Brawl",
+      "format.competitive_brawl": "Competitive Brawl",
       "format.alchemy": "Alchemy",
-      "format.paupercommander": "Pauper Commander",
+      "format.pauper_commander": "Pauper Commander",
       "format.duel": "Duel Commander",
       "format.oldschool": "Old School 93/94",
       "format.premodern": "Premodern",
@@ -3143,7 +3169,11 @@ var init_english = __esm({
       "order-by": "Order By",
       "price": "Price",
       "print": "Print",
+      "print.find": "Find Printings",
+      "print.clear": "Reset Printing",
       "quantity": "Quantity",
+      "quantity.increment": "Increase Quantity",
+      "quantity.decrement": "Decrease Quantity",
       "rank": "Rank",
       "rarity": "Rarity",
       "rarity.common": "Common",
@@ -3153,6 +3183,8 @@ var init_english = __esm({
       "rarity.special": "Special",
       "rarity.bonus": "Bonus",
       "search": "Search",
+      "search.reset": "Reset Search",
+      "search.clear": "Clear Search",
       "set": "Set",
       "tag": "Tag",
       "tag.none": "Untagged",
@@ -3253,11 +3285,11 @@ var init_spanish = __esm({
       "format.penny": "Penny Dreadful",
       "format.commander": "Commander (EDH)",
       "format.oathbreaker": "Oathbreaker",
-      "format.standardbrawl": "Brawl Est\xE1ndar",
+      "format.standard_brawl": "Brawl Est\xE1ndar",
       "format.brawl": "Brawl",
-      "format.competitivebrawl": "Brawl competitivo",
+      "format.competitive_brawl": "Brawl competitivo",
       "format.alchemy": "Alquimia",
-      "format.paupercommander": "Pauper Commander",
+      "format.pauper_commander": "Pauper Commander",
       "format.duel": "Duel Commander",
       "format.oldschool": "Old School 93/94",
       "format.premodern": "Premodern",
@@ -3474,11 +3506,11 @@ var init_french = __esm({
       "format.penny": "Penny Dreadful",
       "format.commander": "Commander (EDH)",
       "format.oathbreaker": "Oathbreaker",
-      "format.standardbrawl": "Brawl Standard",
+      "format.standard_brawl": "Brawl Standard",
       "format.brawl": "Brawl",
-      "format.competitivebrawl": "Brawl comp\xE9titif",
+      "format.competitive_brawl": "Brawl comp\xE9titif",
       "format.alchemy": "Alchimie",
-      "format.paupercommander": "Pauper Commander",
+      "format.pauper_commander": "Pauper Commander",
       "format.duel": "Duel Commander",
       "format.oldschool": "Old School 93/94",
       "format.premodern": "Premodern",
@@ -3695,11 +3727,11 @@ var init_german = __esm({
       "format.penny": "Penny Dreadful",
       "format.commander": "Commander (EDH)",
       "format.oathbreaker": "Oathbreaker",
-      "format.standardbrawl": "Standard-Brawl",
+      "format.standard_brawl": "Standard-Brawl",
       "format.brawl": "Brawl",
-      "format.competitivebrawl": "Kompetitives Brawl",
+      "format.competitive_brawl": "Kompetitives Brawl",
       "format.alchemy": "Alchemy",
-      "format.paupercommander": "Pauper Commander",
+      "format.pauper_commander": "Pauper Commander",
       "format.duel": "Duel Commander",
       "format.oldschool": "Old School 93/94",
       "format.premodern": "Premodern",
@@ -3916,11 +3948,11 @@ var init_italian = __esm({
       "format.penny": "Penny Dreadful",
       "format.commander": "Commander (EDH)",
       "format.oathbreaker": "Oathbreaker",
-      "format.standardbrawl": "Brawl Standard",
+      "format.standard_brawl": "Brawl Standard",
       "format.brawl": "Brawl",
-      "format.competitivebrawl": "Brawl competitivo",
+      "format.competitive_brawl": "Brawl competitivo",
       "format.alchemy": "Alchemy",
-      "format.paupercommander": "Pauper Commander",
+      "format.pauper_commander": "Pauper Commander",
       "format.duel": "Duel Commander",
       "format.oldschool": "Old School 93/94",
       "format.premodern": "Premodern",
@@ -4137,11 +4169,11 @@ var init_portuguese = __esm({
       "format.penny": "Penny Dreadful",
       "format.commander": "Commander (EDH)",
       "format.oathbreaker": "Oathbreaker",
-      "format.standardbrawl": "Brawl Padr\xE3o",
+      "format.standard_brawl": "Brawl Padr\xE3o",
       "format.brawl": "Brawl",
-      "format.competitivebrawl": "Brawl competitivo",
+      "format.competitive_brawl": "Brawl competitivo",
       "format.alchemy": "Alquimia",
-      "format.paupercommander": "Pauper Commander",
+      "format.pauper_commander": "Pauper Commander",
       "format.duel": "Duel Commander",
       "format.oldschool": "Old School 93/94",
       "format.premodern": "Premodern",
@@ -4358,11 +4390,11 @@ var init_korean = __esm({
       "format.penny": "\uD398\uB2C8 \uB4DC\uB808\uB4DC\uD480",
       "format.commander": "\uCEE4\uB9E8\uB354 (EDH)",
       "format.oathbreaker": "\uC624\uC4F0\uBE0C\uB808\uC774\uCEE4",
-      "format.standardbrawl": "\uC2A4\uD0E0\uB2E4\uB4DC \uBE0C\uB864",
+      "format.standard_brawl": "\uC2A4\uD0E0\uB2E4\uB4DC \uBE0C\uB864",
       "format.brawl": "\uBE0C\uB864",
-      "format.competitivebrawl": "\uACBD\uC7C1 \uBE0C\uB864",
+      "format.competitive_brawl": "\uACBD\uC7C1 \uBE0C\uB864",
       "format.alchemy": "\uC54C\uCF00\uBBF8",
-      "format.paupercommander": "\uD30C\uC6B0\uD37C \uCEE4\uB9E8\uB354",
+      "format.pauper_commander": "\uD30C\uC6B0\uD37C \uCEE4\uB9E8\uB354",
       "format.duel": "\uB4C0\uC5BC \uCEE4\uB9E8\uB354",
       "format.oldschool": "\uC62C\uB4DC \uC2A4\uCFE8 93/94",
       "format.premodern": "\uD504\uB9AC\uBAA8\uB358",
@@ -4579,11 +4611,11 @@ var init_japanese = __esm({
       "format.penny": "\u30DA\u30CB\u30FC\u30FB\u30C9\u30EC\u30C3\u30C9\u30D5\u30EB",
       "format.commander": "\u7D71\u7387\u8005\u6226 (EDH)",
       "format.oathbreaker": "\u30AA\u30FC\u30B9\u30D6\u30EC\u30A4\u30AB\u30FC",
-      "format.standardbrawl": "\u30B9\u30BF\u30F3\u30C0\u30FC\u30C9\u30FB\u30D6\u30ED\u30FC\u30EB",
+      "format.standard_brawl": "\u30B9\u30BF\u30F3\u30C0\u30FC\u30C9\u30FB\u30D6\u30ED\u30FC\u30EB",
       "format.brawl": "\u30D6\u30ED\u30FC\u30EB",
-      "format.competitivebrawl": "\u7AF6\u6280\u30D6\u30ED\u30FC\u30EB",
+      "format.competitive_brawl": "\u7AF6\u6280\u30D6\u30ED\u30FC\u30EB",
       "format.alchemy": "\u30A2\u30EB\u30B1\u30DF\u30FC",
-      "format.paupercommander": "\u30D1\u30A6\u30D1\u30FC\u7D71\u7387\u8005\u6226",
+      "format.pauper_commander": "\u30D1\u30A6\u30D1\u30FC\u7D71\u7387\u8005\u6226",
       "format.duel": "\u30C7\u30E5\u30A8\u30EB\u30FB\u30B3\u30DE\u30F3\u30C0\u30FC",
       "format.oldschool": "\u30AA\u30FC\u30EB\u30C9\u30B9\u30AF\u30FC\u30EB 93/94",
       "format.premodern": "\u30D7\u30EC\u30E2\u30C0\u30F3",
@@ -4800,11 +4832,11 @@ var init_traditional_chinese = __esm({
       "format.penny": "\u4FBF\u58EB\u6050\u6016",
       "format.commander": "\u6307\u63EE\u5B98\uFF08EDH\uFF09",
       "format.oathbreaker": "\u7834\u8A93\u8005",
-      "format.standardbrawl": "\u6A19\u6E96\u722D\u92D2",
+      "format.standard_brawl": "\u6A19\u6E96\u722D\u92D2",
       "format.brawl": "\u722D\u92D2",
-      "format.competitivebrawl": "\u7AF6\u6280\u722D\u92D2",
+      "format.competitive_brawl": "\u7AF6\u6280\u722D\u92D2",
       "format.alchemy": "\u7149\u91D1",
-      "format.paupercommander": "\u7D14\u9435\u6307\u63EE\u5B98",
+      "format.pauper_commander": "\u7D14\u9435\u6307\u63EE\u5B98",
       "format.duel": "\u6C7A\u9B25\u6307\u63EE\u5B98",
       "format.oldschool": "\u8001\u6D3E 93/94",
       "format.premodern": "\u524D\u8FD1\u4EE3",
@@ -5021,11 +5053,11 @@ var init_simplified_chinese = __esm({
       "format.penny": "\u4FBF\u58EB\u6050\u6016",
       "format.commander": "\u6307\u6325\u5B98\uFF08EDH\uFF09",
       "format.oathbreaker": "\u7834\u8A93\u8005",
-      "format.standardbrawl": "\u6807\u51C6\u4E89\u950B",
+      "format.standard_brawl": "\u6807\u51C6\u4E89\u950B",
       "format.brawl": "\u4E89\u950B",
-      "format.competitivebrawl": "\u7ADE\u6280\u4E89\u950B",
+      "format.competitive_brawl": "\u7ADE\u6280\u4E89\u950B",
       "format.alchemy": "\u70BC\u91D1",
-      "format.paupercommander": "\u7EAF\u94C1\u6307\u6325\u5B98",
+      "format.pauper_commander": "\u7EAF\u94C1\u6307\u6325\u5B98",
       "format.duel": "\u51B3\u6597\u6307\u6325\u5B98",
       "format.oldschool": "\u8001\u6D3E 93/94",
       "format.premodern": "\u524D\u8FD1\u4EE3",
@@ -5242,11 +5274,11 @@ var init_russian = __esm({
       "format.penny": "\u041F\u0435\u043D\u043D\u0438 \u0414\u0440\u0435\u0434\u0444\u0443\u043B",
       "format.commander": "\u041A\u043E\u043C\u0430\u043D\u0434\u0438\u0440 (EDH)",
       "format.oathbreaker": "\u041E\u0443\u0441\u0431\u0440\u0435\u0439\u043A\u0435\u0440",
-      "format.standardbrawl": "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u0439 \u0411\u0440\u0430\u0432\u043B",
+      "format.standard_brawl": "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u0439 \u0411\u0440\u0430\u0432\u043B",
       "format.brawl": "\u0411\u0440\u0430\u0432\u043B",
-      "format.competitivebrawl": "\u0421\u043E\u0440\u0435\u0432\u043D\u043E\u0432\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0411\u0440\u0430\u0432\u043B",
+      "format.competitive_brawl": "\u0421\u043E\u0440\u0435\u0432\u043D\u043E\u0432\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0411\u0440\u0430\u0432\u043B",
       "format.alchemy": "\u0410\u043B\u0445\u0438\u043C\u0438\u044F",
-      "format.paupercommander": "\u041F\u0430\u0443\u043F\u0435\u0440-\u041A\u043E\u043C\u0430\u043D\u0434\u0438\u0440",
+      "format.pauper_commander": "\u041F\u0430\u0443\u043F\u0435\u0440-\u041A\u043E\u043C\u0430\u043D\u0434\u0438\u0440",
       "format.duel": "\u0414\u0443\u044D\u043B\u044C\u043D\u044B\u0439 \u041A\u043E\u043C\u0430\u043D\u0434\u0438\u0440",
       "format.oldschool": "\u041E\u043B\u0434\u0441\u043A\u0443\u043B 93/94",
       "format.premodern": "\u041F\u0440\u0435\u043C\u043E\u0434\u0435\u0440\u043D",
@@ -5463,11 +5495,11 @@ var init_hebrew = __esm({
       "format.penny": "\u05E4\u05E0\u05D9 \u05D3\u05E8\u05D3\u05E4\u05D5\u05DC",
       "format.commander": "\u05E7\u05D5\u05DE\u05E0\u05D3\u05E8 (EDH)",
       "format.oathbreaker": "\u05D0\u05D5\u05EA\u05F3\u05D1\u05E8\u05D9\u05D9\u05E7\u05E8",
-      "format.standardbrawl": "\u05D1\u05E8\u05D0\u05D5\u05DC \u05E1\u05D8\u05E0\u05D3\u05E8\u05D8",
+      "format.standard_brawl": "\u05D1\u05E8\u05D0\u05D5\u05DC \u05E1\u05D8\u05E0\u05D3\u05E8\u05D8",
       "format.brawl": "\u05D1\u05E8\u05D0\u05D5\u05DC",
-      "format.competitivebrawl": "\u05D1\u05E8\u05D0\u05D5\u05DC \u05EA\u05D7\u05E8\u05D5\u05EA\u05D9",
+      "format.competitive_brawl": "\u05D1\u05E8\u05D0\u05D5\u05DC \u05EA\u05D7\u05E8\u05D5\u05EA\u05D9",
       "format.alchemy": "\u05D0\u05DC\u05DB\u05D9\u05DE\u05D9\u05D4",
-      "format.paupercommander": "\u05E4\u05D0\u05D5\u05E4\u05E8 \u05E7\u05D5\u05DE\u05E0\u05D3\u05E8",
+      "format.pauper_commander": "\u05E4\u05D0\u05D5\u05E4\u05E8 \u05E7\u05D5\u05DE\u05E0\u05D3\u05E8",
       "format.duel": "\u05D3\u05D5\u05D0\u05DC \u05E7\u05D5\u05DE\u05E0\u05D3\u05E8",
       "format.oldschool": "\u05D0\u05D5\u05DC\u05D3 \u05E1\u05E7\u05D5\u05DC 93/94",
       "format.premodern": "\u05E4\u05E8\u05D4\u05BE\u05DE\u05D5\u05D3\u05E8\u05DF",
@@ -5684,11 +5716,11 @@ var init_latin = __esm({
       "format.penny": "Penny Dreadful",
       "format.commander": "Commander (EDH)",
       "format.oathbreaker": "Oathbreaker",
-      "format.standardbrawl": "Standard Brawl",
+      "format.standard_brawl": "Standard Brawl",
       "format.brawl": "Brawl",
-      "format.competitivebrawl": "Brawl certatorium",
+      "format.competitive_brawl": "Brawl certatorium",
       "format.alchemy": "Alchemia",
-      "format.paupercommander": "Pauper Commander",
+      "format.pauper_commander": "Pauper Commander",
       "format.duel": "Duel Commander",
       "format.oldschool": "Old School 93/94",
       "format.premodern": "Premodern",
@@ -5905,11 +5937,11 @@ var init_ancient_greek = __esm({
       "format.penny": "\u03A0\u03AD\u03BD\u03BD\u03B9 \u0394\u03C1\u03AD\u03B4\u03C6\u03BF\u03C5\u03BB",
       "format.commander": "\u039A\u03BF\u03BC\u03BC\u03AC\u03BD\u03B4\u03B5\u03C1 (EDH)",
       "format.oathbreaker": "\u1F48\u03BF\u03C5\u03B8\u03B2\u03C1\u03AD\u03B9\u03BA\u03B5\u03C1",
-      "format.standardbrawl": "\u03A3\u03C4\u03AC\u03BD\u03B4\u03B1\u03C1\u03B4 \u0392\u03C1\u1FF6\u03BB",
+      "format.standard_brawl": "\u03A3\u03C4\u03AC\u03BD\u03B4\u03B1\u03C1\u03B4 \u0392\u03C1\u1FF6\u03BB",
       "format.brawl": "\u0392\u03C1\u1FF6\u03BB",
-      "format.competitivebrawl": "\u1F08\u03B3\u03C9\u03BD\u03B9\u03C3\u03C4\u03B9\u03BA\u1F78\u03BD \u0392\u03C1\u1FF6\u03BB",
+      "format.competitive_brawl": "\u1F08\u03B3\u03C9\u03BD\u03B9\u03C3\u03C4\u03B9\u03BA\u1F78\u03BD \u0392\u03C1\u1FF6\u03BB",
       "format.alchemy": "\u1F08\u03BB\u03C7\u03B7\u03BC\u03B5\u03AF\u03B1",
-      "format.paupercommander": "\u03A0\u03AC\u03BF\u03C5\u03C0\u03B5\u03C1 \u039A\u03BF\u03BC\u03BC\u03AC\u03BD\u03B4\u03B5\u03C1",
+      "format.pauper_commander": "\u03A0\u03AC\u03BF\u03C5\u03C0\u03B5\u03C1 \u039A\u03BF\u03BC\u03BC\u03AC\u03BD\u03B4\u03B5\u03C1",
       "format.duel": "\u0394\u03BF\u03CD\u03B5\u03BB \u039A\u03BF\u03BC\u03BC\u03AC\u03BD\u03B4\u03B5\u03C1",
       "format.oldschool": "\u1F4C\u03BB\u03B4 \u03A3\u03BA\u03BF\u1F7A\u03BB 93/94",
       "format.premodern": "\u03A0\u03C1\u03B5\u03BC\u03CC\u03B4\u03B5\u03C1\u03BD",
@@ -6126,11 +6158,11 @@ var init_arabic = __esm({
       "format.penny": "\u0628\u064A\u0646\u064A \u062F\u0631\u064A\u062F\u0641\u0648\u0644",
       "format.commander": "\u0643\u0648\u0645\u0627\u0646\u062F\u0631 (EDH)",
       "format.oathbreaker": "\u0623\u0648\u062B\u0628\u0631\u064A\u0643\u0631",
-      "format.standardbrawl": "\u0628\u0631\u0627\u0648\u0644 \u0633\u062A\u0627\u0646\u062F\u0631\u062F",
+      "format.standard_brawl": "\u0628\u0631\u0627\u0648\u0644 \u0633\u062A\u0627\u0646\u062F\u0631\u062F",
       "format.brawl": "\u0628\u0631\u0627\u0648\u0644",
-      "format.competitivebrawl": "\u0628\u0631\u0627\u0648\u0644 \u062A\u0646\u0627\u0641\u0633\u064A",
+      "format.competitive_brawl": "\u0628\u0631\u0627\u0648\u0644 \u062A\u0646\u0627\u0641\u0633\u064A",
       "format.alchemy": "\u0627\u0644\u062E\u064A\u0645\u064A\u0627\u0621",
-      "format.paupercommander": "\u0628\u0648\u0628\u0631 \u0643\u0648\u0645\u0627\u0646\u062F\u0631",
+      "format.pauper_commander": "\u0628\u0648\u0628\u0631 \u0643\u0648\u0645\u0627\u0646\u062F\u0631",
       "format.duel": "\u062F\u064A\u0648\u0644 \u0643\u0648\u0645\u0627\u0646\u062F\u0631",
       "format.oldschool": "\u0623\u0648\u0644\u062F \u0633\u0643\u0648\u0644 93/94",
       "format.premodern": "\u0645\u0627 \u0642\u0628\u0644 \u0627\u0644\u0645\u0648\u062F\u0631\u0646",
@@ -6347,11 +6379,11 @@ var init_sanskrit = __esm({
       "format.penny": "\u092A\u0947\u0928\u0940 \u0921\u094D\u0930\u0947\u0921\u092B\u0941\u0932",
       "format.commander": "\u0915\u092E\u093E\u0923\u094D\u0921\u0930 (EDH)",
       "format.oathbreaker": "\u0913\u0925\u092C\u094D\u0930\u0947\u0915\u0930",
-      "format.standardbrawl": "\u092E\u093E\u0928\u0915\u0902 \u092C\u094D\u0930\u0949\u0932",
+      "format.standard_brawl": "\u092E\u093E\u0928\u0915\u0902 \u092C\u094D\u0930\u0949\u0932",
       "format.brawl": "\u092C\u094D\u0930\u0949\u0932",
-      "format.competitivebrawl": "\u0938\u094D\u092A\u0930\u094D\u0927\u093E\u0924\u094D\u092E\u0915\u0902 \u092C\u094D\u0930\u0949\u0932",
+      "format.competitive_brawl": "\u0938\u094D\u092A\u0930\u094D\u0927\u093E\u0924\u094D\u092E\u0915\u0902 \u092C\u094D\u0930\u0949\u0932",
       "format.alchemy": "\u0930\u0938\u093E\u092F\u0928\u092E\u094D",
-      "format.paupercommander": "\u092A\u0949\u092A\u0930 \u0915\u092E\u093E\u0923\u094D\u0921\u0930",
+      "format.pauper_commander": "\u092A\u0949\u092A\u0930 \u0915\u092E\u093E\u0923\u094D\u0921\u0930",
       "format.duel": "\u0921\u094D\u092F\u0941\u0905\u0932 \u0915\u092E\u093E\u0923\u094D\u0921\u0930",
       "format.oldschool": "\u0913\u0932\u094D\u0921 \u0938\u094D\u0915\u0942\u0932 \u096F\u0969/\u096F\u096A",
       "format.premodern": "\u092A\u094D\u0930\u0940\u092E\u0949\u0921\u0930\u094D\u0928",
@@ -6568,11 +6600,11 @@ var init_phyrexian = __esm({
       "format.penny": "|penny dreadful.",
       "format.commander": "|commander edh.",
       "format.oathbreaker": "|oathbreaker.",
-      "format.standardbrawl": "|standard brawl.",
+      "format.standard_brawl": "|standard brawl.",
       "format.brawl": "|brawl.",
-      "format.competitivebrawl": "|competitive brawl.",
+      "format.competitive_brawl": "|competitive brawl.",
       "format.alchemy": "|alchemy.",
-      "format.paupercommander": "|pauper commander.",
+      "format.pauper_commander": "|pauper commander.",
       "format.duel": "|duel commander.",
       "format.oldschool": "|old school 93/94.",
       "format.premodern": "|premodern.",
@@ -6789,11 +6821,11 @@ var init_quenya = __esm({
       "format.penny": "\uE001\uE046\uE010\uE051\uE044 \uE004\uE020\uE046\uE000\uE009\uE04C\uE022",
       "format.commander": "\uE002\uE04A\uE011\uE040\uE004\uE040\uE014 \uE02E\uE046\uE004\uE00A",
       "format.oathbreaker": "\uE02C\uE04A\uE008\uE015\uE020\uE02A\uE046\uE002\uE040\uE014",
-      "format.standardbrawl": "\uE024\uE000\uE040\uE004\uE040\uE021 \uE005\uE020\uE02C\uE04A\uE022",
+      "format.standard_brawl": "\uE024\uE000\uE040\uE004\uE040\uE021 \uE005\uE020\uE02C\uE04A\uE022",
       "format.brawl": "\uE005\uE020\uE02C\uE04A\uE022",
-      "format.competitivebrawl": "\uE002\uE04A\uE024\uE000\uE046\uE02E\uE040 \uE005\uE020\uE02C\uE04A\uE022",
+      "format.competitive_brawl": "\uE002\uE04A\uE024\uE000\uE046\uE02E\uE040 \uE005\uE020\uE02C\uE04A\uE022",
       "format.alchemy": "\uE02E\uE040\uE022\uE002\uE046\uE011\uE044\uE02E\uE046",
-      "format.paupercommander": "\uE001\uE02C\uE04A\uE001\uE040\uE014 \uE002\uE04A\uE011\uE040\uE004\uE040\uE014",
+      "format.pauper_commander": "\uE001\uE02C\uE04A\uE001\uE040\uE014 \uE002\uE04A\uE011\uE040\uE004\uE040\uE014",
       "format.duel": "\uE004\uE043\uE04C\uE02E\uE046\uE022 \uE002\uE04A\uE011\uE040\uE004\uE040\uE014",
       "format.oldschool": "\uE02C\uE04A\uE023 \uE024\uE002\uE02C\uE04C\uE022 93/94",
       "format.premodern": "\uE001\uE020\uE02C\uE044\uE011\uE04A\uE004\uE046\uE014\uE010",
@@ -7010,11 +7042,11 @@ var init_dwarvish = __esm({
       "format.penny": "\u16C8\u16D6\u16BE\u16BE\u16A3\u16EB\u16DE\u16B1\u16E0\u16DE\u16A0\u16A2\u16DA",
       "format.commander": "\u16B3\u16A9\u16D7\u16D7\u16AA\u16BE\u16DE\u16D6\u16B1\u16EB(\u16D6\u16DE\u16BB)",
       "format.oathbreaker": "\u16A9\u16AA\u16A6\u16D2\u16B1\u16E0\u16B3\u16D6\u16B1",
-      "format.standardbrawl": "\u16E5\u16AA\u16BE\u16DE\u16AA\u16B1\u16DE\u16EB\u16D2\u16B1\u16AA\u16B9\u16DA",
+      "format.standard_brawl": "\u16E5\u16AA\u16BE\u16DE\u16AA\u16B1\u16DE\u16EB\u16D2\u16B1\u16AA\u16B9\u16DA",
       "format.brawl": "\u16D2\u16B1\u16AA\u16B9\u16DA",
-      "format.competitivebrawl": "\u16B3\u16A9\u16D7\u16C8\u16D6\u16CF\u16C1\u16CF\u16C1\u16A0\u16D6\u16EB\u16D2\u16B1\u16AA\u16B9\u16DA",
+      "format.competitive_brawl": "\u16B3\u16A9\u16D7\u16C8\u16D6\u16CF\u16C1\u16CF\u16C1\u16A0\u16D6\u16EB\u16D2\u16B1\u16AA\u16B9\u16DA",
       "format.alchemy": "\u16AA\u16DA\u16B3\u16BB\u16D6\u16D7\u16A3",
-      "format.paupercommander": "\u16C8\u16AA\u16A2\u16C8\u16D6\u16B1\u16EB\u16B3\u16A9\u16D7\u16D7\u16AA\u16BE\u16DE\u16D6\u16B1",
+      "format.pauper_commander": "\u16C8\u16AA\u16A2\u16C8\u16D6\u16B1\u16EB\u16B3\u16A9\u16D7\u16D7\u16AA\u16BE\u16DE\u16D6\u16B1",
       "format.duel": "\u16DE\u16A2\u16D6\u16DA\u16EB\u16B3\u16A9\u16D7\u16D7\u16AA\u16BE\u16DE\u16D6\u16B1",
       "format.oldschool": "\u16A9\u16DA\u16DE\u16EB\u16CB\u16B3\u16BB\u16A9\u16A9\u16DA\u16EB93/94",
       "format.premodern": "\u16C8\u16B1\u16D6\u16D7\u16A9\u16DE\u16D6\u16B1\u16BE",
@@ -7231,11 +7263,11 @@ var init_klingon = __esm({
       "format.penny": "Huch mach ghIjwI'",
       "format.commander": "ra'wI' (EDH)",
       "format.oathbreaker": "lay'Ha'wI'",
-      "format.standardbrawl": "Suv motlh",
+      "format.standard_brawl": "Suv motlh",
       "format.brawl": "Suv",
-      "format.competitivebrawl": "ghoHmeH Suv",
+      "format.competitive_brawl": "ghoHmeH Suv",
       "format.alchemy": "Hap choHwI'",
-      "format.paupercommander": "Huch HutlhwI' ra'wI'",
+      "format.pauper_commander": "Huch HutlhwI' ra'wI'",
       "format.duel": "Hay' ra'wI'",
       "format.oldschool": "DuSaQ ngo' 93/94",
       "format.premodern": "chu'pa'",
@@ -7486,10 +7518,12 @@ var init_dropdown = __esm({
         this.on_focus = attributes.onoptionfocus;
         this.on_select = attributes.onoptionselect ?? this.on_focus;
         const split_by = attributes.splitby;
+        this.sync_on_focus = attributes.synconfocus;
         delete attributes.ontextsubmit;
         delete attributes.onoptionfocus;
         delete attributes.onoptionselect;
         delete attributes.splitby;
+        delete attributes.synconfocus;
         this.value = attributes.value ?? "";
         this.l10n = attributes.data_l10n ?? null;
         options.forEach((option) => {
@@ -7550,6 +7584,7 @@ var init_dropdown = __esm({
       selected = null;
       value = "";
       l10n = null;
+      sync_on_focus = false;
       event_listeners() {
         return {
           onfocus: (target) => this.open(target, true),
@@ -7600,9 +7635,11 @@ var init_dropdown = __esm({
         this.selected = option;
         this.input.value = option.input_value;
         this.options.forEach((o) => o.element.classList.toggle("selected", o === option));
-        if (submit) {
+        if (submit || this.sync_on_focus) {
           this.value = option.input_value;
           this.l10n = option.l10n_iv;
+        }
+        if (submit) {
           this.on_select?.(option, this.input, this);
           this.close();
         } else {
@@ -7633,27 +7670,33 @@ var init_dropdown = __esm({
         const { top, bottom, left, right } = target.getBoundingClientRect();
         if (alignment?.startsWith("top-")) {
           this.dropdown.style.bottom = `${window.innerHeight - top - 2}px`;
+          this.dropdown.style.maxHeight = `${top - 10}px`;
         } else {
           this.dropdown.style.top = `${bottom - 2}px`;
+          this.dropdown.style.maxHeight = `${window.innerHeight - bottom - 10}px`;
         }
         if (alignment?.endsWith("left")) {
           this.dropdown.style.right = `${window.innerWidth - right}px`;
+          this.dropdown.style.maxWidth = `${right - 12}px`;
         } else {
           this.dropdown.style.left = `${left}px`;
+          this.dropdown.style.maxWidth = `${window.innerWidth - left - 12}px`;
         }
+        this.dropdown.setAttribute("dir", document.body.dir);
         this.dropdown.classList.add("open");
       }
       close() {
-        if (_Dropdown.OPEN === this) {
-          _Dropdown.OPEN = null;
-        }
-        this.input.value = this.value;
-        if (this.l10n) {
-          this.input.dataset.l10nValue = this.l10n;
-        } else {
-          delete this.input.dataset.l10nValue;
-        }
         this.dropdown.classList.remove("open");
+        if (_Dropdown.OPEN !== this) return;
+        _Dropdown.OPEN = null;
+        if (!this.sync_on_focus) {
+          this.input.value = this.value;
+          if (this.l10n) {
+            this.input.dataset.l10nValue = this.l10n;
+          } else {
+            delete this.input.dataset.l10nValue;
+          }
+        }
       }
       static close_any() {
         this.OPEN?.close();
@@ -7669,7 +7712,7 @@ var init_card_edit_name = __esm({
     init_action();
     init_language();
     init_deck();
-    CardEditName = class extends Action {
+    CardEditName = class _CardEditName extends Action {
       constructor(card, name, face_id = card.display_face_id, name_key = card.display_name_key) {
         super();
         this.card = card;
@@ -7683,9 +7726,11 @@ var init_card_edit_name = __esm({
       name_key;
       old_values;
       reset_card;
+      can_replace(action) {
+        return action instanceof _CardEditName && action.card === this.card;
+      }
       message() {
-        const { name, face_id, name_key } = this;
-        return `Set card name to ${name} (${face_id}:${name_key})`;
+        return `Setting card name to "${this.name}"`;
       }
       execute() {
         const { card, name, face_id, name_key } = this;
@@ -7896,21 +7941,16 @@ var init_card_panel = __esm({
           disabled: card.quantity >= 99,
           onclick: () => CardEditFields.do(card, { quantity: card.quantity + 1 })
         });
-        console.log(card.name);
         new Dropdown(
           {
             id: "name-input",
             value: card.name || "",
-            ontextsubmit: (input) => {
-              console.log("typed name " + input.value);
-              CardEditName.do(card, input.value || null);
-            },
-            onoptionfocus: ({ label, value }) => {
-              console.log("chose name " + label);
-              CardEditName.do(card, label, value.face_id, value.name_key);
-            },
+            ontextsubmit: (input) => CardEditName.do(card, input.value || null),
+            onoptionfocus: ({ label, value }) => CardEditName.replace(card, label, value.face_id, value.name_key),
+            onoptionselect: ({ label, value }) => CardEditName.do(card, label, value.face_id, value.name_key),
             lang: Language.detect_font(card.name)?.code(),
-            splitby: " // "
+            splitby: " // ",
+            synconfocus: true
           },
           Object.entries(card.name_face_map()).map(([name, face]) => ({
             label: name,
@@ -7982,7 +8022,8 @@ var init_card_panel = __esm({
             id: "finish-input",
             ...data_l10n_value(card.finish.l10n_key()),
             readonly: true,
-            onoptionfocus: ({ value }) => CardEditFields.do(card, { finish: value })
+            onoptionfocus: ({ value }) => CardEditFields.replace(card, { finish: value }),
+            onoptionselect: ({ value }) => CardEditFields.do(card, { finish: value })
           },
           Finish.all().map((finish) => ({
             l10n: finish.l10n_key(),
@@ -7996,7 +8037,9 @@ var init_card_panel = __esm({
             value: "",
             ...data_l10n_value(card.condition?.l10n_key()),
             readonly: true,
-            onoptionfocus: ({ value }) => CardEditFields.do(card, { condition: value })
+            onoptionfocus: ({ value }) => CardEditFields.replace(card, { condition: value }),
+            onoptionselect: ({ value }) => CardEditFields.do(card, { condition: value }),
+            synconfocus: true
           },
           [
             {
@@ -8017,7 +8060,9 @@ var init_card_panel = __esm({
             class: !card.zone.can_include(card) && "error",
             ...data_l10n_value(card.zone.l10n_key()),
             readonly: true,
-            onoptionfocus: ({ value }) => CardEditFields.do(card, { zone: value })
+            onoptionfocus: ({ value }) => CardEditFields.replace(card, { zone: value }),
+            onoptionselect: ({ value }) => CardEditFields.do(card, { zone: value }),
+            synconfocus: true
           },
           Zone.all().filter((zone) => zone.can_include(card)).map((zone) => ({
             l10n: zone.l10n_key(),
@@ -8354,7 +8399,7 @@ var init_deck_card = __esm({
           }
           if (is_alchemy_set) {
             card ??= await API.first_card(`name:'${name}' settype:alchemy`);
-          } else if (set && !collector_number) {
+          } else if (set) {
             card ??= await API.card_named(name, set);
           }
           card ??= await API.card_named(name);
@@ -9181,6 +9226,7 @@ var init_deck = __esm({
         if (this === _Deck.CURRENT) {
           on_progress ??= () => {
             DeckView.render(this);
+            DeckPanel.update_background();
             CardPanel.open();
           };
         }
@@ -10399,6 +10445,7 @@ var init_deck_panel = __esm({
               change_language(value);
               dropdown.value = value.code().toUpperCase();
               input.style.width = `${value.code().length}ch`;
+              document.body.setAttribute("dir", value.is_rtl ? "rtl" : "ltr");
             },
             splitby: " - "
           },
@@ -10512,6 +10559,9 @@ var init_deck_panel = __esm({
         HTML.h2({ id: "deck-title" }, Deck.CURRENT.title);
         HTML.h2({ id: "deck-format", value: Deck.CURRENT.format?.name ?? "" });
         HTML.h2({ id: "deck-game", value: Deck.CURRENT.game?.name ?? "" });
+        this.update_background();
+      }
+      static update_background() {
         for (let i = 0; i < Deck.CURRENT.length; i++) {
           const url = Deck.CURRENT[i].display_face().face?.image_uris?.art;
           if (url) {

@@ -13,6 +13,13 @@ export class CardEditFields extends Action {
         super();
     }
 
+    can_replace(action: Action): boolean {
+        return action instanceof CardEditFields
+            && action.card === this.card
+            && Object.keys(action.fields).join(',')
+                === Object.keys(this.fields).join(',');
+    }
+
     message(): string {
         return `Set card ${Object.entries(this.fields)
             .map(([key, value]) => `${key} to ${value}`)

@@ -2,6 +2,8 @@ import {History} from "./history";
 
 export abstract class Action {
 
+    replaceable?: boolean = false;
+
     abstract message(): string;
     abstract execute(): void;
     abstract reverse(): Action;
@@ -10,12 +12,19 @@ export abstract class Action {
         return false;
     }
 
-    do(): void {
+    do(replace: boolean = false): void {
+        this.replaceable = replace;
+
+        History.replace_for(this);
+
         if (!this.is_noop()) {
-            console.log(this.message());
             this.execute();
             History.record(this);
         }
+    }
+
+    can_replace(action: Action): boolean {
+        return false;
     }
 
     static do<
@@ -26,5 +35,15 @@ export abstract class Action {
         ...parameters: A
     ) {
         new this(...parameters).do();
+    }
+
+    static replace<
+        T extends Action,
+        A extends any[],
+    >(
+        this: new (...args: A) => T,
+        ...parameters: A
+    ) {
+        new this(...parameters).do(true);
     }
 }

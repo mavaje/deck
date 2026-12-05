@@ -16,8 +16,8 @@
     transition-duration: calc(0.2s * var(--animation-scale));
     transition-timing-function: ease;
 
-    font-size: 12px;
     font-family: monospace;
+    font-size: 12px;
 
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -28,7 +28,8 @@
 }
 
 ::placeholder {
-     font-family: monospace;
+    font-family: monospace;
+    font-size: 12px;
  }
 
 @font-face {
@@ -279,6 +280,7 @@ button:disabled {
     pointer-events: none;
     opacity: 0;
     transition-property: opacity;
+    overflow-y: auto;
     z-index: 10;
 }
 
@@ -328,10 +330,9 @@ button:disabled {
 #background::before {
     content: "";
     position: absolute;
-    inset: -16px;
+    inset: 0;
     background-size: cover;
     background-image: radial-gradient(#0000003f, #000000bf), var(--card-image-url);
-    filter: blur(8px);
 }
 
 #search {
@@ -456,10 +457,11 @@ button:disabled {
 
 #card-panel.collapsed {
     right: calc(-4px - var(--card-panel-width));
+    overflow: visible;
 }
 
 #card-panel label {
-    width: 20%;
+    width: 25%;
     text-align: end;
 }
 
@@ -515,7 +517,7 @@ button:disabled {
 }
 
 #card-panel button:first-of-type {
-    margin-left: auto;
+    margin-inline-start: auto;
 }
 
 #name-input {
@@ -532,7 +534,7 @@ button:disabled {
 }
 
 #card-tags {
-    margin-left: calc(20% + 8px);
+    margin-inline-start: calc(25% + 8px);
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -593,6 +595,14 @@ button:disabled {
     flex: 0;
     width: 2ch;
     text-transform: uppercase;
+}
+
+[dir=rtl] #language {
+    order: -1;
+}
+
+[dir=rtl] #deck-collapse {
+    order: 0;
 }
 
 #drag-layer {
@@ -681,21 +691,28 @@ body.dragging * {
 }
 
 @media (min-width: 424px) {
-    #deck-groups > .group:first-child {
-        padding-inline-start: calc(var(--deck-panel-width) + 12px);
+    [dir=ltr] #deck-groups > .group:first-child,
+    [dir=rtl] #deck-groups > .group:last-child {
+        padding-left: calc(var(--deck-panel-width) + 12px);
     }
 
-    #deck-groups > .group:last-child {
-        padding-inline-end: calc(var(--card-panel-width) + 12px);
+    [dir=ltr] #deck-groups > .group:last-child,
+    [dir=rtl] #deck-groups > .group:first-child {
+        padding-right: calc(var(--card-panel-width) + 12px);
     }
 }
 
-#deck:has(#deck-panel.collapsed) #deck-groups > .group:first-child {
+[dir=ltr] #deck:has(#deck-panel.collapsed) #deck-groups > .group:first-child {
     padding-inline-start: 12px;
 }
 
-#deck:has(#card-panel.collapsed) #deck-groups > .group:last-child {
-    padding-inline-end: calc(15 * var(--card-scale) + 12px);
+[dir=rtl] #deck:has(#deck-panel.collapsed) #deck-groups > .group:last-child {
+    padding-inline-end: 12px;
+}
+
+[dir=ltr] #deck:has(#card-panel.collapsed) #deck-groups > .group:last-child,
+[dir=rtl] #deck:has(#card-panel.collapsed) #deck-groups > .group:first-child {
+    padding-right: calc(15 * var(--card-scale) + 12px);
 }
 
 .label {

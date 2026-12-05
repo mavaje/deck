@@ -312,7 +312,7 @@ export class DeckCard extends Face {
 
             if (is_alchemy_set) {
                 card ??= await API.first_card(`name:'${name}' settype:alchemy`);
-            } else if (set && !collector_number) {
+            } else if (set) {
                 card ??= await API.card_named(name, set);
             }
 

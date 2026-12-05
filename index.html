@@ -38,6 +38,7 @@
                     <button
                         id="search-reset"
                         type="button"
+                        data-l10n-tooltip="search.reset"
                     >
                         <img
                             class="icon"
@@ -49,6 +50,7 @@
                         id="search-clear"
                         type="button"
                         class="danger"
+                        data-l10n-tooltip="search.clear"
                     >
                         <img
                             class="icon"
@@ -71,13 +73,17 @@
                 <label
                     for="by-zone"
                     data-l10n="by-zone"
-                >By Zone</label>
+                >
+                    By Zone
+                </label>
             </div>
             <div>
                 <label
                     for="group-by"
                     data-l10n="group-by"
-                >Group by</label>
+                >
+                    Group by
+                </label>
                 <input
                     id="group-by"
                     type="text"
@@ -87,7 +93,9 @@
                 <label
                     for="order-by"
                     data-l10n="order-by"
-                >Order by</label>
+                >
+                    Order by
+                </label>
                 <input
                     id="order-by"
                     type="text"
@@ -98,7 +106,9 @@
                 <label
                     for="deck-format"
                     data-l10n="format"
-                >Format</label>
+                >
+                    Format
+                </label>
                 <input
                     id="deck-format"
                     type="text"
@@ -110,7 +120,9 @@
                 <label
                     for="deck-game"
                     data-l10n="game"
-                >Game</label>
+                >
+                    Game
+                </label>
                 <input
                     id="deck-game"
                     type="text"
@@ -130,7 +142,10 @@
                     Quantity
                 </label>
                 <div class="input-group">
-                    <button id="quantity-decrement">
+                    <button
+                        id="quantity-decrement"
+                        data-l10n-tooltip="quantity.decrement"
+                    >
                         <img
                             class="icon"
                             src="public/icon/minus.svg"
@@ -143,7 +158,10 @@
                         min="0"
                         max="99"
                     >
-                    <button id="quantity-increment">
+                    <button
+                        id="quantity-increment"
+                        data-l10n-tooltip="quantity.increment"
+                    >
                         <img
                             class="icon"
                             src="public/icon/plus.svg"
@@ -201,15 +219,22 @@
                 >
                 <button
                     id="print-search"
-                    data-l10n="search"
+                    data-l10n-tooltip="print.find"
                 >
-                    Search
-                </button>
-                <button id="print-clear">
                     <img
                         class="icon"
-                        src="public/icon/cross.svg"
-                        alt="x"
+                        src="public/icon/search.svg"
+                        alt="Search"
+                    >
+                </button>
+                <button
+                    id="print-clear"
+                    data-l10n-tooltip="print.clear"
+                >
+                    <img
+                        class="icon"
+                        src="public/icon/reset.svg"
+                        alt="Reset"
                     >
                 </button>
             </div>

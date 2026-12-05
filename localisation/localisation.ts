@@ -22,7 +22,7 @@ import {tlh} from "./klingon";
 
 export type LocalisationKey = keyof typeof en;
 export type Localisation = {
-    [K in LocalisationKey]: string;
+    [K in LocalisationKey]?: string;
 };
 
 export let CURRENT_LANGUAGE = Language.DEFAULT;

@@ -10,6 +10,7 @@ export type DropdownAttributes<T> = Attributes<HTMLInputElement, HTMLElementEven
     onoptionfocus?: OptionEventListener<T>;
     onoptionselect?: OptionEventListener<T>;
     splitby?: string;
+    synconfocus?: boolean;
 };
 
 export type DropdownOption<T = any> = {
@@ -39,6 +40,8 @@ export class Dropdown<T = any> {
     value: string = '';
     l10n: LocalisationKey = null;
 
+    sync_on_focus: boolean = false;
+
     constructor(
         attributes: DropdownAttributes<T>,
         private options: DropdownOption<T>[],
@@ -49,10 +52,13 @@ export class Dropdown<T = any> {
 
         const split_by = attributes.splitby;
 
+        this.sync_on_focus = attributes.synconfocus;
+
         delete attributes.ontextsubmit;
         delete attributes.onoptionfocus;
         delete attributes.onoptionselect;
         delete attributes.splitby;
+        delete attributes.synconfocus;
 
         this.value = attributes.value ?? '';
         this.l10n = attributes.data_l10n ?? null;
@@ -170,9 +176,13 @@ export class Dropdown<T = any> {
         this.input.value = option.input_value;
         this.options.forEach(o =>
             o.element.classList.toggle('selected', o === option));
-        if (submit) {
+
+        if (submit || this.sync_on_focus) {
             this.value = option.input_value;
             this.l10n = option.l10n_iv;
+        }
+
+        if (submit) {
             this.on_select?.(option, this.input, this);
             this.close();
         } else {
@@ -215,31 +225,39 @@ export class Dropdown<T = any> {
 
         if (alignment?.startsWith('top-')) {
             this.dropdown.style.bottom = `${window.innerHeight - top - 2}px`;
+            this.dropdown.style.maxHeight = `${top - 10}px`;
         } else {
             this.dropdown.style.top = `${bottom - 2}px`;
+            this.dropdown.style.maxHeight = `${window.innerHeight - bottom - 10}px`;
         }
 
         if (alignment?.endsWith('left')) {
             this.dropdown.style.right = `${window.innerWidth - right}px`;
+            this.dropdown.style.maxWidth = `${right - 12}px`;
         } else {
             this.dropdown.style.left = `${left}px`;
+            this.dropdown.style.maxWidth = `${window.innerWidth - left - 12}px`;
         }
+
+        this.dropdown.setAttribute('dir', document.body.dir);
 
         this.dropdown.classList.add('open');
     }
 
     close() {
-        if (Dropdown.OPEN === this) {
-            Dropdown.OPEN = null;
-        }
-
-        this.input.value = this.value;
-        if (this.l10n) {
-            this.input.dataset.l10nValue = this.l10n;
-        } else {
-            delete this.input.dataset.l10nValue;
-        }
         this.dropdown.classList.remove('open');
+
+        if (Dropdown.OPEN !== this) return;
+        Dropdown.OPEN = null;
+
+        if (!this.sync_on_focus) {
+            this.input.value = this.value;
+            if (this.l10n) {
+                this.input.dataset.l10nValue = this.l10n;
+            } else {
+                delete this.input.dataset.l10nValue;
+            }
+        }
     }
 
     static close_any() {

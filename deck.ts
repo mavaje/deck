@@ -162,6 +162,7 @@ export class Deck extends CardList {
         if (this === Deck.CURRENT) {
             on_progress ??= () => {
                 DeckView.render(this);
+                DeckPanel.update_background();
                 CardPanel.open();
             };
         }

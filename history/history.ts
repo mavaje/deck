@@ -40,10 +40,28 @@ export class History {
         }
     }
 
-    static record(action: Action) {
+    static record(action: Action): void {
         this.past.push(action);
         this.future = [];
         Storage.store_deck();
+    }
+
+    static replace_for(action: Action): void {
+        const last = this.past.pop();
+        if (!last) return;
+        if (last.replaceable && action.can_replace(last)) {
+            const reverse = last.reverse();
+            reverse.execute();
+        } else {
+            this.past.push(last);
+        }
+    }
+
+    static dump(): void {
+        console.log('HISTORY');
+        this.past.forEach(action => {
+            console.log(action?.message() ?? 'null');
+        });
     }
 }
 

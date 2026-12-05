@@ -5,5 +5,5 @@
     <g fill="none" stroke-width="2" stroke="black">
         <path d="M12,18 A6,6 0 0 0 18,12 6,6 0 0 0 6,12 L6,14"/>
     </g>
-    <polyline points="2,12 6,16 10,12"/>
+    <polyline points="3,12 6,16 9,12"/>
 </svg>
