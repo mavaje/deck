@@ -62,7 +62,7 @@ export function localise(
         ?? localisation(Language.DEFAULT)[key];
 }
 
-export function data_l10n(key: LocalisationKey) {
+export function l10n_attributes(key: LocalisationKey) {
     if (!key) return {};
     return {
         data_l10n: key,
@@ -70,7 +70,19 @@ export function data_l10n(key: LocalisationKey) {
     };
 }
 
-export function data_l10n_value(key: LocalisationKey) {
+export function set_l10n(element: HTMLElement, key: LocalisationKey) {
+    const value = localise(key);
+    const lang = Language.detect_font(value);
+    element.innerText = value;
+    element.dataset.l10n = key;
+    if (lang) {
+        element.setAttribute('lang', lang.code());
+    } else {
+        element.removeAttribute('lang');
+    }
+}
+
+export function l10n_value_attributes(key: LocalisationKey) {
     if (!key) return {};
     const value = localise(key);
     return {
@@ -80,7 +92,19 @@ export function data_l10n_value(key: LocalisationKey) {
     };
 }
 
-export function data_l10n_placeholder(key: LocalisationKey) {
+export function set_l10n_value(input: HTMLInputElement, key: LocalisationKey) {
+    const value = localise(key);
+    const lang = Language.detect_font(value);
+    input.value = value;
+    input.dataset.l10nValue = key;
+    if (lang) {
+        input.setAttribute('lang', lang.code());
+    } else {
+        input.removeAttribute('lang');
+    }
+}
+
+export function l10n_placeholder_attributes(key: LocalisationKey) {
     if (!key) return {};
     const placeholder = localise(key);
     return {
@@ -88,6 +112,18 @@ export function data_l10n_placeholder(key: LocalisationKey) {
         data_l10n_placeholder: key,
         placeholder_lang: Language.detect_font(placeholder)?.code(),
     };
+}
+
+export function set_l10n_placeholder(input: HTMLInputElement, key: LocalisationKey) {
+    const value = localise(key);
+    const lang = Language.detect_font(value);
+    input.value = value;
+    input.dataset.l10nPlaceholder = key;
+    if (lang) {
+        input.setAttribute('placeholder-lang', lang.code());
+    } else {
+        input.removeAttribute('placeholder-lang');
+    }
 }
 
 export function change_language(language: Language) {

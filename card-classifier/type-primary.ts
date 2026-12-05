@@ -3,9 +3,10 @@ import {Face} from "../face";
 import {Group} from "./group";
 import {Type} from "./type";
 import {DeckCard} from "../deck-card";
+import {LocalisationKey} from "../localisation/localisation";
 
 export class TypePrimary extends CardClassifier {
-    static name: string = 'Type - Primary';
+    static name_l10n: LocalisationKey = 'type.primary';
 
     static PRIMARY_TYPE_ORDER = [
         'Token',

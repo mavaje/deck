@@ -1,9 +1,10 @@
 import {CardClassifier} from "./card-classifier";
 import {Face} from "../face";
 import {Group} from "./group";
+import {LocalisationKey} from "../localisation/localisation";
 
 export class Type extends CardClassifier {
-    static name: string = 'Type';
+    static name_l10n: LocalisationKey = 'type';
 
     static CARD_TYPE_ORDER = [
         'Vanguard',

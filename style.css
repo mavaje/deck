@@ -1279,6 +1279,14 @@ body.dragging * {
     );
 }
 
+.face-shadow.flip-token {
+    background-image: linear-gradient(
+        to bottom,
+        white calc(17 * var(--card-scale)),
+        black calc(18 * var(--card-scale))
+    );
+}
+
 .face-shadow.adventure {
     background-image: linear-gradient(
         to bottom,

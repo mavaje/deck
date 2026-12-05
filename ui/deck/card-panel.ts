@@ -20,7 +20,7 @@ import {NameTerm} from "../../search/search-term/name-term";
 import {SetTerm} from "../../search/search-term/set-term";
 import {Tag} from "../../designation/tag";
 import {CardEditTags} from "../../history/card-edit-tags";
-import {data_l10n_value} from "../../localisation/localisation";
+import {l10n_value_attributes} from "../../localisation/localisation";
 
 export class CardPanel extends Panel {
     static id: string = 'card-panel';
@@ -162,7 +162,7 @@ export class CardPanel extends Panel {
             {
                 id: 'language-input',
                 class: card.invalid_language() && 'error',
-                ...data_l10n_value(card.language.l10n_key()),
+                ...l10n_value_attributes(card.language.l10n_key()),
                 readonly: true,
                 onoptionselect: ({value}) => CardEditFields.do(card, {language: value}),
             },
@@ -189,7 +189,7 @@ export class CardPanel extends Panel {
         new Dropdown(
             {
                 id: 'finish-input',
-                ...data_l10n_value(card.finish.l10n_key()),
+                ...l10n_value_attributes(card.finish.l10n_key()),
                 readonly: true,
                 onoptionfocus: ({value}) => CardEditFields.replace(card, {finish: value}),
                 onoptionselect: ({value}) => CardEditFields.do(card, {finish: value}),
@@ -206,7 +206,7 @@ export class CardPanel extends Panel {
             {
                 id: 'condition-input',
                 value: '',
-                ...data_l10n_value(card.condition?.l10n_key()),
+                ...l10n_value_attributes(card.condition?.l10n_key()),
                 readonly: true,
                 onoptionfocus: ({value}) => CardEditFields.replace(card, {condition: value}),
                 onoptionselect: ({value}) => CardEditFields.do(card, {condition: value}),
@@ -231,7 +231,7 @@ export class CardPanel extends Panel {
             {
                 id: 'zone-input',
                 class: !card.zone.can_include(card) && 'error',
-                ...data_l10n_value(card.zone.l10n_key()),
+                ...l10n_value_attributes(card.zone.l10n_key()),
                 readonly: true,
                 onoptionfocus: ({value}) => CardEditFields.replace(card, {zone: value}),
                 onoptionselect: ({value}) => CardEditFields.do(card, {zone: value}),

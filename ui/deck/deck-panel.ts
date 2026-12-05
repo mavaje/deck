@@ -24,7 +24,7 @@ import {DeckEditField} from "../../history/deck-edit-field";
 import {Format} from "../../format";
 import {Game} from "../../game";
 import {Language} from "../../designation/language";
-import {change_language, CURRENT_LANGUAGE, data_l10n_value, localise} from "../../localisation/localisation";
+import {change_language, CURRENT_LANGUAGE, l10n_value_attributes, localise} from "../../localisation/localisation";
 
 export class DeckPanel extends Panel {
     static id: string = 'deck-panel';
@@ -136,15 +136,16 @@ export class DeckPanel extends Panel {
         new Dropdown(
             {
                 id: 'group-by',
-                value: DeckView.ORDERING.name,
+                ...l10n_value_attributes(DeckView.GROUPING.name_l10n),
                 readonly: true,
                 onoptionfocus: ({value}) => {
                     DeckView.GROUPING = value;
                     DeckView.render();
                 },
+                synconfocus: true,
             },
             this.CARD_GROUPINGS.map(grouping => ({
-                label: grouping.name,
+                l10n: grouping.name_l10n,
                 value: grouping,
             })),
         );
@@ -152,15 +153,16 @@ export class DeckPanel extends Panel {
         new Dropdown(
             {
                 id: 'order-by',
-                value: DeckView.ORDERING.name,
+                ...l10n_value_attributes(DeckView.ORDERING.name_l10n),
                 readonly: true,
                 onoptionfocus: ({value}) => {
                     DeckView.ORDERING = value;
                     DeckView.render();
                 },
+                synconfocus: true,
             },
             this.CARD_ORDERINGS.map(ordering => ({
-                label: ordering.name,
+                l10n: ordering.name_l10n,
                 value: ordering,
             })),
         );
@@ -169,7 +171,7 @@ export class DeckPanel extends Panel {
             {
                 id: 'deck-format',
                 value: '',
-                ...data_l10n_value(Deck.CURRENT.format?.l10n_key()),
+                ...l10n_value_attributes(Deck.CURRENT.format?.l10n_key()),
                 readonly: true,
                 onoptionfocus: ({value}) => DeckEditField.do('format', value),
             },
@@ -191,7 +193,7 @@ export class DeckPanel extends Panel {
             {
                 id: 'deck-game',
                 value: '',
-                ...data_l10n_value(Deck.CURRENT.game?.l10n_key()),
+                ...l10n_value_attributes(Deck.CURRENT.game?.l10n_key()),
                 readonly: true,
                 onoptionfocus: ({value}) => DeckEditField.do('game', value),
             },

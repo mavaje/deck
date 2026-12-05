@@ -1,7 +1,9 @@
 import {CardList} from "../card-list";
+import {LocalisationKey} from "../localisation/localisation";
 
 export class Group<T = string | number> {
     public name: string;
+    public l10n: LocalisationKey;
     public value: T;
     public icon: string;
     public color: string[];

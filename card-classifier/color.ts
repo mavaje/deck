@@ -4,9 +4,10 @@ import {DeckCard} from "../deck-card";
 import {Type} from "./type";
 import {Group} from "./group";
 import {color_group} from "./color-names";
+import {LocalisationKey} from "../localisation/localisation";
 
 export class Color extends CardClassifier<number> {
-    static name: string = 'Color';
+    static name_l10n: LocalisationKey = 'color';
 
     split_by_face: boolean = true;
 
@@ -18,7 +19,7 @@ export class Color extends CardClassifier<number> {
             undefined,
             [
                 new Group({
-                    name: 'Land',
+                    l10n: 'mtg.land',
                     value: 0,
                     ...Type.TYPE_GROUPS['Land'],
                 }),

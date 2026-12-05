@@ -1,10 +1,11 @@
 import {CardClassifier} from "./card-classifier";
 import {CardFace} from "../scryfall/types";
 import {Face} from "../face";
+import {LocalisationKey} from "../localisation/localisation";
 
 export class Artist extends CardClassifier<string> {
-    static name: string = 'Artist';
-    static ungrouped_name: string = 'No Art';
+    static name_l10n: LocalisationKey = 'artist';
+    static rest_l10n: LocalisationKey = 'artist.none';
 
     groups() {
         return this.group_by(

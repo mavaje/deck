@@ -3,10 +3,11 @@ import {DeckCard} from "../deck-card";
 import {fraction} from "../text";
 import {Type} from "./type";
 import {Group} from "./group";
+import {LocalisationKey} from "../localisation/localisation";
 
 export class ManaValue extends CardClassifier<number> {
-    static name: string = 'Mana Value';
-    static ungrouped_name: string = 'No Mana Cost';
+    static name_l10n: LocalisationKey = 'mana-value';
+    static rest_l10n: LocalisationKey = 'mana-value.none';
 
     split_by_face: boolean = true;
 
@@ -14,7 +15,7 @@ export class ManaValue extends CardClassifier<number> {
         return this.group_by_face(
             face => face.is_type('Land') ? -1 : face.mana_value(),
             mv => (mv < 0 ? {
-                name: 'Land',
+                l10n: 'mtg.land',
                 value: mv,
                 ...Type.TYPE_GROUPS['Land'],
             } : {

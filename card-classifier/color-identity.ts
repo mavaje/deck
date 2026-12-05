@@ -3,9 +3,10 @@ import {CardClassifier} from "./card-classifier";
 import {DeckCard} from "../deck-card";
 import {Group} from "./group";
 import {color_group} from "./color-names";
+import {LocalisationKey} from "../localisation/localisation";
 
 export class ColorIdentity extends CardClassifier<number> {
-    static name: string = 'Color Identity';
+    static name_l10n: LocalisationKey = 'color-identity';
 
     groups() {
         return this.group_by(

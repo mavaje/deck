@@ -1,10 +1,11 @@
 import {Tag as CardTag} from "../designation/tag";
 import {CardClassifier} from "./card-classifier";
 import {Group} from "./group";
+import {LocalisationKey} from "../localisation/localisation";
 
 export class Tag extends CardClassifier<string> {
-    static name: string = 'Tag';
-    static ungrouped_name: string = 'Untagged';
+    static name_l10n: LocalisationKey = 'tag';
+    static rest_l10n: LocalisationKey = 'tag.none';
 
     groups(): Group<string>[] {
         return this.group_by(

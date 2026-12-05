@@ -2807,9 +2807,10 @@ var init_card_view = __esm({
           case "flip":
             card_class.add("flip");
             if (face_id === 1) card_class.add("invert");
+            const is_token = card.is_type("Token");
             face_shadows[0] = HTML.div({
               id: `${id}-face-0-shadow`,
-              class: ["face-shadow", "flip", `face-${face_id ?? "all"}`],
+              class: ["face-shadow", is_token ? "flip-token" : "flip", `face-${face_id ?? "all"}`],
               style: null
             });
             break;
@@ -3001,7 +3002,7 @@ var init_english = __esm({
       "collector-number": "Collector Number",
       "color": "Color",
       "color-identity": "Color Identity",
-      "color.colorless": "Colorless",
+      "color.c": "Colorless",
       "color.w": "White",
       "color.u": "Blue",
       "color.b": "Black",
@@ -3165,9 +3166,13 @@ var init_english = __esm({
       "mtg.ink-treader": "Ink-Treader",
       "mtg.witch-maw": "Witch-Maw",
       "name": "Name",
+      "none": "None",
       "number": "Number",
       "order-by": "Order By",
       "price": "Price",
+      "price.usd": "Price - USD",
+      "price.eur": "Price - EUR",
+      "price.tix": "Price - TIX",
       "print": "Print",
       "print.find": "Find Printings",
       "print.clear": "Reset Printing",
@@ -3175,6 +3180,8 @@ var init_english = __esm({
       "quantity.increment": "Increase Quantity",
       "quantity.decrement": "Decrease Quantity",
       "rank": "Rank",
+      "rank.edhrec": "Rank - EDHREC",
+      "rank.penny": "Rank - Penny Dreadful",
       "rarity": "Rarity",
       "rarity.common": "Common",
       "rarity.uncommon": "Uncommon",
@@ -3195,6 +3202,7 @@ var init_english = __esm({
       "type.all-land": "All Land Types",
       "type.primary": "Primary Type",
       "type.sub": "Subtype",
+      "unknown": "Unknown",
       "unspecified": "Unspecified",
       "zone": "Zone",
       "zone.vanguard": "Vanguard",
@@ -3228,7 +3236,7 @@ var init_spanish = __esm({
       "collector-number": "N\xFAmero de coleccionista",
       "color": "Color",
       "color-identity": "Identidad de color",
-      "color.colorless": "Incoloro",
+      "color.c": "Incoloro",
       "color.w": "Blanco",
       "color.u": "Azul",
       "color.b": "Negro",
@@ -3392,12 +3400,22 @@ var init_spanish = __esm({
       "mtg.ink-treader": "Pisada oscura",
       "mtg.witch-maw": "Devorabrujas",
       "name": "Nombre",
+      "none": "Ninguno",
       "number": "N\xFAmero",
       "order-by": "Ordenar por",
       "price": "Precio",
+      "price.usd": "Precio - USD",
+      "price.eur": "Precio - EUR",
+      "price.tix": "Precio - TIX",
       "print": "Impresi\xF3n",
+      "print.find": "Buscar impresiones",
+      "print.clear": "Restablecer impresi\xF3n",
       "quantity": "Cantidad",
+      "quantity.increment": "Aumentar cantidad",
+      "quantity.decrement": "Reducir cantidad",
       "rank": "Clasificaci\xF3n",
+      "rank.edhrec": "Clasificaci\xF3n - EDHREC",
+      "rank.penny": "Clasificaci\xF3n - Penny Dreadful",
       "rarity": "Rareza",
       "rarity.common": "Com\xFAn",
       "rarity.uncommon": "Infrecuente",
@@ -3406,6 +3424,8 @@ var init_spanish = __esm({
       "rarity.special": "Especial",
       "rarity.bonus": "Adicional",
       "search": "Buscar",
+      "search.reset": "Restablecer b\xFAsqueda",
+      "search.clear": "Borrar b\xFAsqueda",
       "set": "Edici\xF3n",
       "tag": "Etiqueta",
       "tag.none": "Sin etiqueta",
@@ -3416,6 +3436,7 @@ var init_spanish = __esm({
       "type.all-land": "Todos los tipos de tierra",
       "type.primary": "Tipo principal",
       "type.sub": "Subtipo",
+      "unknown": "Desconocido",
       "unspecified": "Sin especificar",
       "zone": "Zona",
       "zone.vanguard": "Vanguardia",
@@ -3449,7 +3470,7 @@ var init_french = __esm({
       "collector-number": "Num\xE9ro de collection",
       "color": "Couleur",
       "color-identity": "Identit\xE9 couleur",
-      "color.colorless": "Incolore",
+      "color.c": "Incolore",
       "color.w": "Blanc",
       "color.u": "Bleu",
       "color.b": "Noir",
@@ -3613,12 +3634,22 @@ var init_french = __esm({
       "mtg.ink-treader": "Piaffencre",
       "mtg.witch-maw": "Go\xE9tiophage",
       "name": "Nom",
+      "none": "Aucun",
       "number": "Num\xE9ro",
       "order-by": "Trier par",
       "price": "Prix",
+      "price.usd": "Prix - USD",
+      "price.eur": "Prix - EUR",
+      "price.tix": "Prix - TIX",
       "print": "Impression",
+      "print.find": "Trouver les impressions",
+      "print.clear": "R\xE9initialiser l'impression",
       "quantity": "Quantit\xE9",
+      "quantity.increment": "Augmenter la quantit\xE9",
+      "quantity.decrement": "Diminuer la quantit\xE9",
       "rank": "Classement",
+      "rank.edhrec": "Classement - EDHREC",
+      "rank.penny": "Classement - Penny Dreadful",
       "rarity": "Raret\xE9",
       "rarity.common": "Commune",
       "rarity.uncommon": "Inhabituelle",
@@ -3627,6 +3658,8 @@ var init_french = __esm({
       "rarity.special": "Sp\xE9ciale",
       "rarity.bonus": "Bonus",
       "search": "Rechercher",
+      "search.reset": "R\xE9initialiser la recherche",
+      "search.clear": "Effacer la recherche",
       "set": "Extension",
       "tag": "\xC9tiquette",
       "tag.none": "Sans \xE9tiquette",
@@ -3637,6 +3670,7 @@ var init_french = __esm({
       "type.all-land": "Tous les types de terrain",
       "type.primary": "Type principal",
       "type.sub": "Sous-type",
+      "unknown": "Inconnu",
       "unspecified": "Non sp\xE9cifi\xE9",
       "zone": "Zone",
       "zone.vanguard": "Avant-garde",
@@ -3670,7 +3704,7 @@ var init_german = __esm({
       "collector-number": "Sammlernummer",
       "color": "Farbe",
       "color-identity": "Farbidentit\xE4t",
-      "color.colorless": "Farblos",
+      "color.c": "Farblos",
       "color.w": "Wei\xDF",
       "color.u": "Blau",
       "color.b": "Schwarz",
@@ -3834,12 +3868,22 @@ var init_german = __esm({
       "mtg.ink-treader": "Tintenspur",
       "mtg.witch-maw": "Hexenmaul",
       "name": "Name",
+      "none": "Keine",
       "number": "Nummer",
       "order-by": "Sortieren nach",
       "price": "Preis",
+      "price.usd": "Preis - USD",
+      "price.eur": "Preis - EUR",
+      "price.tix": "Preis - TIX",
       "print": "Druck",
+      "print.find": "Drucke finden",
+      "print.clear": "Druck zur\xFCcksetzen",
       "quantity": "Anzahl",
+      "quantity.increment": "Anzahl erh\xF6hen",
+      "quantity.decrement": "Anzahl verringern",
       "rank": "Rang",
+      "rank.edhrec": "Rang - EDHREC",
+      "rank.penny": "Rang - Penny Dreadful",
       "rarity": "Seltenheit",
       "rarity.common": "H\xE4ufig",
       "rarity.uncommon": "Nicht ganz so h\xE4ufig",
@@ -3848,6 +3892,8 @@ var init_german = __esm({
       "rarity.special": "Spezial",
       "rarity.bonus": "Bonus",
       "search": "Suchen",
+      "search.reset": "Suche zur\xFCcksetzen",
+      "search.clear": "Suche leeren",
       "set": "Set",
       "tag": "Tag",
       "tag.none": "Ohne Tag",
@@ -3858,6 +3904,7 @@ var init_german = __esm({
       "type.all-land": "Alle Landtypen",
       "type.primary": "Haupttyp",
       "type.sub": "Untertyp",
+      "unknown": "Unbekannt",
       "unspecified": "Nicht angegeben",
       "zone": "Zone",
       "zone.vanguard": "Vanguard",
@@ -3891,7 +3938,7 @@ var init_italian = __esm({
       "collector-number": "Numero di collezione",
       "color": "Colore",
       "color-identity": "Identit\xE0 di colore",
-      "color.colorless": "Incolore",
+      "color.c": "Incolore",
       "color.w": "Bianco",
       "color.u": "Blu",
       "color.b": "Nero",
@@ -4055,12 +4102,22 @@ var init_italian = __esm({
       "mtg.ink-treader": "Sbaffainchiostro",
       "mtg.witch-maw": "Stregafauci",
       "name": "Nome",
+      "none": "Nessuno",
       "number": "Numero",
       "order-by": "Ordina per",
       "price": "Prezzo",
+      "price.usd": "Prezzo - USD",
+      "price.eur": "Prezzo - EUR",
+      "price.tix": "Prezzo - TIX",
       "print": "Stampa",
+      "print.find": "Trova stampe",
+      "print.clear": "Ripristina stampa",
       "quantity": "Quantit\xE0",
+      "quantity.increment": "Aumenta quantit\xE0",
+      "quantity.decrement": "Diminuisci quantit\xE0",
       "rank": "Classifica",
+      "rank.edhrec": "Classifica - EDHREC",
+      "rank.penny": "Classifica - Penny Dreadful",
       "rarity": "Rarit\xE0",
       "rarity.common": "Comune",
       "rarity.uncommon": "Non comune",
@@ -4069,6 +4126,8 @@ var init_italian = __esm({
       "rarity.special": "Speciale",
       "rarity.bonus": "Bonus",
       "search": "Cerca",
+      "search.reset": "Ripristina ricerca",
+      "search.clear": "Cancella ricerca",
       "set": "Espansione",
       "tag": "Tag",
       "tag.none": "Senza tag",
@@ -4079,6 +4138,7 @@ var init_italian = __esm({
       "type.all-land": "Tutti i tipi di terra",
       "type.primary": "Tipo principale",
       "type.sub": "Sottotipo",
+      "unknown": "Sconosciuto",
       "unspecified": "Non specificato",
       "zone": "Zona",
       "zone.vanguard": "Vanguard",
@@ -4112,7 +4172,7 @@ var init_portuguese = __esm({
       "collector-number": "N\xFAmero de colecionador",
       "color": "Cor",
       "color-identity": "Identidade de cor",
-      "color.colorless": "Incolor",
+      "color.c": "Incolor",
       "color.w": "Branco",
       "color.u": "Azul",
       "color.b": "Preto",
@@ -4276,12 +4336,22 @@ var init_portuguese = __esm({
       "mtg.ink-treader": "Rastro de Tinta",
       "mtg.witch-maw": "Bucho de Bruxo",
       "name": "Nome",
+      "none": "Nenhum",
       "number": "N\xFAmero",
       "order-by": "Ordenar por",
       "price": "Pre\xE7o",
+      "price.usd": "Pre\xE7o - USD",
+      "price.eur": "Pre\xE7o - EUR",
+      "price.tix": "Pre\xE7o - TIX",
       "print": "Impress\xE3o",
+      "print.find": "Encontrar impress\xF5es",
+      "print.clear": "Redefinir impress\xE3o",
       "quantity": "Quantidade",
+      "quantity.increment": "Aumentar quantidade",
+      "quantity.decrement": "Diminuir quantidade",
       "rank": "Classifica\xE7\xE3o",
+      "rank.edhrec": "Classifica\xE7\xE3o - EDHREC",
+      "rank.penny": "Classifica\xE7\xE3o - Penny Dreadful",
       "rarity": "Raridade",
       "rarity.common": "Comum",
       "rarity.uncommon": "Incomum",
@@ -4290,6 +4360,8 @@ var init_portuguese = __esm({
       "rarity.special": "Especial",
       "rarity.bonus": "B\xF4nus",
       "search": "Buscar",
+      "search.reset": "Redefinir busca",
+      "search.clear": "Limpar busca",
       "set": "Cole\xE7\xE3o",
       "tag": "Tag",
       "tag.none": "Sem tag",
@@ -4300,6 +4372,7 @@ var init_portuguese = __esm({
       "type.all-land": "Todos os tipos de terreno",
       "type.primary": "Tipo principal",
       "type.sub": "Subtipo",
+      "unknown": "Desconhecido",
       "unspecified": "N\xE3o especificado",
       "zone": "Zona",
       "zone.vanguard": "Vanguard",
@@ -4333,7 +4406,7 @@ var init_korean = __esm({
       "collector-number": "\uC218\uC9D1 \uBC88\uD638",
       "color": "\uC0C9",
       "color-identity": "\uC0C9 \uC815\uCCB4\uC131",
-      "color.colorless": "\uBB34\uC0C9",
+      "color.c": "\uBB34\uC0C9",
       "color.w": "\uBC31\uC0C9",
       "color.u": "\uCCAD\uC0C9",
       "color.b": "\uD751\uC0C9",
@@ -4497,12 +4570,22 @@ var init_korean = __esm({
       "mtg.ink-treader": "\uBA39\uBB3C \uBC1F\uB294 \uC790",
       "mtg.witch-maw": "\uB9C8\uB140\uC758 \uC544\uAC00\uB9AC",
       "name": "\uC774\uB984",
+      "none": "\uC5C6\uC74C",
       "number": "\uBC88\uD638",
       "order-by": "\uC815\uB82C \uAE30\uC900",
       "price": "\uAC00\uACA9",
+      "price.usd": "\uAC00\uACA9 - USD",
+      "price.eur": "\uAC00\uACA9 - EUR",
+      "price.tix": "\uAC00\uACA9 - TIX",
       "print": "\uC778\uC1C4\uBCF8",
+      "print.find": "\uC778\uC1C4\uBCF8 \uCC3E\uAE30",
+      "print.clear": "\uC778\uC1C4\uBCF8 \uCD08\uAE30\uD654",
       "quantity": "\uC218\uB7C9",
+      "quantity.increment": "\uC218\uB7C9 \uB298\uB9AC\uAE30",
+      "quantity.decrement": "\uC218\uB7C9 \uC904\uC774\uAE30",
       "rank": "\uC21C\uC704",
+      "rank.edhrec": "\uC21C\uC704 - EDHREC",
+      "rank.penny": "\uC21C\uC704 - \uD398\uB2C8 \uB4DC\uB808\uB4DC\uD480",
       "rarity": "\uD76C\uADC0\uB3C4",
       "rarity.common": "\uCEE4\uBA3C",
       "rarity.uncommon": "\uC5B8\uCEE4\uBA3C",
@@ -4511,6 +4594,8 @@ var init_korean = __esm({
       "rarity.special": "\uC2A4\uD398\uC15C",
       "rarity.bonus": "\uBCF4\uB108\uC2A4",
       "search": "\uAC80\uC0C9",
+      "search.reset": "\uAC80\uC0C9 \uCD08\uAE30\uD654",
+      "search.clear": "\uAC80\uC0C9\uC5B4 \uC9C0\uC6B0\uAE30",
       "set": "\uC138\uD2B8",
       "tag": "\uD0DC\uADF8",
       "tag.none": "\uD0DC\uADF8 \uC5C6\uC74C",
@@ -4521,6 +4606,7 @@ var init_korean = __esm({
       "type.all-land": "\uBAA8\uB4E0 \uB300\uC9C0 \uC720\uD615",
       "type.primary": "\uC8FC \uC720\uD615",
       "type.sub": "\uD558\uC704 \uC720\uD615",
+      "unknown": "\uC54C \uC218 \uC5C6\uC74C",
       "unspecified": "\uBBF8\uC9C0\uC815",
       "zone": "\uC601\uC5ED",
       "zone.vanguard": "\uBC45\uAC00\uB4DC",
@@ -4554,7 +4640,7 @@ var init_japanese = __esm({
       "collector-number": "\u30B3\u30EC\u30AF\u30BF\u30FC\u756A\u53F7",
       "color": "\u8272",
       "color-identity": "\u56FA\u6709\u8272",
-      "color.colorless": "\u7121\u8272",
+      "color.c": "\u7121\u8272",
       "color.w": "\u767D",
       "color.u": "\u9752",
       "color.b": "\u9ED2",
@@ -4718,12 +4804,22 @@ var init_japanese = __esm({
       "mtg.ink-treader": "\u58A8\u6D41\u3057",
       "mtg.witch-maw": "\u9B54\u5973\u306E\u8151",
       "name": "\u540D\u524D",
+      "none": "\u306A\u3057",
       "number": "\u756A\u53F7",
       "order-by": "\u4E26\u3079\u66FF\u3048",
       "price": "\u4FA1\u683C",
+      "price.usd": "\u4FA1\u683C - USD",
+      "price.eur": "\u4FA1\u683C - EUR",
+      "price.tix": "\u4FA1\u683C - TIX",
       "print": "\u7248",
+      "print.find": "\u7248\u3092\u63A2\u3059",
+      "print.clear": "\u7248\u3092\u30EA\u30BB\u30C3\u30C8",
       "quantity": "\u679A\u6570",
+      "quantity.increment": "\u679A\u6570\u3092\u5897\u3084\u3059",
+      "quantity.decrement": "\u679A\u6570\u3092\u6E1B\u3089\u3059",
       "rank": "\u9806\u4F4D",
+      "rank.edhrec": "\u9806\u4F4D - EDHREC",
+      "rank.penny": "\u9806\u4F4D - \u30DA\u30CB\u30FC\u30FB\u30C9\u30EC\u30C3\u30C9\u30D5\u30EB",
       "rarity": "\u30EC\u30A2\u30EA\u30C6\u30A3",
       "rarity.common": "\u30B3\u30E2\u30F3",
       "rarity.uncommon": "\u30A2\u30F3\u30B3\u30E2\u30F3",
@@ -4732,6 +4828,8 @@ var init_japanese = __esm({
       "rarity.special": "\u30B9\u30DA\u30B7\u30E3\u30EB",
       "rarity.bonus": "\u30DC\u30FC\u30CA\u30B9",
       "search": "\u691C\u7D22",
+      "search.reset": "\u691C\u7D22\u3092\u30EA\u30BB\u30C3\u30C8",
+      "search.clear": "\u691C\u7D22\u3092\u30AF\u30EA\u30A2",
       "set": "\u30BB\u30C3\u30C8",
       "tag": "\u30BF\u30B0",
       "tag.none": "\u30BF\u30B0\u306A\u3057",
@@ -4742,6 +4840,7 @@ var init_japanese = __esm({
       "type.all-land": "\u3059\u3079\u3066\u306E\u571F\u5730\u30BF\u30A4\u30D7",
       "type.primary": "\u4E3B\u8981\u30BF\u30A4\u30D7",
       "type.sub": "\u30B5\u30D6\u30BF\u30A4\u30D7",
+      "unknown": "\u4E0D\u660E",
       "unspecified": "\u672A\u6307\u5B9A",
       "zone": "\u9818\u57DF",
       "zone.vanguard": "\u30F4\u30A1\u30F3\u30AC\u30FC\u30C9",
@@ -4775,7 +4874,7 @@ var init_traditional_chinese = __esm({
       "collector-number": "\u6536\u85CF\u7DE8\u865F",
       "color": "\u984F\u8272",
       "color-identity": "\u6A19\u8B58\u8272",
-      "color.colorless": "\u7121\u8272",
+      "color.c": "\u7121\u8272",
       "color.w": "\u767D\u8272",
       "color.u": "\u85CD\u8272",
       "color.b": "\u9ED1\u8272",
@@ -4939,12 +5038,22 @@ var init_traditional_chinese = __esm({
       "mtg.ink-treader": "\u8E0F\u58A8",
       "mtg.witch-maw": "\u5DEB\u984E",
       "name": "\u540D\u7A31",
+      "none": "\u7121",
       "number": "\u7DE8\u865F",
       "order-by": "\u6392\u5E8F\u65B9\u5F0F",
       "price": "\u50F9\u683C",
+      "price.usd": "\u50F9\u683C - USD",
+      "price.eur": "\u50F9\u683C - EUR",
+      "price.tix": "\u50F9\u683C - TIX",
       "print": "\u7248\u672C",
+      "print.find": "\u5C0B\u627E\u7248\u672C",
+      "print.clear": "\u91CD\u8A2D\u7248\u672C",
       "quantity": "\u6578\u91CF",
+      "quantity.increment": "\u589E\u52A0\u6578\u91CF",
+      "quantity.decrement": "\u6E1B\u5C11\u6578\u91CF",
       "rank": "\u6392\u540D",
+      "rank.edhrec": "\u6392\u540D - EDHREC",
+      "rank.penny": "\u6392\u540D - \u4FBF\u58EB\u6050\u6016",
       "rarity": "\u7A00\u6709\u5EA6",
       "rarity.common": "\u666E\u901A",
       "rarity.uncommon": "\u975E\u666E\u901A",
@@ -4953,6 +5062,8 @@ var init_traditional_chinese = __esm({
       "rarity.special": "\u7279\u6B8A",
       "rarity.bonus": "\u984D\u5916",
       "search": "\u641C\u5C0B",
+      "search.reset": "\u91CD\u8A2D\u641C\u5C0B",
+      "search.clear": "\u6E05\u9664\u641C\u5C0B",
       "set": "\u7CFB\u5217",
       "tag": "\u6A19\u7C64",
       "tag.none": "\u7121\u6A19\u7C64",
@@ -4963,6 +5074,7 @@ var init_traditional_chinese = __esm({
       "type.all-land": "\u6240\u6709\u5730\u985E\u5225",
       "type.primary": "\u4E3B\u985E\u5225",
       "type.sub": "\u526F\u985E\u5225",
+      "unknown": "\u672A\u77E5",
       "unspecified": "\u672A\u6307\u5B9A",
       "zone": "\u5340\u57DF",
       "zone.vanguard": "\u5148\u92D2",
@@ -4996,7 +5108,7 @@ var init_simplified_chinese = __esm({
       "collector-number": "\u6536\u85CF\u7F16\u53F7",
       "color": "\u989C\u8272",
       "color-identity": "\u6807\u8BC6\u8272",
-      "color.colorless": "\u65E0\u8272",
+      "color.c": "\u65E0\u8272",
       "color.w": "\u767D\u8272",
       "color.u": "\u84DD\u8272",
       "color.b": "\u9ED1\u8272",
@@ -5160,12 +5272,22 @@ var init_simplified_chinese = __esm({
       "mtg.ink-treader": "\u6620\u58A8",
       "mtg.witch-maw": "\u996E\u5492",
       "name": "\u540D\u79F0",
+      "none": "\u65E0",
       "number": "\u7F16\u53F7",
       "order-by": "\u6392\u5E8F\u65B9\u5F0F",
       "price": "\u4EF7\u683C",
+      "price.usd": "\u4EF7\u683C - USD",
+      "price.eur": "\u4EF7\u683C - EUR",
+      "price.tix": "\u4EF7\u683C - TIX",
       "print": "\u7248\u672C",
+      "print.find": "\u67E5\u627E\u7248\u672C",
+      "print.clear": "\u91CD\u7F6E\u7248\u672C",
       "quantity": "\u6570\u91CF",
+      "quantity.increment": "\u589E\u52A0\u6570\u91CF",
+      "quantity.decrement": "\u51CF\u5C11\u6570\u91CF",
       "rank": "\u6392\u540D",
+      "rank.edhrec": "\u6392\u540D - EDHREC",
+      "rank.penny": "\u6392\u540D - \u4FBF\u58EB\u6050\u6016",
       "rarity": "\u7A00\u6709\u5EA6",
       "rarity.common": "\u666E\u901A",
       "rarity.uncommon": "\u975E\u666E\u901A",
@@ -5174,6 +5296,8 @@ var init_simplified_chinese = __esm({
       "rarity.special": "\u7279\u6B8A",
       "rarity.bonus": "\u989D\u5916",
       "search": "\u641C\u7D22",
+      "search.reset": "\u91CD\u7F6E\u641C\u7D22",
+      "search.clear": "\u6E05\u9664\u641C\u7D22",
       "set": "\u7CFB\u5217",
       "tag": "\u6807\u7B7E",
       "tag.none": "\u65E0\u6807\u7B7E",
@@ -5184,6 +5308,7 @@ var init_simplified_chinese = __esm({
       "type.all-land": "\u6240\u6709\u5730\u7C7B\u522B",
       "type.primary": "\u4E3B\u7C7B\u522B",
       "type.sub": "\u526F\u7C7B\u522B",
+      "unknown": "\u672A\u77E5",
       "unspecified": "\u672A\u6307\u5B9A",
       "zone": "\u533A\u57DF",
       "zone.vanguard": "\u5148\u950B",
@@ -5217,7 +5342,7 @@ var init_russian = __esm({
       "collector-number": "\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u043E\u043D\u043D\u044B\u0439 \u043D\u043E\u043C\u0435\u0440",
       "color": "\u0426\u0432\u0435\u0442",
       "color-identity": "\u0426\u0432\u0435\u0442\u043E\u0432\u0430\u044F \u043F\u0440\u0438\u043D\u0430\u0434\u043B\u0435\u0436\u043D\u043E\u0441\u0442\u044C",
-      "color.colorless": "\u0411\u0435\u0441\u0446\u0432\u0435\u0442\u043D\u044B\u0439",
+      "color.c": "\u0411\u0435\u0441\u0446\u0432\u0435\u0442\u043D\u044B\u0439",
       "color.w": "\u0411\u0435\u043B\u044B\u0439",
       "color.u": "\u0421\u0438\u043D\u0438\u0439",
       "color.b": "\u0427\u0435\u0440\u043D\u044B\u0439",
@@ -5381,12 +5506,22 @@ var init_russian = __esm({
       "mtg.ink-treader": "\u0421 \u0447\u0435\u0440\u043D\u0438\u043B\u044C\u043D\u044B\u043C \u0441\u043B\u0435\u0434\u043E\u043C",
       "mtg.witch-maw": "\u0421 \u043C\u0430\u0433\u0438\u0447\u0435\u0441\u043A\u043E\u0439 \u043F\u0430\u0441\u0442\u044C\u044E",
       "name": "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435",
+      "none": "\u041D\u0435\u0442",
       "number": "\u041D\u043E\u043C\u0435\u0440",
       "order-by": "\u0421\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043F\u043E",
       "price": "\u0426\u0435\u043D\u0430",
+      "price.usd": "\u0426\u0435\u043D\u0430 - USD",
+      "price.eur": "\u0426\u0435\u043D\u0430 - EUR",
+      "price.tix": "\u0426\u0435\u043D\u0430 - TIX",
       "print": "\u0418\u0437\u0434\u0430\u043D\u0438\u0435",
+      "print.find": "\u041D\u0430\u0439\u0442\u0438 \u0438\u0437\u0434\u0430\u043D\u0438\u044F",
+      "print.clear": "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0438\u0437\u0434\u0430\u043D\u0438\u0435",
       "quantity": "\u041A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E",
+      "quantity.increment": "\u0423\u0432\u0435\u043B\u0438\u0447\u0438\u0442\u044C \u043A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E",
+      "quantity.decrement": "\u0423\u043C\u0435\u043D\u044C\u0448\u0438\u0442\u044C \u043A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E",
       "rank": "\u0420\u0435\u0439\u0442\u0438\u043D\u0433",
+      "rank.edhrec": "\u0420\u0435\u0439\u0442\u0438\u043D\u0433 - EDHREC",
+      "rank.penny": "\u0420\u0435\u0439\u0442\u0438\u043D\u0433 - \u041F\u0435\u043D\u043D\u0438 \u0414\u0440\u0435\u0434\u0444\u0443\u043B",
       "rarity": "\u0420\u0435\u0434\u043A\u043E\u0441\u0442\u044C",
       "rarity.common": "\u041E\u0431\u044B\u0447\u043D\u0430\u044F",
       "rarity.uncommon": "\u041D\u0435\u043E\u0431\u044B\u0447\u043D\u0430\u044F",
@@ -5395,6 +5530,8 @@ var init_russian = __esm({
       "rarity.special": "\u041E\u0441\u043E\u0431\u0430\u044F",
       "rarity.bonus": "\u0411\u043E\u043D\u0443\u0441\u043D\u0430\u044F",
       "search": "\u041F\u043E\u0438\u0441\u043A",
+      "search.reset": "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u043F\u043E\u0438\u0441\u043A",
+      "search.clear": "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u043F\u043E\u0438\u0441\u043A",
       "set": "\u0412\u044B\u043F\u0443\u0441\u043A",
       "tag": "\u041C\u0435\u0442\u043A\u0430",
       "tag.none": "\u0411\u0435\u0437 \u043C\u0435\u0442\u043A\u0438",
@@ -5405,6 +5542,7 @@ var init_russian = __esm({
       "type.all-land": "\u0412\u0441\u0435 \u0442\u0438\u043F\u044B \u0437\u0435\u043C\u0435\u043B\u044C",
       "type.primary": "\u041E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u0442\u0438\u043F",
       "type.sub": "\u041F\u043E\u0434\u0442\u0438\u043F",
+      "unknown": "\u041D\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043D\u043E",
       "unspecified": "\u041D\u0435 \u0443\u043A\u0430\u0437\u0430\u043D\u043E",
       "zone": "\u0417\u043E\u043D\u0430",
       "zone.vanguard": "\u0410\u0432\u0430\u043D\u0433\u0430\u0440\u0434",
@@ -5438,7 +5576,7 @@ var init_hebrew = __esm({
       "collector-number": "\u05DE\u05E1\u05E4\u05E8 \u05D0\u05E1\u05E4\u05DF",
       "color": "\u05E6\u05D1\u05E2",
       "color-identity": "\u05D6\u05D4\u05D5\u05EA \u05E6\u05D1\u05E2",
-      "color.colorless": "\u05D7\u05E1\u05E8 \u05E6\u05D1\u05E2",
+      "color.c": "\u05D7\u05E1\u05E8 \u05E6\u05D1\u05E2",
       "color.w": "\u05DC\u05D1\u05DF",
       "color.u": "\u05DB\u05D7\u05D5\u05DC",
       "color.b": "\u05E9\u05D7\u05D5\u05E8",
@@ -5602,12 +5740,22 @@ var init_hebrew = __esm({
       "mtg.ink-treader": "\u05D0\u05D9\u05E0\u05E7\u05BE\u05D8\u05E8\u05D3\u05E8",
       "mtg.witch-maw": "\u05D5\u05D5\u05D9\u05E5\u05F3\u05BE\u05DE\u05D5",
       "name": "\u05E9\u05DD",
+      "none": "\u05DC\u05DC\u05D0",
       "number": "\u05DE\u05E1\u05E4\u05E8",
       "order-by": "\u05DE\u05D9\u05D5\u05DF \u05DC\u05E4\u05D9",
       "price": "\u05DE\u05D7\u05D9\u05E8",
+      "price.usd": "\u05DE\u05D7\u05D9\u05E8 - USD",
+      "price.eur": "\u05DE\u05D7\u05D9\u05E8 - EUR",
+      "price.tix": "\u05DE\u05D7\u05D9\u05E8 - TIX",
       "print": "\u05D4\u05D3\u05E4\u05E1\u05D4",
+      "print.find": "\u05D7\u05D9\u05E4\u05D5\u05E9 \u05D4\u05D3\u05E4\u05E1\u05D5\u05EA",
+      "print.clear": "\u05D0\u05D9\u05E4\u05D5\u05E1 \u05D4\u05D3\u05E4\u05E1\u05D4",
       "quantity": "\u05DB\u05DE\u05D5\u05EA",
+      "quantity.increment": "\u05D4\u05D2\u05D3\u05DC\u05EA \u05DB\u05DE\u05D5\u05EA",
+      "quantity.decrement": "\u05D4\u05E7\u05D8\u05E0\u05EA \u05DB\u05DE\u05D5\u05EA",
       "rank": "\u05D3\u05D9\u05E8\u05D5\u05D2",
+      "rank.edhrec": "\u05D3\u05D9\u05E8\u05D5\u05D2 - EDHREC",
+      "rank.penny": "\u05D3\u05D9\u05E8\u05D5\u05D2 - \u05E4\u05E0\u05D9 \u05D3\u05E8\u05D3\u05E4\u05D5\u05DC",
       "rarity": "\u05E0\u05D3\u05D9\u05E8\u05D5\u05EA",
       "rarity.common": "\u05E0\u05E4\u05D5\u05E5",
       "rarity.uncommon": "\u05DC\u05D0 \u05E0\u05E4\u05D5\u05E5",
@@ -5616,6 +5764,8 @@ var init_hebrew = __esm({
       "rarity.special": "\u05DE\u05D9\u05D5\u05D7\u05D3",
       "rarity.bonus": "\u05D1\u05D5\u05E0\u05D5\u05E1",
       "search": "\u05D7\u05D9\u05E4\u05D5\u05E9",
+      "search.reset": "\u05D0\u05D9\u05E4\u05D5\u05E1 \u05D7\u05D9\u05E4\u05D5\u05E9",
+      "search.clear": "\u05E0\u05D9\u05E7\u05D5\u05D9 \u05D7\u05D9\u05E4\u05D5\u05E9",
       "set": "\u05E1\u05D8",
       "tag": "\u05EA\u05D2\u05D9\u05EA",
       "tag.none": "\u05DC\u05DC\u05D0 \u05EA\u05D2\u05D9\u05EA",
@@ -5626,6 +5776,7 @@ var init_hebrew = __esm({
       "type.all-land": "\u05DB\u05DC \u05E1\u05D5\u05D2\u05D9 \u05D4\u05E7\u05E8\u05E7\u05E2\u05D5\u05EA",
       "type.primary": "\u05E1\u05D5\u05D2 \u05E8\u05D0\u05E9\u05D9",
       "type.sub": "\u05EA\u05EA\u05BE\u05E1\u05D5\u05D2",
+      "unknown": "\u05DC\u05D0 \u05D9\u05D3\u05D5\u05E2",
       "unspecified": "\u05DC\u05D0 \u05E6\u05D5\u05D9\u05DF",
       "zone": "\u05D0\u05D6\u05D5\u05E8",
       "zone.vanguard": "\u05D5\u05D0\u05E0\u05D2\u05D0\u05E8\u05D3",
@@ -5659,7 +5810,7 @@ var init_latin = __esm({
       "collector-number": "Numerus collectoris",
       "color": "Color",
       "color-identity": "Identitas coloris",
-      "color.colorless": "Sine colore",
+      "color.c": "Sine colore",
       "color.w": "Albus",
       "color.u": "Caeruleus",
       "color.b": "Niger",
@@ -5823,12 +5974,22 @@ var init_latin = __esm({
       "mtg.ink-treader": "Calcator Atramenti",
       "mtg.witch-maw": "Fauces Sagae",
       "name": "Nomen",
+      "none": "Nullum",
       "number": "Numerus",
       "order-by": "Ordina secundum",
       "price": "Pretium",
+      "price.usd": "Pretium - USD",
+      "price.eur": "Pretium - EUR",
+      "price.tix": "Pretium - TIX",
       "print": "Impressio",
+      "print.find": "Impressiones inveni",
+      "print.clear": "Impressionem restitue",
       "quantity": "Quantitas",
+      "quantity.increment": "Quantitatem auge",
+      "quantity.decrement": "Quantitatem minue",
       "rank": "Gradus",
+      "rank.edhrec": "Gradus - EDHREC",
+      "rank.penny": "Gradus - Penny Dreadful",
       "rarity": "Raritas",
       "rarity.common": "Communis",
       "rarity.uncommon": "Infrequens",
@@ -5837,6 +5998,8 @@ var init_latin = __esm({
       "rarity.special": "Specialis",
       "rarity.bonus": "Adiecta",
       "search": "Quaere",
+      "search.reset": "Quaestionem restitue",
+      "search.clear": "Quaestionem dele",
       "set": "Editio",
       "tag": "Nota",
       "tag.none": "Sine nota",
@@ -5847,6 +6010,7 @@ var init_latin = __esm({
       "type.all-land": "Omnia genera terrarum",
       "type.primary": "Genus primarium",
       "type.sub": "Subgenus",
+      "unknown": "Ignotum",
       "unspecified": "Non definitum",
       "zone": "Zona",
       "zone.vanguard": "Primum agmen",
@@ -5880,7 +6044,7 @@ var init_ancient_greek = __esm({
       "collector-number": "\u1F08\u03C1\u03B9\u03B8\u03BC\u1F78\u03C2 \u03C3\u03C5\u03BB\u03BB\u03AD\u03BA\u03C4\u03BF\u03C5",
       "color": "\u03A7\u03C1\u1FF6\u03BC\u03B1",
       "color-identity": "\u03A4\u03B1\u03C5\u03C4\u03CC\u03C4\u03B7\u03C2 \u03C7\u03C1\u03CE\u03BC\u03B1\u03C4\u03BF\u03C2",
-      "color.colorless": "\u1F0C\u03C7\u03C1\u03C9\u03BC\u03BF\u03BD",
+      "color.c": "\u1F0C\u03C7\u03C1\u03C9\u03BC\u03BF\u03BD",
       "color.w": "\u039B\u03B5\u03C5\u03BA\u03CC\u03BD",
       "color.u": "\u039A\u03C5\u03B1\u03BD\u03BF\u1FE6\u03BD",
       "color.b": "\u039C\u03AD\u03BB\u03B1\u03BD",
@@ -6044,12 +6208,22 @@ var init_ancient_greek = __esm({
       "mtg.ink-treader": "\u039C\u03B5\u03BB\u03B1\u03BD\u03BF\u03C0\u03AC\u03C4\u03B7\u03C2",
       "mtg.witch-maw": "\u03A3\u03C4\u03CC\u03BC\u03B1 \u03C6\u03B1\u03C1\u03BC\u03B1\u03BA\u03AF\u03B4\u03BF\u03C2",
       "name": "\u1F4C\u03BD\u03BF\u03BC\u03B1",
+      "none": "\u039F\u1F50\u03B4\u03AD\u03BD",
       "number": "\u1F08\u03C1\u03B9\u03B8\u03BC\u03CC\u03C2",
       "order-by": "\u03A4\u03AC\u03BE\u03BF\u03BD \u03BA\u03B1\u03C4\u03AC",
       "price": "\u03A4\u03B9\u03BC\u03AE",
+      "price.usd": "\u03A4\u03B9\u03BC\u03AE - USD",
+      "price.eur": "\u03A4\u03B9\u03BC\u03AE - EUR",
+      "price.tix": "\u03A4\u03B9\u03BC\u03AE - TIX",
       "print": "\u1F18\u03BA\u03C4\u03CD\u03C0\u03C9\u03C3\u03B9\u03C2",
+      "print.find": "\u0395\u1F51\u03C1\u1F72 \u1F10\u03BA\u03C4\u03C5\u03C0\u03CE\u03C3\u03B5\u03B9\u03C2",
+      "print.clear": "\u1F08\u03C0\u03BF\u03BA\u03B1\u03C4\u03AC\u03C3\u03C4\u03B7\u03C3\u03BF\u03BD \u03C4\u1F74\u03BD \u1F10\u03BA\u03C4\u03CD\u03C0\u03C9\u03C3\u03B9\u03BD",
       "quantity": "\u03A0\u03BF\u03C3\u03CC\u03C4\u03B7\u03C2",
+      "quantity.increment": "\u0391\u1F54\u03BE\u03B7\u03C3\u03BF\u03BD \u03C4\u1F74\u03BD \u03C0\u03BF\u03C3\u03CC\u03C4\u03B7\u03C4\u03B1",
+      "quantity.decrement": "\u039C\u03B5\u03AF\u03C9\u03C3\u03BF\u03BD \u03C4\u1F74\u03BD \u03C0\u03BF\u03C3\u03CC\u03C4\u03B7\u03C4\u03B1",
       "rank": "\u0392\u03B1\u03B8\u03BC\u03CC\u03C2",
+      "rank.edhrec": "\u0392\u03B1\u03B8\u03BC\u03CC\u03C2 - EDHREC",
+      "rank.penny": "\u0392\u03B1\u03B8\u03BC\u03CC\u03C2 - \u03A0\u03AD\u03BD\u03BD\u03B9 \u0394\u03C1\u03AD\u03B4\u03C6\u03BF\u03C5\u03BB",
       "rarity": "\u03A3\u03C0\u03B1\u03BD\u03B9\u03CC\u03C4\u03B7\u03C2",
       "rarity.common": "\u039A\u03BF\u03B9\u03BD\u03CC\u03BD",
       "rarity.uncommon": "\u1F08\u03C3\u03CD\u03BD\u03B7\u03B8\u03B5\u03C2",
@@ -6058,6 +6232,8 @@ var init_ancient_greek = __esm({
       "rarity.special": "\u1F38\u03B4\u03B9\u03B1\u03AF\u03C4\u03B5\u03C1\u03BF\u03BD",
       "rarity.bonus": "\u03A0\u03C1\u03CC\u03C3\u03B8\u03B5\u03C4\u03BF\u03BD",
       "search": "\u0396\u03AE\u03C4\u03B5\u03B9",
+      "search.reset": "\u1F08\u03C0\u03BF\u03BA\u03B1\u03C4\u03AC\u03C3\u03C4\u03B7\u03C3\u03BF\u03BD \u03C4\u1F74\u03BD \u03B6\u03AE\u03C4\u03B7\u03C3\u03B9\u03BD",
+      "search.clear": "\u1F18\u03BE\u03AC\u03BB\u03B5\u03B9\u03C8\u03BF\u03BD \u03C4\u1F74\u03BD \u03B6\u03AE\u03C4\u03B7\u03C3\u03B9\u03BD",
       "set": "\u1F1C\u03BA\u03B4\u03BF\u03C3\u03B9\u03C2",
       "tag": "\u03A3\u03B7\u03BC\u03B5\u1FD6\u03BF\u03BD",
       "tag.none": "\u1F0C\u03BD\u03B5\u03C5 \u03C3\u03B7\u03BC\u03B5\u03AF\u03BF\u03C5",
@@ -6068,6 +6244,7 @@ var init_ancient_greek = __esm({
       "type.all-land": "\u03A0\u03AC\u03BD\u03C4\u03B5\u03C2 \u03BF\u1F31 \u03C4\u03CD\u03C0\u03BF\u03B9 \u03B3\u03B1\u03B9\u1FF6\u03BD",
       "type.primary": "\u039A\u03CD\u03C1\u03B9\u03BF\u03C2 \u03C4\u03CD\u03C0\u03BF\u03C2",
       "type.sub": "\u1F59\u03C0\u03CC\u03C4\u03C5\u03C0\u03BF\u03C2",
+      "unknown": "\u1F0C\u03B3\u03BD\u03C9\u03C3\u03C4\u03BF\u03BD",
       "unspecified": "\u1F08\u03C0\u03C1\u03BF\u03C3\u03B4\u03B9\u03CC\u03C1\u03B9\u03C3\u03C4\u03BF\u03BD",
       "zone": "\u0396\u03CE\u03BD\u03B7",
       "zone.vanguard": "\u03A0\u03C1\u03BF\u03C6\u03C5\u03BB\u03B1\u03BA\u03AE",
@@ -6101,7 +6278,7 @@ var init_arabic = __esm({
       "collector-number": "\u0631\u0642\u0645 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629",
       "color": "\u0627\u0644\u0644\u0648\u0646",
       "color-identity": "\u0647\u0648\u064A\u0629 \u0627\u0644\u0644\u0648\u0646",
-      "color.colorless": "\u0639\u062F\u064A\u0645 \u0627\u0644\u0644\u0648\u0646",
+      "color.c": "\u0639\u062F\u064A\u0645 \u0627\u0644\u0644\u0648\u0646",
       "color.w": "\u0623\u0628\u064A\u0636",
       "color.u": "\u0623\u0632\u0631\u0642",
       "color.b": "\u0623\u0633\u0648\u062F",
@@ -6265,12 +6442,22 @@ var init_arabic = __esm({
       "mtg.ink-treader": "\u0625\u0646\u0643-\u062A\u0631\u064A\u062F\u0631",
       "mtg.witch-maw": "\u0648\u064A\u062A\u0634-\u0645\u0627\u0648",
       "name": "\u0627\u0644\u0627\u0633\u0645",
+      "none": "\u0644\u0627 \u0634\u064A\u0621",
       "number": "\u0627\u0644\u0631\u0642\u0645",
       "order-by": "\u062A\u0631\u062A\u064A\u0628 \u062D\u0633\u0628",
       "price": "\u0627\u0644\u0633\u0639\u0631",
+      "price.usd": "\u0627\u0644\u0633\u0639\u0631 - USD",
+      "price.eur": "\u0627\u0644\u0633\u0639\u0631 - EUR",
+      "price.tix": "\u0627\u0644\u0633\u0639\u0631 - TIX",
       "print": "\u0627\u0644\u0637\u0628\u0639\u0629",
+      "print.find": "\u0627\u0644\u0628\u062D\u062B \u0639\u0646 \u0627\u0644\u0637\u0628\u0639\u0627\u062A",
+      "print.clear": "\u0625\u0639\u0627\u062F\u0629 \u062A\u0639\u064A\u064A\u0646 \u0627\u0644\u0637\u0628\u0639\u0629",
       "quantity": "\u0627\u0644\u0643\u0645\u064A\u0629",
+      "quantity.increment": "\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0643\u0645\u064A\u0629",
+      "quantity.decrement": "\u062A\u0642\u0644\u064A\u0644 \u0627\u0644\u0643\u0645\u064A\u0629",
       "rank": "\u0627\u0644\u062A\u0635\u0646\u064A\u0641",
+      "rank.edhrec": "\u0627\u0644\u062A\u0635\u0646\u064A\u0641 - EDHREC",
+      "rank.penny": "\u0627\u0644\u062A\u0635\u0646\u064A\u0641 - \u0628\u064A\u0646\u064A \u062F\u0631\u064A\u062F\u0641\u0648\u0644",
       "rarity": "\u0627\u0644\u0646\u062F\u0631\u0629",
       "rarity.common": "\u0634\u0627\u0626\u0639\u0629",
       "rarity.uncommon": "\u063A\u064A\u0631 \u0634\u0627\u0626\u0639\u0629",
@@ -6279,6 +6466,8 @@ var init_arabic = __esm({
       "rarity.special": "\u062E\u0627\u0635\u0629",
       "rarity.bonus": "\u0625\u0636\u0627\u0641\u064A\u0629",
       "search": "\u0628\u062D\u062B",
+      "search.reset": "\u0625\u0639\u0627\u062F\u0629 \u062A\u0639\u064A\u064A\u0646 \u0627\u0644\u0628\u062D\u062B",
+      "search.clear": "\u0645\u0633\u062D \u0627\u0644\u0628\u062D\u062B",
       "set": "\u0627\u0644\u0625\u0635\u062F\u0627\u0631",
       "tag": "\u0648\u0633\u0645",
       "tag.none": "\u0628\u0644\u0627 \u0648\u0633\u0645",
@@ -6289,6 +6478,7 @@ var init_arabic = __esm({
       "type.all-land": "\u062C\u0645\u064A\u0639 \u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u0623\u0631\u0627\u0636\u064A",
       "type.primary": "\u0627\u0644\u0646\u0648\u0639 \u0627\u0644\u0623\u0633\u0627\u0633\u064A",
       "type.sub": "\u0627\u0644\u0646\u0648\u0639 \u0627\u0644\u0641\u0631\u0639\u064A",
+      "unknown": "\u063A\u064A\u0631 \u0645\u0639\u0631\u0648\u0641",
       "unspecified": "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F",
       "zone": "\u0627\u0644\u0645\u0646\u0637\u0642\u0629",
       "zone.vanguard": "\u0627\u0644\u0637\u0644\u064A\u0639\u0629",
@@ -6322,7 +6512,7 @@ var init_sanskrit = __esm({
       "collector-number": "\u0938\u0919\u094D\u0917\u094D\u0930\u0939\u0938\u0919\u094D\u0916\u094D\u092F\u093E",
       "color": "\u0935\u0930\u094D\u0923\u0903",
       "color-identity": "\u0935\u0930\u094D\u0923\u092A\u0930\u093F\u091A\u092F\u0903",
-      "color.colorless": "\u0935\u0930\u094D\u0923\u0939\u0940\u0928\u0903",
+      "color.c": "\u0935\u0930\u094D\u0923\u0939\u0940\u0928\u0903",
       "color.w": "\u0936\u094D\u0935\u0947\u0924\u0903",
       "color.u": "\u0928\u0940\u0932\u0903",
       "color.b": "\u0915\u0943\u0937\u094D\u0923\u0903",
@@ -6486,12 +6676,22 @@ var init_sanskrit = __esm({
       "mtg.ink-treader": "\u0907\u0919\u094D\u0915-\u091F\u094D\u0930\u0947\u0921\u0930",
       "mtg.witch-maw": "\u0935\u093F\u091A-\u092E\u0949",
       "name": "\u0928\u093E\u092E",
+      "none": "\u0928 \u0915\u093F\u092E\u092A\u093F",
       "number": "\u0938\u0919\u094D\u0916\u094D\u092F\u093E",
       "order-by": "\u0905\u0928\u0941\u0938\u093E\u0930\u0902 \u0915\u094D\u0930\u092E\u092F",
       "price": "\u092E\u0942\u0932\u094D\u092F\u092E\u094D",
+      "price.usd": "\u092E\u0942\u0932\u094D\u092F\u092E\u094D - \u092F\u0942\u090F\u0938\u0921\u0940",
+      "price.eur": "\u092E\u0942\u0932\u094D\u092F\u092E\u094D - \u092F\u0942\u0930\u094B",
+      "price.tix": "\u092E\u0942\u0932\u094D\u092F\u092E\u094D - \u091F\u093F\u0915\u094D\u0938",
       "print": "\u092E\u0941\u0926\u094D\u0930\u0923\u092E\u094D",
+      "print.find": "\u092E\u0941\u0926\u094D\u0930\u0923\u093E\u0928\u093F \u0905\u0928\u094D\u0935\u093F\u0937\u094D\u092F",
+      "print.clear": "\u092E\u0941\u0926\u094D\u0930\u0923\u0902 \u092A\u0941\u0928\u0903\u0938\u094D\u0925\u093E\u092A\u092F",
       "quantity": "\u092A\u0930\u093F\u092E\u093E\u0923\u092E\u094D",
+      "quantity.increment": "\u092A\u0930\u093F\u092E\u093E\u0923\u0902 \u0935\u0930\u094D\u0927\u092F",
+      "quantity.decrement": "\u092A\u0930\u093F\u092E\u093E\u0923\u0902 \u0939\u094D\u0930\u093E\u0938\u092F",
       "rank": "\u0938\u094D\u0925\u093E\u0928\u092E\u094D",
+      "rank.edhrec": "\u0938\u094D\u0925\u093E\u0928\u092E\u094D - \u0908\u0921\u0940\u090F\u091A\u0930\u0947\u0915",
+      "rank.penny": "\u0938\u094D\u0925\u093E\u0928\u092E\u094D - \u092A\u0947\u0928\u0940 \u0921\u094D\u0930\u0947\u0921\u092B\u0941\u0932",
       "rarity": "\u0926\u0941\u0930\u094D\u0932\u092D\u0924\u093E",
       "rarity.common": "\u0938\u093E\u092E\u093E\u0928\u094D\u092F\u092E\u094D",
       "rarity.uncommon": "\u0905\u0938\u093E\u092E\u093E\u0928\u094D\u092F\u092E\u094D",
@@ -6500,6 +6700,8 @@ var init_sanskrit = __esm({
       "rarity.special": "\u0935\u093F\u0936\u0947\u0937\u092E\u094D",
       "rarity.bonus": "\u0905\u0924\u093F\u0930\u093F\u0915\u094D\u0924\u092E\u094D",
       "search": "\u0905\u0928\u094D\u0935\u0947\u0937\u0923\u092E\u094D",
+      "search.reset": "\u0905\u0928\u094D\u0935\u0947\u0937\u0923\u0902 \u092A\u0941\u0928\u0903\u0938\u094D\u0925\u093E\u092A\u092F",
+      "search.clear": "\u0905\u0928\u094D\u0935\u0947\u0937\u0923\u0902 \u092E\u093E\u0930\u094D\u091C\u092F",
       "set": "\u0938\u0919\u094D\u0917\u094D\u0930\u0939\u0903",
       "tag": "\u091A\u093F\u0939\u094D\u0928\u092E\u094D",
       "tag.none": "\u0905\u091A\u093F\u0939\u094D\u0928\u093F\u0924\u092E\u094D",
@@ -6510,6 +6712,7 @@ var init_sanskrit = __esm({
       "type.all-land": "\u0938\u0930\u094D\u0935\u0947 \u092D\u0942\u092E\u093F\u092A\u094D\u0930\u0915\u093E\u0930\u093E\u0903",
       "type.primary": "\u092E\u0941\u0916\u094D\u092F\u092A\u094D\u0930\u0915\u093E\u0930\u0903",
       "type.sub": "\u0909\u092A\u092A\u094D\u0930\u0915\u093E\u0930\u0903",
+      "unknown": "\u0905\u091C\u094D\u091E\u093E\u0924\u092E\u094D",
       "unspecified": "\u0905\u0928\u093F\u0930\u094D\u0926\u093F\u0937\u094D\u091F\u092E\u094D",
       "zone": "\u0915\u094D\u0937\u0947\u0924\u094D\u0930\u092E\u094D",
       "zone.vanguard": "\u0905\u0917\u094D\u0930\u0938\u0947\u0928\u093E",
@@ -6543,7 +6746,7 @@ var init_phyrexian = __esm({
       "collector-number": "|collector,eLFrZ.",
       "color": "|LopgEht.",
       "color-identity": "|LopgEht,identity.",
-      "color.colorless": "|FsLopgEht.",
+      "color.c": "|FsLopgEht.",
       "color.w": "|white.",
       "color.u": "|blue.",
       "color.b": "|iest.",
@@ -6707,12 +6910,22 @@ var init_phyrexian = __esm({
       "mtg.ink-treader": "|ink-treader.",
       "mtg.witch-maw": "|witch-maw.",
       "name": "|name.",
+      "none": "|none.",
       "number": "|eLFrZ.",
       "order-by": "|order by.",
       "price": "|price.",
+      "price.usd": "|price,usd.",
+      "price.eur": "|price,eur.",
+      "price.tix": "|price,tix.",
       "print": "|print.",
+      "print.find": "|printings,find.",
+      "print.clear": "|print,reset.",
       "quantity": "|eLFrZ.",
+      "quantity.increment": "|eLFrZ,bebYk.",
+      "quantity.decrement": "|eLFrZ,decrease.",
       "rank": "|rank.",
+      "rank.edhrec": "|rank,edhrec.",
+      "rank.penny": "|rank,penny dreadful.",
       "rarity": "|rarity.",
       "rarity.common": "|common.",
       "rarity.uncommon": "|uncommon.",
@@ -6721,6 +6934,8 @@ var init_phyrexian = __esm({
       "rarity.special": "|special.",
       "rarity.bonus": "|bonus.",
       "search": "|SEDFtLsn.",
+      "search.reset": "|SEDFtLsn,reset.",
+      "search.clear": "|SEDFtLsn,clear.",
       "set": "|set.",
       "tag": "|tag.",
       "tag.none": "|Fstagged.",
@@ -6731,6 +6946,7 @@ var init_phyrexian = __esm({
       "type.all-land": "|all,ZFGKPOOhh.",
       "type.primary": "|DEEtApOhh.",
       "type.sub": "|sub,pOhh.",
+      "unknown": "|Fsknown.",
       "unspecified": "|unspecified.",
       "zone": "|ZFst.",
       "zone.vanguard": "|vanguard.",
@@ -6764,7 +6980,7 @@ var init_quenya = __esm({
       "collector-number": "\uE028\uE04A\uE024\uE000\uE040\uE020\uE04A \uE010\uE02C\uE04A\uE000\uE046",
       "color": "\uE003\uE044\uE022\uE046",
       "color-identity": "\uE003\uE044\uE022\uE046 \uE02E\uE044\uE011\uE051\uE04A",
-      "color.colorless": "\uE02C\uE04C\uE003\uE044\uE022\uE046\uE02E\uE040",
+      "color.c": "\uE02C\uE04C\uE003\uE044\uE022\uE046\uE02E\uE040",
       "color.w": "\uE010\uE044\uE00F\uE046",
       "color.u": "\uE022\uE02A\uE04C\uE010\uE046",
       "color.b": "\uE011\uE04A\uE020\uE046",
@@ -6928,12 +7144,22 @@ var init_quenya = __esm({
       "mtg.ink-treader": "\uE02E\uE044\uE00E \uE000\uE020\uE046\uE004\uE040\uE014",
       "mtg.witch-maw": "\uE017\uE044\uE000\uE043\uE040 \uE011\uE02C\uE04A",
       "name": "\uE02E\uE046\uE027\uE046",
+      "none": "\uE011\uE04C\uE00C\uE040",
       "number": "\uE010\uE02C\uE04A\uE000\uE046",
       "order-by": "\uE001\uE040\uE014\uE000\uE040",
       "price": "\uE001\uE02A\uE040\uE000\uE043\uE040\uE022\uE046",
+      "price.usd": "\uE001\uE02A\uE040\uE000\uE043\uE040\uE022\uE046 \uE02E\uE04C\uE024\uE004",
+      "price.eur": "\uE001\uE02A\uE040\uE000\uE043\uE040\uE022\uE046 \uE02B\uE046\uE014",
+      "price.tix": "\uE001\uE02A\uE040\uE000\uE043\uE040\uE022\uE046 \uE000\uE044\uE002\uE024",
       "print": "\uE000\uE046\uE002\uE044\uE02E\uE046",
+      "print.find": "\uE02C\uE040 \uE028\uE044\uE020\uE046 \uE000\uE046\uE002\uE044\uE02E\uE046\uE014",
+      "print.clear": "\uE02C\uE040 \uE02E\uE046\uE010\uE015\uE044\uE010\uE043\uE040\uE000\uE040 \uE000\uE046\uE002\uE044\uE02E\uE046",
       "quantity": "\uE010\uE02C\uE04A\uE000\uE044\uE02E\uE046",
+      "quantity.increment": "\uE02C\uE040 \uE010\uE040\uE001\uE040\uE010 \uE010\uE02C\uE04A\uE000\uE044\uE02E\uE046",
+      "quantity.decrement": "\uE02C\uE040 \uE010\uE046\uE00A\uE000\uE040 \uE010\uE02C\uE04A\uE000\uE044\uE02E\uE046",
       "rank": "\uE000\uE02C\uE040\uE020\uE044\uE02E\uE046",
+      "rank.edhrec": "\uE000\uE02C\uE040\uE020\uE044\uE02E\uE046 \uE02E\uE046\uE004\uE00A\uE020\uE046\uE002",
+      "rank.penny": "\uE000\uE02C\uE040\uE020\uE044\uE02E\uE046 \uE001\uE046\uE010\uE051\uE044 \uE004\uE020\uE046\uE000\uE009\uE04C\uE022",
       "rarity": "\uE011\uE02C\uE044\uE020\uE044\uE02E\uE046",
       "rarity.common": "\uE025\uE046\uE010\uE043\uE040",
       "rarity.uncommon": "\uE02C\uE04C\uE025\uE046\uE010\uE043\uE040",
@@ -6942,6 +7168,8 @@ var init_quenya = __esm({
       "rarity.special": "\uE02E\uE046\uE020\uE043\uE040",
       "rarity.bonus": "\uE02E\uE040\uE010\uE051\uE040",
       "search": "\uE002\uE046\uE024\uE000\uE040",
+      "search.reset": "\uE02C\uE040 \uE02E\uE046\uE010\uE015\uE044\uE010\uE043\uE040\uE000\uE040 \uE002\uE046\uE024\uE000\uE040",
+      "search.clear": "\uE02C\uE040 \uE001\uE02A\uE04A\uE000\uE040 \uE002\uE046\uE024\uE000\uE040",
       "set": "\uE028\uE04A\uE024\uE000\uE040",
       "tag": "\uE000\uE046\uE00A\uE000\uE040",
       "tag.none": "\uE001\uE046\uE010 \uE000\uE046\uE00A\uE000\uE040",
@@ -6952,6 +7180,7 @@ var init_quenya = __esm({
       "type.all-land": "\uE02E\uE044\uE022\uE043\uE046 \uE010\uE04A\uE024\uE000\uE040\uE022\uE046\uE014 \uE010\uE02C\uE04A\uE020\uE044\uE02E\uE04A\uE010",
       "type.primary": "\uE011\uE044\uE010\uE043\uE040 \uE010\uE04A\uE024\uE000\uE040\uE022\uE046",
       "type.sub": "\uE010\uE04C\uE010\uE04A\uE024\uE000\uE040\uE022\uE046",
+      "unknown": "\uE02C\uE04C\uE025\uE044\uE010\uE017\uE040",
       "unspecified": "\uE02C\uE04C\uE003\uE02C\uE046\uE000\uE044\uE010\uE040",
       "zone": "\uE011\uE02C\uE046\uE010\uE040",
       "zone.vanguard": "\uE011\uE044\uE010\uE043\uE040 \uE028\uE04A\uE027\uE046",
@@ -6985,7 +7214,7 @@ var init_dwarvish = __esm({
       "collector-number": "\u16B3\u16A9\u16DA\u16DA\u16D6\u16B3\u16CF\u16A9\u16B1\u16EB\u16BE\u16A2\u16D7\u16D2\u16D6\u16B1",
       "color": "\u16B3\u16A9\u16DA\u16A9\u16B1",
       "color-identity": "\u16B3\u16A9\u16DA\u16A9\u16B1\u16EB\u16C1\u16DE\u16D6\u16BE\u16CF\u16C1\u16CF\u16A3",
-      "color.colorless": "\u16B3\u16A9\u16DA\u16A9\u16B1\u16DA\u16D6\u16CB\u16CB",
+      "color.c": "\u16B3\u16A9\u16DA\u16A9\u16B1\u16DA\u16D6\u16CB\u16CB",
       "color.w": "\u16B9\u16BB\u16C1\u16CF\u16D6",
       "color.u": "\u16D2\u16DA\u16A2\u16D6",
       "color.b": "\u16D2\u16DA\u16AA\u16B3",
@@ -7149,12 +7378,22 @@ var init_dwarvish = __esm({
       "mtg.ink-treader": "\u16C1\u16BE\u16B3\u16EB\u16CF\u16B1\u16E0\u16DE\u16D6\u16B1",
       "mtg.witch-maw": "\u16B9\u16C1\u16CF\u16B3\u16BB\u16EB\u16D7\u16AA\u16B9",
       "name": "\u16BE\u16AA\u16D7\u16D6",
+      "none": "\u16BE\u16A9\u16BE\u16D6",
       "number": "\u16BE\u16A2\u16D7\u16D2\u16D6\u16B1",
       "order-by": "\u16A9\u16B1\u16DE\u16D6\u16B1\u16EB\u16D2\u16A3",
       "price": "\u16C8\u16B1\u16C1\u16B3\u16D6",
+      "price.usd": "\u16C8\u16B1\u16C1\u16B3\u16D6\u16EB\u16A2\u16CB\u16DE",
+      "price.eur": "\u16C8\u16B1\u16C1\u16B3\u16D6\u16EB\u16D6\u16A2\u16B1",
+      "price.tix": "\u16C8\u16B1\u16C1\u16B3\u16D6\u16EB\u16CF\u16C1\u16C9",
       "print": "\u16C8\u16B1\u16C1\u16BE\u16CF",
+      "print.find": "\u16A0\u16C1\u16BE\u16DE\u16EB\u16C8\u16B1\u16C1\u16BE\u16CF\u16C1\u16DD\u16CB",
+      "print.clear": "\u16B1\u16D6\u16CB\u16D6\u16CF\u16EB\u16C8\u16B1\u16C1\u16BE\u16CF\u16C1\u16DD",
       "quantity": "\u16B3\u16B9\u16AA\u16BE\u16CF\u16C1\u16CF\u16A3",
+      "quantity.increment": "\u16C1\u16BE\u16B3\u16B1\u16E0\u16CB\u16D6\u16EB\u16B3\u16B9\u16AA\u16BE\u16CF\u16C1\u16CF\u16A3",
+      "quantity.decrement": "\u16DE\u16D6\u16B3\u16B1\u16E0\u16CB\u16D6\u16EB\u16B3\u16B9\u16AA\u16BE\u16CF\u16C1\u16CF\u16A3",
       "rank": "\u16B1\u16AA\u16BE\u16B3",
+      "rank.edhrec": "\u16B1\u16AA\u16BE\u16B3\u16EB\u16D6\u16DE\u16BB\u16B1\u16D6\u16B3",
+      "rank.penny": "\u16B1\u16AA\u16BE\u16B3\u16EB\u16C8\u16D6\u16BE\u16BE\u16A3\u16EB\u16DE\u16B1\u16E0\u16DE\u16A0\u16A2\u16DA",
       "rarity": "\u16B1\u16AA\u16B1\u16C1\u16CF\u16A3",
       "rarity.common": "\u16B3\u16A9\u16D7\u16D7\u16A9\u16BE",
       "rarity.uncommon": "\u16A2\u16BE\u16B3\u16A9\u16D7\u16D7\u16A9\u16BE",
@@ -7163,6 +7402,8 @@ var init_dwarvish = __esm({
       "rarity.special": "\u16CB\u16C8\u16D6\u16B3\u16C1\u16AA\u16DA",
       "rarity.bonus": "\u16D2\u16A9\u16BE\u16A2\u16CB",
       "search": "\u16CB\u16E0\u16B1\u16B3\u16BB",
+      "search.reset": "\u16B1\u16D6\u16CB\u16D6\u16CF\u16EB\u16CB\u16E0\u16B1\u16B3\u16BB",
+      "search.clear": "\u16B3\u16DA\u16E0\u16B1\u16EB\u16CB\u16E0\u16B1\u16B3\u16BB",
       "set": "\u16CB\u16D6\u16CF",
       "tag": "\u16CF\u16AA\u16B7",
       "tag.none": "\u16A2\u16BE\u16CF\u16AA\u16B7\u16B7\u16D6\u16DE",
@@ -7173,6 +7414,7 @@ var init_dwarvish = __esm({
       "type.all-land": "\u16AA\u16DA\u16DA\u16EB\u16DA\u16AA\u16BE\u16DE\u16EB\u16CF\u16A3\u16C8\u16D6\u16CB",
       "type.primary": "\u16C8\u16B1\u16C1\u16D7\u16AA\u16B1\u16A3\u16EB\u16CF\u16A3\u16C8\u16D6",
       "type.sub": "\u16CB\u16A2\u16D2\u16CF\u16A3\u16C8\u16D6",
+      "unknown": "\u16A2\u16BE\u16B3\u16BE\u16A9\u16B9\u16BE",
       "unspecified": "\u16A2\u16BE\u16CB\u16C8\u16D6\u16B3\u16C1\u16A0\u16C1\u16D6\u16DE",
       "zone": "\u16CB\u16A9\u16BE\u16D6",
       "zone.vanguard": "\u16A0\u16AA\u16DD\u16A2\u16AA\u16B1\u16DE",
@@ -7206,7 +7448,7 @@ var init_klingon = __esm({
       "collector-number": "boSwI' mI'",
       "color": "nguv",
       "color-identity": "nguv ngu'ghach",
-      "color.colorless": "nguv Hutlh",
+      "color.c": "nguv Hutlh",
       "color.w": "chIS",
       "color.u": "SuD",
       "color.b": "qIj",
@@ -7370,12 +7612,22 @@ var init_klingon = __esm({
       "mtg.ink-treader": "'Inq-tIreDer",
       "mtg.witch-maw": "wIch-maw'",
       "name": "pong",
+      "none": "pagh",
       "number": "mI'",
       "order-by": "mIr yIchenmoH",
       "price": "Huch",
+      "price.usd": "Huch - USD",
+      "price.eur": "Huch - EUR",
+      "price.tix": "Huch - TIX",
       "print": "ghItlh",
+      "print.find": "ghItlhmey yItu'",
+      "print.clear": "ghItlh yIchenmoHqa'",
       "quantity": "'ar",
+      "quantity.increment": "'ar yIghur",
+      "quantity.decrement": "'ar yInup",
       "rank": "patlh",
+      "rank.edhrec": "patlh - EDHREC",
+      "rank.penny": "patlh - Huch mach ghIjwI'",
       "rarity": "pIjghach",
       "rarity.common": "motlh",
       "rarity.uncommon": "motlhbe'",
@@ -7384,6 +7636,8 @@ var init_klingon = __esm({
       "rarity.special": "le'",
       "rarity.bonus": "nob",
       "search": "nej",
+      "search.reset": "nej yIchenmoHqa'",
+      "search.clear": "nej yIQaw'",
       "set": "ghom",
       "tag": "per",
       "tag.none": "perbe'lu'pu'",
@@ -7394,6 +7648,7 @@ var init_klingon = __esm({
       "type.all-land": "Hoch puH Seghmey",
       "type.primary": "Segh wa'DIch",
       "type.sub": "Segh mach",
+      "unknown": "Sovbe'lu'",
       "unspecified": "ngu'be'lu'",
       "zone": "mIch",
       "zone.vanguard": "wa'DIch yo'",
@@ -7444,7 +7699,14 @@ function localise(key, language = CURRENT_LANGUAGE) {
   if (!key) return null;
   return localisation(language)?.[key] ?? localisation(Language.DEFAULT)[key];
 }
-function data_l10n_value(key) {
+function l10n_attributes(key) {
+  if (!key) return {};
+  return {
+    data_l10n: key,
+    lang: Language.detect_font(localise(key))?.code()
+  };
+}
+function l10n_value_attributes(key) {
   if (!key) return {};
   const value = localise(key);
   return {
@@ -7452,6 +7714,17 @@ function data_l10n_value(key) {
     data_l10n_value: key,
     lang: Language.detect_font(value)?.code()
   };
+}
+function set_l10n_value(input, key) {
+  const value = localise(key);
+  const lang = Language.detect_font(value);
+  input.value = value;
+  input.dataset.l10nValue = key;
+  if (lang) {
+    input.setAttribute("lang", lang.code());
+  } else {
+    input.removeAttribute("lang");
+  }
 }
 function change_language(language) {
   CURRENT_LANGUAGE = language;
@@ -7503,17 +7776,100 @@ var init_localisation = __esm({
   }
 });
 
+// ui/dropdown-option.ts
+var DropdownOption;
+var init_dropdown_option = __esm({
+  "ui/dropdown-option.ts"() {
+    init_localisation();
+    init_xml();
+    init_language();
+    init_value();
+    DropdownOption = class {
+      constructor(dropdown, option) {
+        this.dropdown = dropdown;
+        Object.assign(this, option);
+        this.update();
+      }
+      dropdown;
+      label;
+      input_value;
+      l10n;
+      l10n_iv;
+      value;
+      discouraged;
+      disabled;
+      element;
+      update() {
+        this.label = localise(this.l10n) ?? this.label ?? `${this.value}`;
+        this.input_value ??= localise(this.l10n_iv);
+        if (is_nullish(this.input_value)) {
+          this.input_value = this.label;
+          this.l10n_iv = this.l10n;
+        }
+        this.element?.classList.toggle("selected", this.is_selected());
+      }
+      render(i, split_by) {
+        const content = [];
+        if (split_by && !this.l10n) {
+          this.label.split(split_by).forEach((part, i2) => {
+            if (i2 > 0) content.push(split_by);
+            content.push(HTML.span(
+              { lang: Language.detect_font(part)?.code() },
+              part
+            ));
+          });
+        } else {
+          content.push(HTML.span(
+            l10n_attributes(this.l10n),
+            this.label
+          ));
+        }
+        return this.element = HTML.div({
+          id: `${this.dropdown.input.id}-dropdown-option-${i}`,
+          class: [
+            "option",
+            this.discouraged && "discouraged",
+            this.disabled && "disabled",
+            this.is_selected() && "selected"
+          ],
+          onclick: !this.disabled && (() => this.dropdown.select(this, true))
+        }, content);
+      }
+      is_selected() {
+        if (this.input_value === this.dropdown.input.value) {
+          return true;
+        }
+        if (this.l10n_iv) {
+          return this.l10n_iv === this.dropdown.input.dataset.l10nValue;
+        }
+        return false;
+      }
+    };
+  }
+});
+
 // ui/dropdown.ts
 var Dropdown;
 var init_dropdown = __esm({
   "ui/dropdown.ts"() {
     init_xml();
-    init_language();
     init_localisation();
-    init_value();
+    init_dropdown_option();
     Dropdown = class _Dropdown {
+      static LAYER = HTML.div({ id: "dropdown-layer" });
+      static OPEN = null;
+      input;
+      dropdown;
+      options;
+      on_text;
+      on_focus;
+      on_select;
+      changed = false;
+      selected = null;
+      value = "";
+      l10n = null;
+      sync_on_focus = false;
       constructor(attributes, options) {
-        this.options = options;
         this.on_text = attributes.ontextsubmit;
         this.on_focus = attributes.onoptionfocus;
         this.on_select = attributes.onoptionselect ?? this.on_focus;
@@ -7524,67 +7880,34 @@ var init_dropdown = __esm({
         delete attributes.onoptionselect;
         delete attributes.splitby;
         delete attributes.synconfocus;
-        this.value = attributes.value ?? "";
-        this.l10n = attributes.data_l10n ?? null;
-        options.forEach((option) => {
-          option.label ??= localise(option.l10n);
-          option.label ??= `${option.value}`;
-          option.input_value ??= localise(option.l10n_iv);
-          if (is_nullish(option.input_value)) {
-            option.input_value = option.label;
-            option.l10n_iv = option.l10n;
-          }
-          if (option.input_value === this.value) {
-            this.selected = option;
-          }
-        });
         this.input = HTML.input({
           ...attributes,
           ...this.event_listeners()
         });
+        this.value = this.input.value ?? "";
+        this.l10n = this.input.dataset.l10nValue ?? null;
+        this.options = options.map((option) => new DropdownOption(this, option));
+        for (const option of this.options) {
+          if (option.is_selected()) {
+            this.selected = option;
+            break;
+          }
+        }
         this.dropdown = HTML.div({
           id: `${this.input.id}-dropdown`,
           class: "dropdown",
           onpointerdown: () => this.dropdown.classList.add("clicking")
-        }, options.map((option, i) => option.element = HTML.div({
-          id: `${this.input.id}-dropdown-option-${i}`,
-          class: [
-            "option",
-            option.discouraged && "discouraged",
-            option.disabled && "disabled",
-            option.input_value === this.input.value && "selected"
-          ],
-          onclick: !option.disabled && (() => this.select(option, true))
-        }, option.label.split(split_by ?? /[]/g).flatMap((part, i2, a) => [
-          i2 > 0 && split_by,
-          HTML.span(
-            {
-              lang: Language.detect_font(part)?.code(),
-              data_l10n: a.length === 1 && option.l10n
-            },
-            part
-          )
-        ]))));
+        }, this.options.map((option, i) => option.render(i, split_by)));
         if (!this.dropdown.isConnected) {
           _Dropdown.LAYER.append(this.dropdown);
         }
         document.addEventListener("pointerup", () => {
           this.dropdown.classList.remove("clicking");
         });
+        document.addEventListener("pointercancel", () => {
+          this.dropdown.classList.remove("clicking");
+        });
       }
-      options;
-      static LAYER = HTML.div({ id: "dropdown-layer" });
-      static OPEN = null;
-      input;
-      dropdown;
-      on_text;
-      on_focus;
-      on_select;
-      changed = false;
-      selected = null;
-      value = "";
-      l10n = null;
-      sync_on_focus = false;
       event_listeners() {
         return {
           onfocus: (target) => this.open(target, true),
@@ -7633,8 +7956,12 @@ var init_dropdown = __esm({
       }
       select(option, submit = false) {
         this.selected = option;
-        this.input.value = option.input_value;
-        this.options.forEach((o) => o.element.classList.toggle("selected", o === option));
+        if (option.l10n_iv) {
+          set_l10n_value(this.input, option.l10n_iv);
+        } else {
+          this.input.value = option.input_value;
+        }
+        this.options.forEach((option2) => option2.update());
         if (submit || this.sync_on_focus) {
           this.value = option.input_value;
           this.l10n = option.l10n_iv;
@@ -7659,13 +7986,12 @@ var init_dropdown = __esm({
           this.l10n = this.input.dataset.l10nValue;
         }
         this.options.forEach((option) => {
-          const selected = option.input_value === this.input.value;
-          option.element.classList.toggle("selected", selected);
-          if (initial && selected) {
+          option.update();
+          if (option.is_selected()) {
             this.selected = option;
           }
         });
-        if (this.options.filter(({ input_value }) => input_value !== this.value).length < 1 || this.dropdown.classList.contains("opening") || this.dropdown.classList.contains("open")) return;
+        if (this.options.filter((option) => !option.is_selected()).length < 1 || this.dropdown.classList.contains("opening") || this.dropdown.classList.contains("open")) return;
         const alignment = target.dataset.alignment;
         const { top, bottom, left, right } = target.getBoundingClientRect();
         if (alignment?.startsWith("top-")) {
@@ -7690,11 +8016,10 @@ var init_dropdown = __esm({
         if (_Dropdown.OPEN !== this) return;
         _Dropdown.OPEN = null;
         if (!this.sync_on_focus) {
-          this.input.value = this.value;
           if (this.l10n) {
-            this.input.dataset.l10nValue = this.l10n;
+            set_l10n_value(this.input, this.l10n);
           } else {
-            delete this.input.dataset.l10nValue;
+            this.input.value = this.value;
           }
         }
       }
@@ -7999,7 +8324,7 @@ var init_card_panel = __esm({
           {
             id: "language-input",
             class: card.invalid_language() && "error",
-            ...data_l10n_value(card.language.l10n_key()),
+            ...l10n_value_attributes(card.language.l10n_key()),
             readonly: true,
             onoptionselect: ({ value }) => CardEditFields.do(card, { language: value })
           },
@@ -8020,7 +8345,7 @@ var init_card_panel = __esm({
         new Dropdown(
           {
             id: "finish-input",
-            ...data_l10n_value(card.finish.l10n_key()),
+            ...l10n_value_attributes(card.finish.l10n_key()),
             readonly: true,
             onoptionfocus: ({ value }) => CardEditFields.replace(card, { finish: value }),
             onoptionselect: ({ value }) => CardEditFields.do(card, { finish: value })
@@ -8035,7 +8360,7 @@ var init_card_panel = __esm({
           {
             id: "condition-input",
             value: "",
-            ...data_l10n_value(card.condition?.l10n_key()),
+            ...l10n_value_attributes(card.condition?.l10n_key()),
             readonly: true,
             onoptionfocus: ({ value }) => CardEditFields.replace(card, { condition: value }),
             onoptionselect: ({ value }) => CardEditFields.do(card, { condition: value }),
@@ -8058,7 +8383,7 @@ var init_card_panel = __esm({
           {
             id: "zone-input",
             class: !card.zone.can_include(card) && "error",
-            ...data_l10n_value(card.zone.l10n_key()),
+            ...l10n_value_attributes(card.zone.l10n_key()),
             readonly: true,
             onoptionfocus: ({ value }) => CardEditFields.replace(card, { zone: value }),
             onoptionselect: ({ value }) => CardEditFields.do(card, { zone: value }),
@@ -9336,6 +9661,7 @@ var init_group = __esm({
   "card-classifier/group.ts"() {
     Group = class {
       name;
+      l10n;
       value;
       icon;
       color;
@@ -9368,8 +9694,8 @@ var init_card_classifier = __esm({
         this.cards = cards;
       }
       cards;
-      static name = "None";
-      static ungrouped_name = "Unknown";
+      static name_l10n = "none";
+      static rest_l10n = "unknown";
       split_by_face = false;
       groups() {
         return [
@@ -9470,14 +9796,14 @@ var init_zone2 = __esm({
     init_zone();
     init_group();
     Zone2 = class _Zone extends CardClassifier {
-      static name = "Zone";
+      static name_l10n = "zone";
       static ZONE_GROUPS = {
         "cmdr": { icon: "public/icon/commander.svg" },
         "cmpn": { icon: "public/icon/companion.svg" }
       };
       groups() {
         return Zone.all().map((zone) => new Group({
-          name: zone.name,
+          l10n: zone.l10n_key(),
           value: zone.code(),
           cards: this.cards.filter((card) => card.in_zone(zone)),
           ..._Zone.ZONE_GROUPS[zone.code()] ?? {}
@@ -9502,6 +9828,7 @@ var init_deck_view = __esm({
     init_deck_validator();
     init_zone2();
     init_dragger();
+    init_localisation();
     DeckView = class _DeckView {
       static card_views = /* @__PURE__ */ new WeakMap();
       static errors = [];
@@ -9543,7 +9870,10 @@ var init_deck_view = __esm({
             class: ["label", "fade-in"]
           }, HTML.div(
             icon && HTML.img({ class: "icon", src: icon }),
-            HTML.span({ style: { font_weight: "bold" } }, zone.name),
+            HTML.span({
+              style: { font_weight: "bold" },
+              ...l10n_attributes(zone.l10n_key())
+            }, localise(zone.l10n_key())),
             ` (${cards.count()})`
           )),
           this.render_groups(cards, `${id}-groups`)
@@ -9559,7 +9889,7 @@ var init_deck_view = __esm({
           [
             ...grouping.groups().filter((group) => group?.cards?.length > 0 || group?.groups?.length > 0).map((group, j) => this.render_group(group, `${id}-group-${j}`, grouping)),
             this.render_group(new Group({
-              name: this.GROUPING.ungrouped_name,
+              l10n: this.GROUPING.rest_l10n,
               cards: cards.filter((card) => !_DeckView.card_views.has(card))
             }), `${id}-ungrouped`)
           ]
@@ -9575,7 +9905,7 @@ var init_deck_view = __esm({
             id,
             class: "group"
           },
-          group.name && HTML.div(
+          (group.name || group.l10n) && HTML.div(
             {
               id: `${id}-label`,
               class: ["label", "fade-in"],
@@ -9590,7 +9920,10 @@ var init_deck_view = __esm({
             },
             HTML.div(
               group.icon && HTML.img({ class: "icon", src: group.icon }),
-              HTML.span({ style: { font_weight: "bold" } }, group.name),
+              HTML.span({
+                style: { font_weight: "bold" },
+                ...l10n_attributes(group.l10n)
+              }, localise(group.l10n) ?? group.name),
               ` (${group.count()})`
             )
           ),
@@ -9653,7 +9986,7 @@ var init_type = __esm({
     init_card_classifier();
     init_group();
     Type = class _Type extends CardClassifier {
-      static name = "Type";
+      static name_l10n = "type";
       static CARD_TYPE_ORDER = [
         "Vanguard",
         "Hero",
@@ -9734,22 +10067,21 @@ var init_color = __esm({
 // card-classifier/color-names.ts
 function color_group(colors) {
   const code = colors.code();
-  let base_group = BASE[code] ?? {};
-  let named_group = {
-    ...COLORLESS.name,
-    ...MONO.name,
+  let icon_group = ICON[code] ?? {};
+  let name_group = NAME[code] ?? {};
+  let flavor_group = {
     ...ALLY.ravnica_guild,
     ...ENEMY.ravnica_guild,
     ...SHARD.alara_shard,
     ...WEDGE.tarkir_clan,
-    ...FOUR_COLOR.theme,
-    ...FIVE_COLOR.rainbow
+    ...FOUR_COLOR.theme
   }[code] ?? {};
   return {
-    ...base_group,
+    ...icon_group,
     name: colors.colors.join("") || "C",
     color: gradient(colors),
-    ...named_group
+    ...name_group,
+    ...flavor_group
   };
 }
 function gradient(colors) {
@@ -9759,11 +10091,12 @@ function gradient(colors) {
     return colors.colors.map((c) => MTG_COLORS[c]);
   }
 }
-var BASE, COLORLESS, MONO, ALLY, ENEMY, SHARD, WEDGE, FOUR_COLOR, FIVE_COLOR;
+var ICON, NAME, ALLY, ENEMY, SHARD, WEDGE, FOUR_COLOR;
 var init_color_names = __esm({
   "card-classifier/color-names.ts"() {
+    init_color_set();
     init_color();
-    BASE = {
+    ICON = {
       c: { icon: "public/icon/colorless.svg" },
       w: { icon: "public/icon/white.svg" },
       u: { icon: "public/icon/blue.svg" },
@@ -9771,103 +10104,95 @@ var init_color_names = __esm({
       r: { icon: "public/icon/red.svg" },
       g: { icon: "public/icon/green.svg" }
     };
-    COLORLESS = {
-      name: {
-        c: { name: "Colorless" }
-      }
-    };
-    MONO = {
-      name: {
-        w: { name: "White" },
-        u: { name: "Blue" },
-        b: { name: "Black" },
-        r: { name: "Red" },
-        g: { name: "Green" }
-      }
-    };
+    NAME = Object.fromEntries(Object.entries(ColorSet.colors).map(([code, color]) => [
+      code,
+      { l10n: `color.${color.colors.join("").toLowerCase()}` }
+    ]));
     ALLY = {
       ravnica_guild: {
-        uw: { name: "Azorius", icon: "public/icon/azorius.svg" },
-        bu: { name: "Dimir", icon: "public/icon/dimir.svg" },
-        br: { name: "Rakdos", icon: "public/icon/rakdos.svg" },
-        gr: { name: "Gruul", icon: "public/icon/gruul.svg" },
-        gw: { name: "Selesnya", icon: "public/icon/selesnya.svg" }
+        uw: { l10n: "mtg.azorius", icon: "public/icon/azorius.svg" },
+        bu: { l10n: "mtg.dimir", icon: "public/icon/dimir.svg" },
+        br: { l10n: "mtg.rakdos", icon: "public/icon/rakdos.svg" },
+        gr: { l10n: "mtg.gruul", icon: "public/icon/gruul.svg" },
+        gw: { l10n: "mtg.selesnya", icon: "public/icon/selesnya.svg" }
       },
       hexhaven_college: {
-        uw: { name: "Fatehold" },
-        bu: { name: "Theorix" },
-        br: { name: "Stingerquill" },
-        gr: { name: "Konstrari" },
-        gw: { name: "Vigorbloom" }
+        uw: { l10n: "mtg.fatehold" },
+        bu: { l10n: "mtg.theorix" },
+        br: { l10n: "mtg.stingerquill" },
+        gr: { l10n: "mtg.konstrari" },
+        gw: { l10n: "mtg.vigorbloom" }
       }
     };
     ENEMY = {
       ravnica_guild: {
-        bw: { name: "Orzhov", icon: "public/icon/orzhov.svg" },
-        ru: { name: "Izzet", icon: "public/icon/izzet.svg" },
-        bg: { name: "Golgari", icon: "public/icon/golgari.svg" },
-        rw: { name: "Boros", icon: "public/icon/boros.svg" },
-        gu: { name: "Simic", icon: "public/icon/simic.svg" }
+        bw: { l10n: "mtg.orzhov", icon: "public/icon/orzhov.svg" },
+        ru: { l10n: "mtg.izzet", icon: "public/icon/izzet.svg" },
+        bg: { l10n: "mtg.golgari", icon: "public/icon/golgari.svg" },
+        rw: { l10n: "mtg.boros", icon: "public/icon/boros.svg" },
+        gu: { l10n: "mtg.simic", icon: "public/icon/simic.svg" }
       },
       strixhaven_college: {
-        bw: { name: "Silverquill", icon: "public/icon/silverquill.svg" },
-        ru: { name: "Prismari", icon: "public/icon/prismari.svg" },
-        bg: { name: "Witherbloom", icon: "public/icon/witherbloom.svg" },
-        rw: { name: "Lorehold", icon: "public/icon/lorehold.svg" },
-        gu: { name: "Quandrix", icon: "public/icon/quandrix.svg" }
+        bw: { l10n: "mtg.silverquill", icon: "public/icon/silverquill.svg" },
+        ru: { l10n: "mtg.prismari", icon: "public/icon/prismari.svg" },
+        bg: { l10n: "mtg.witherbloom", icon: "public/icon/witherbloom.svg" },
+        rw: { l10n: "mtg.lorehold", icon: "public/icon/lorehold.svg" },
+        gu: { l10n: "mtg.quandrix", icon: "public/icon/quandrix.svg" }
       }
     };
     SHARD = {
       alara_shard: {
-        buw: { name: "Esper" },
-        bru: { name: "Grixis" },
-        bgr: { name: "Jund" },
-        grw: { name: "Naya" },
-        guw: { name: "Bant" }
+        buw: { l10n: "mtg.esper" },
+        bru: { l10n: "mtg.grixis" },
+        bgr: { l10n: "mtg.jund" },
+        grw: { l10n: "mtg.naya" },
+        guw: { l10n: "mtg.bant" }
       },
-      new_capenna_crime_family: {
-        buw: { name: "Obscura", icon: "public/icon/obscura.svg" },
-        bru: { name: "Maestros", icon: "public/icon/maestros.svg" },
-        bgr: { name: "Riveteers", icon: "public/icon/riveteers.svg" },
-        grw: { name: "Cabaretti", icon: "public/icon/cabaretti.svg" },
-        guw: { name: "Brokers", icon: "public/icon/brokers.svg" }
+      new_capenna_family: {
+        buw: { l10n: "mtg.obscura", icon: "public/icon/obscura.svg" },
+        bru: { l10n: "mtg.maestros", icon: "public/icon/maestros.svg" },
+        bgr: { l10n: "mtg.riveteers", icon: "public/icon/riveteers.svg" },
+        grw: { l10n: "mtg.cabaretti", icon: "public/icon/cabaretti.svg" },
+        guw: { l10n: "mtg.brokers", icon: "public/icon/brokers.svg" }
       }
     };
     WEDGE = {
       tarkir_clan: {
-        bgw: { name: "Abzan", icon: "public/icon/abzan.svg" },
-        ruw: { name: "Jeskai", icon: "public/icon/jeskai.svg" },
-        bgu: { name: "Sultai", icon: "public/icon/sultai.svg" },
-        brw: { name: "Mardu", icon: "public/icon/mardu.svg" },
-        gru: { name: "Temur", icon: "public/icon/temur.svg" }
+        bgw: { l10n: "mtg.abzan", icon: "public/icon/abzan.svg" },
+        ruw: { l10n: "mtg.jeskai", icon: "public/icon/jeskai.svg" },
+        bgu: { l10n: "mtg.sultai", icon: "public/icon/sultai.svg" },
+        brw: { l10n: "mtg.mardu", icon: "public/icon/mardu.svg" },
+        gru: { l10n: "mtg.temur", icon: "public/icon/temur.svg" }
       },
-      apocalypse: {
-        bgw: { name: "Necra" },
-        ruw: { name: "Raka" },
-        bgu: { name: "Ana" },
-        brw: { name: "Dega" },
-        gru: { name: "Ceta" }
+      ikoria_triome: {
+        bgw: { l10n: "mtg.indatha" },
+        ruw: { l10n: "mtg.raugrin" },
+        bgu: { l10n: "mtg.zagoth" },
+        brw: { l10n: "mtg.savai" },
+        gru: { l10n: "mtg.ketria" }
+      },
+      apocalypse_wedge: {
+        bgw: { l10n: "mtg.necra" },
+        ruw: { l10n: "mtg.raka" },
+        bgu: { l10n: "mtg.ana" },
+        brw: { l10n: "mtg.dega" },
+        gru: { l10n: "mtg.ceta" }
       }
     };
     FOUR_COLOR = {
       theme: {
-        bruw: { name: "Artifice" },
-        bgru: { name: "Aggression" },
-        bgrw: { name: "Chaos" },
-        gruw: { name: "Altruism" },
-        bguw: { name: "Growth" }
+        bruw: { l10n: "mtg.artifice" },
+        bgru: { l10n: "mtg.aggression" },
+        bgrw: { l10n: "mtg.chaos" },
+        gruw: { l10n: "mtg.altruism" },
+        bguw: { l10n: "mtg.growth" }
       },
       nephilim: {
-        bruw: { name: "Yore-Tiller" },
-        bgru: { name: "Glint-Eye" },
-        bgrw: { name: "Dune-Brood" },
-        gruw: { name: "Ink-Treader" },
-        bguw: { name: "Witch-Maw" }
-      }
-    };
-    FIVE_COLOR = {
-      rainbow: {
-        bgruw: { name: "Rainbow" }
+        bruw: { l10n: "mtg.yore-tiller" },
+        bgru: { l10n: "mtg.glint-eye" },
+        bgrw: { l10n: "mtg.dune-brood" },
+        gruw: { l10n: "mtg.ink-treader" },
+        bguw: { l10n: "mtg.witch-maw" }
       }
     };
   }
@@ -9883,7 +10208,7 @@ var init_color2 = __esm({
     init_group();
     init_color_names();
     Color3 = class extends CardClassifier {
-      static name = "Color";
+      static name_l10n = "color";
       split_by_face = true;
       groups() {
         return this.group_by_face(
@@ -9891,7 +10216,7 @@ var init_color2 = __esm({
           void 0,
           [
             new Group({
-              name: "Land",
+              l10n: "mtg.land",
               value: 0,
               ...Type.TYPE_GROUPS["Land"]
             }),
@@ -9918,7 +10243,7 @@ var init_color_identity = __esm({
     init_group();
     init_color_names();
     ColorIdentity = class extends CardClassifier {
-      static name = "Color Identity";
+      static name_l10n = "color-identity";
       groups() {
         return this.group_by(
           (card) => ColorSet.index(card.color_identity()),
@@ -9944,14 +10269,14 @@ var init_mana_value = __esm({
     init_text();
     init_type();
     ManaValue = class extends CardClassifier {
-      static name = "Mana Value";
-      static ungrouped_name = "No Mana Cost";
+      static name_l10n = "mana-value";
+      static rest_l10n = "mana-value.none";
       split_by_face = true;
       groups() {
         return this.group_by_face(
           (face) => face.is_type("Land") ? -1 : face.mana_value(),
           (mv) => mv < 0 ? {
-            name: "Land",
+            l10n: "mtg.land",
             value: mv,
             ...Type.TYPE_GROUPS["Land"]
           } : {
@@ -9976,8 +10301,8 @@ var init_set_classifier = __esm({
     init_group();
     init_text();
     SetClassifier = class extends CardClassifier {
-      static name = "Set";
-      static ungrouped_name = "Unspecified";
+      static name_l10n = "set";
+      static rest_l10n = "unspecified";
       group_map = {};
       add_set(top_groups, set_code) {
         const set = API.SETS.get(set_code);
@@ -10034,15 +10359,15 @@ var init_rarity = __esm({
     init_card_classifier();
     init_group();
     RARITIES = {
-      common: { name: "Common" },
-      uncommon: { name: "Uncommon", color: [MTG_COLORS.silver] },
-      rare: { name: "Rare", color: [MTG_COLORS.yellow] },
-      mythic: { name: "Mythic Rare", color: [MTG_COLORS.red] },
-      special: { name: "Special", color: [MTG_COLORS.purple] },
-      bonus: { name: "Bonus", color: [MTG_COLORS.orange] }
+      common: { l10n: "rarity.common" },
+      uncommon: { l10n: "rarity.uncommon", color: [MTG_COLORS.silver] },
+      rare: { l10n: "rarity.rare", color: [MTG_COLORS.yellow] },
+      mythic: { l10n: "rarity.mythic", color: [MTG_COLORS.red] },
+      special: { l10n: "rarity.special", color: [MTG_COLORS.purple] },
+      bonus: { l10n: "rarity.bonus", color: [MTG_COLORS.orange] }
     };
     Rarity = class extends CardClassifier {
-      static name = "Rarity";
+      static name_l10n = "rarity";
       groups() {
         return this.group_by(
           (card) => card.card?.rarity,
@@ -10064,8 +10389,8 @@ var init_tag2 = __esm({
     init_tag();
     init_card_classifier();
     Tag2 = class extends CardClassifier {
-      static name = "Tag";
-      static ungrouped_name = "Untagged";
+      static name_l10n = "tag";
+      static rest_l10n = "tag.none";
       groups() {
         return this.group_by(
           (card) => [...card.tags].map((tag) => tag.name),
@@ -10089,7 +10414,7 @@ var init_name = __esm({
   "card-classifier/name.ts"() {
     init_card_classifier();
     Name = class extends CardClassifier {
-      static name = "Name";
+      static name_l10n = "card-name";
       compare(a, b) {
         return this.compare_card_string(a, b, (_, card) => card.display_name());
       }
@@ -10103,19 +10428,19 @@ var init_price = __esm({
   "card-classifier/price.ts"() {
     init_card_classifier();
     PriceUSD = class extends CardClassifier {
-      static name = "Price - USD";
+      static name_l10n = "price.usd";
       compare(a, b) {
         return this.compare_card_number(a, b, (card) => Number.parseFloat(card.card?.prices?.usd));
       }
     };
     PriceEUR = class extends CardClassifier {
-      static name = "Price - EUR";
+      static name_l10n = "price.eur";
       compare(a, b) {
         return this.compare_card_number(a, b, (card) => Number.parseFloat(card.card?.prices?.eur));
       }
     };
     PriceTIX = class extends CardClassifier {
-      static name = "Price - TIX";
+      static name_l10n = "price.tix";
       compare(a, b) {
         return this.compare_card_number(a, b, (card) => Number.parseFloat(card.card?.prices?.tix));
       }
@@ -10129,13 +10454,13 @@ var init_rank = __esm({
   "card-classifier/rank.ts"() {
     init_card_classifier();
     RankEDHREC = class extends CardClassifier {
-      static name = "Rank - EDHREC";
+      static name_l10n = "rank.edhrec";
       compare(a, b) {
         return this.compare_card_number(a, b, (card) => card.card?.edhrec_rank);
       }
     };
     RankPenny = class extends CardClassifier {
-      static name = "Rank - Penny Dreadful";
+      static name_l10n = "rank.penny";
       compare(a, b) {
         return this.compare_card_number(a, b, (card) => card.card?.penny_rank);
       }
@@ -10154,7 +10479,7 @@ var init_subtype = __esm({
     init_deck_view();
     init_group();
     Subtype = class _Subtype extends CardClassifier {
-      static name = "Subtype";
+      static name_l10n = "type.sub";
       static SUBTYPE_ORDER = [
         "Plains",
         "Island",
@@ -10189,7 +10514,7 @@ var init_subtype = __esm({
                 ..._Subtype.SUBTYPE_GROUPS[subtype] ?? {}
               })).sort((a, b) => this.compare_index(a.name, b.name, _Subtype.SUBTYPE_ORDER)) ?? [],
               new Group({
-                name: `All ${type} Types`,
+                l10n: `type.all-${type}`,
                 value: `${type} - *`,
                 cards: cards.filter((card) => DeckView.FACE_SELECTOR.get(card).some((face) => face.is_all_types(type)))
               }),
@@ -10223,8 +10548,8 @@ var init_keyword = __esm({
   "card-classifier/keyword.ts"() {
     init_card_classifier();
     Keyword = class extends CardClassifier {
-      static name = "Keyword";
-      static ungrouped_name = "No Keywords";
+      static name_l10n = "keyword";
+      static rest_l10n = "keyword.none";
       groups() {
         return this.group_by((card) => card.card?.keywords);
       }
@@ -10238,8 +10563,8 @@ var init_artist = __esm({
   "card-classifier/artist.ts"() {
     init_card_classifier();
     Artist = class extends CardClassifier {
-      static name = "Artist";
-      static ungrouped_name = "No Art";
+      static name_l10n = "artist";
+      static rest_l10n = "artist.none";
       groups() {
         return this.group_by(
           (card) => card.card?.artist_ids,
@@ -10271,7 +10596,7 @@ var init_type_primary = __esm({
     init_group();
     init_type();
     TypePrimary = class _TypePrimary extends CardClassifier {
-      static name = "Type - Primary";
+      static name_l10n = "type.primary";
       static PRIMARY_TYPE_ORDER = [
         "Token",
         "Land",
@@ -10485,30 +10810,32 @@ var init_deck_panel = __esm({
         new Dropdown(
           {
             id: "group-by",
-            value: DeckView.ORDERING.name,
+            ...l10n_value_attributes(DeckView.GROUPING.name_l10n),
             readonly: true,
             onoptionfocus: ({ value }) => {
               DeckView.GROUPING = value;
               DeckView.render();
-            }
+            },
+            synconfocus: true
           },
           this.CARD_GROUPINGS.map((grouping) => ({
-            label: grouping.name,
+            l10n: grouping.name_l10n,
             value: grouping
           }))
         );
         new Dropdown(
           {
             id: "order-by",
-            value: DeckView.ORDERING.name,
+            ...l10n_value_attributes(DeckView.ORDERING.name_l10n),
             readonly: true,
             onoptionfocus: ({ value }) => {
               DeckView.ORDERING = value;
               DeckView.render();
-            }
+            },
+            synconfocus: true
           },
           this.CARD_ORDERINGS.map((ordering) => ({
-            label: ordering.name,
+            l10n: ordering.name_l10n,
             value: ordering
           }))
         );
@@ -10516,7 +10843,7 @@ var init_deck_panel = __esm({
           {
             id: "deck-format",
             value: "",
-            ...data_l10n_value(Deck.CURRENT.format?.l10n_key()),
+            ...l10n_value_attributes(Deck.CURRENT.format?.l10n_key()),
             readonly: true,
             onoptionfocus: ({ value }) => DeckEditField.do("format", value)
           },
@@ -10537,7 +10864,7 @@ var init_deck_panel = __esm({
           {
             id: "deck-game",
             value: "",
-            ...data_l10n_value(Deck.CURRENT.game?.l10n_key()),
+            ...l10n_value_attributes(Deck.CURRENT.game?.l10n_key()),
             readonly: true,
             onoptionfocus: ({ value }) => DeckEditField.do("game", value)
           },

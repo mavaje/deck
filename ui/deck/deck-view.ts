@@ -11,6 +11,7 @@ import {CardPanel} from "./card-panel";
 import {DeckError, DeckValidator} from "../../deck-validator";
 import {Zone as ZoneGrouping} from '../../card-classifier/zone';
 import {Dragger} from "../dragger";
+import {l10n_attributes, localise} from "../../localisation/localisation";
 
 export class DeckView {
 
@@ -72,7 +73,10 @@ export class DeckView {
                 class: ['label', 'fade-in'],
             }, HTML.div(
                 icon && HTML.img({class: 'icon', src: icon}),
-                HTML.span({style: {font_weight: 'bold'}}, zone.name),
+                HTML.span({
+                    style: {font_weight: 'bold'},
+                    ...l10n_attributes(zone.l10n_key()),
+                }, localise(zone.l10n_key())),
                 ` (${cards.count()})`,
             )),
             this.render_groups(cards, `${id}-groups`),
@@ -95,7 +99,7 @@ export class DeckView {
                         group?.cards?.length > 0 || group?.groups?.length > 0)
                     .map((group, j) => this.render_group(group, `${id}-group-${j}`, grouping)),
                 this.render_group(new Group({
-                    name: this.GROUPING.ungrouped_name,
+                    l10n: this.GROUPING.rest_l10n,
                     cards: cards.filter(card => !DeckView.card_views.has(card)),
                 }), `${id}-ungrouped`),
             ]
@@ -116,7 +120,7 @@ export class DeckView {
                 id,
                 class: 'group',
             },
-            group.name && HTML.div(
+            (group.name || group.l10n) && HTML.div(
                 {
                     id: `${id}-label`,
                     class: ['label', 'fade-in'],
@@ -133,7 +137,10 @@ export class DeckView {
                 },
                 HTML.div(
                     group.icon && HTML.img({class: 'icon', src: group.icon}),
-                    HTML.span({style: {font_weight: 'bold'}}, group.name),
+                    HTML.span({
+                        style: {font_weight: 'bold'},
+                        ...l10n_attributes(group.l10n),
+                    }, localise(group.l10n) ?? group.name),
                     ` (${group.count()})`,
                 ),
             ),

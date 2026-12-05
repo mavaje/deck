@@ -3,18 +3,19 @@ import {MTG_COLORS} from "../color";
 import {CardClassifier} from "./card-classifier";
 import {DeckCard} from "../deck-card";
 import {Group} from "./group";
+import {LocalisationKey} from "../localisation/localisation";
 
 const RARITIES: Record<CardRarity, Partial<Group>> = {
-    common: {name: 'Common'},
-    uncommon: {name: 'Uncommon', color: [MTG_COLORS.silver]},
-    rare: {name: 'Rare', color: [MTG_COLORS.yellow]},
-    mythic: {name: 'Mythic Rare', color: [MTG_COLORS.red]},
-    special: {name: 'Special', color: [MTG_COLORS.purple]},
-    bonus: {name: 'Bonus', color: [MTG_COLORS.orange]},
+    common: {l10n: 'rarity.common'},
+    uncommon: {l10n: 'rarity.uncommon', color: [MTG_COLORS.silver]},
+    rare: {l10n: 'rarity.rare', color: [MTG_COLORS.yellow]},
+    mythic: {l10n: 'rarity.mythic', color: [MTG_COLORS.red]},
+    special: {l10n: 'rarity.special', color: [MTG_COLORS.purple]},
+    bonus: {l10n: 'rarity.bonus', color: [MTG_COLORS.orange]},
 };
 
 export class Rarity extends CardClassifier<string> {
-    static name: string = 'Rarity';
+    static name_l10n: LocalisationKey = 'rarity';
 
     groups(): Group<string>[] {
         return this.group_by(

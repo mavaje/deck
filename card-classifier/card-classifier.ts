@@ -6,10 +6,11 @@ import {DeckView} from "../ui/deck/deck-view";
 import {FaceSelector} from "./face-selector";
 import {Group} from "./group";
 import {compare} from "../text";
+import {LocalisationKey} from "../localisation/localisation";
 
 export abstract class CardClassifier<T extends string | number = string | number> {
-    static name: string = 'None';
-    static ungrouped_name: string = 'Unknown';
+    static name_l10n: LocalisationKey = 'none';
+    static rest_l10n: LocalisationKey = 'unknown';
 
     split_by_face: boolean = false;
 

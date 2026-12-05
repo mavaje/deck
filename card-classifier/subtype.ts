@@ -5,9 +5,10 @@ import {MTG_COLORS} from "../color";
 import {Face} from "../face";
 import {DeckView} from "../ui/deck/deck-view";
 import {Group} from "./group";
+import {LocalisationKey} from "../localisation/localisation";
 
 export class Subtype extends CardClassifier {
-    static name: string = 'Subtype';
+    static name_l10n: LocalisationKey = 'type.sub';
 
     static SUBTYPE_ORDER = [
         'Plains',
@@ -49,7 +50,7 @@ export class Subtype extends CardClassifier {
                         }))
                         .sort((a, b) => this.compare_index(a.name, b.name, Subtype.SUBTYPE_ORDER)) ?? [],
                     new Group({
-                        name: `All ${type} Types`,
+                        l10n: `type.all-${type}` as LocalisationKey,
                         value: `${type} - *`,
                         cards: cards.filter(card => DeckView.FACE_SELECTOR.get(card).some(face => face.is_all_types(type))),
                     }),

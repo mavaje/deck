@@ -102,9 +102,10 @@ export class CardView {
             case 'flip':
                 card_class.add('flip');
                 if (face_id === 1) card_class.add('invert');
+                const is_token = card.is_type('Token');
                 face_shadows[0] = HTML.div({
                     id: `${id}-face-0-shadow`,
-                    class: ['face-shadow', 'flip', `face-${face_id ?? 'all'}`],
+                    class: ['face-shadow', is_token ? 'flip-token' : 'flip', `face-${face_id ?? 'all'}`],
                     style: null,
                 });
                 break;

@@ -3,10 +3,11 @@ import {DeckCard} from "../deck-card";
 import {API} from "../scryfall/api";
 import {Group} from "./group";
 import {compare} from "../text";
+import {LocalisationKey} from "../localisation/localisation";
 
 export class SetClassifier extends CardClassifier<string> {
-    static name: string = 'Set';
-    static ungrouped_name: string = 'Unspecified';
+    static name_l10n: LocalisationKey = 'set';
+    static rest_l10n: LocalisationKey = 'unspecified';
 
     private group_map: Record<string, Group<string>> = {};
 
