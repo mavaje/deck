@@ -10,7 +10,6 @@ export class Catalog {
     public static card_types = new Catalog('card-types', [
         'Card',
         'Stickers',
-        'Token',
     ]);
 
     public static artifact_types = new Catalog('artifact-types');

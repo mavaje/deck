@@ -29,7 +29,7 @@ export class CardEditName extends Action {
 
     execute(): void {
         const {card, name, face_id, name_key} = this;
-        this.reset_card = !card.name_face_map()[name];
+        this.reset_card = !(name in card.name_face_map());
         this.old_values = {
             name: card.name,
             set: card.set,

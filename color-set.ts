@@ -1,4 +1,6 @@
 import {Color, COLORS} from "./scryfall/types";
+import {Language} from "./designation/language";
+import {LocalisationKey, localise} from "./localisation/localisation";
 
 export type ColorCode = keyof (typeof ColorSet)['colors'];
 
@@ -118,5 +120,13 @@ export class ColorSet extends Set<Color> {
 
     toString(): string {
         return this.code();
+    }
+
+    l10n(): LocalisationKey {
+        return `color.${this.colors.join('').toLowerCase() || 'c'}` as LocalisationKey;
+    }
+
+    name(language: Language = Language.DEFAULT): string {
+        return localise(this.l10n(), language);
     }
 }

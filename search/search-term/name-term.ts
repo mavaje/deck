@@ -15,6 +15,23 @@ export class NameTerm extends RegexpTerm {
         super(value, operator, parity, key);
     }
 
+    value_string(): string {
+        return `"${this.value}"`;
+    }
+
+    to_string(): string {
+        if (this.exact) {
+            return (this.parity ? '!' : '-!') + this.value_string();
+        } else {
+            return [
+                this.parity ? '' : '-',
+                this.key,
+                this.key && this.operator,
+                this.value_string(),
+            ].filter(Boolean).join('');
+        }
+    }
+
     filter(card: DeckCard): boolean {
         return this.parity === Object.keys(card.name_face_map())
             .some(name => this.value instanceof RegExp

@@ -178,7 +178,7 @@ export class Search extends Panel {
                                 (new_card, existing_card) =>
                                     existing_card.card?.id === new_card.card?.id,
                             ),
-                            on_drag: () => {},
+                            can_drag: true,
                         }),
                     )),
             ));

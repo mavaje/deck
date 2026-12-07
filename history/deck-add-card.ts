@@ -3,6 +3,7 @@ import {DeckCard} from "../deck-card";
 import {Deck} from "../deck";
 import {DeckDeleteCard} from "./deck-delete-card";
 import {CardEditFields} from "./card-edit-fields";
+import {CardPanel} from "../ui/deck/card-panel";
 
 export class DeckAddCard extends Action {
 
@@ -32,6 +33,8 @@ export class DeckAddCard extends Action {
                     this.card = existing_card;
 
                     this.card.render_hooks();
+
+                    CardPanel.open(this.card);
 
                     return;
                 }

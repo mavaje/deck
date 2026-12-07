@@ -14,6 +14,18 @@ import {Face, NameKey} from "./face";
 import {DeckView} from "./ui/deck/deck-view";
 import {CardPanel} from "./ui/deck/card-panel";
 import {Game} from "./game";
+import {Catalog} from "./scryfall/catalog";
+import {Intersection} from "./search/search-term/intersection";
+import {PowerTerm} from "./search/search-term/power-term";
+import {ToughnessTerm} from "./search/search-term/toughness-term";
+import {SetTerm} from "./search/search-term/set-term";
+import {LanguageTerm} from "./search/search-term/language-term";
+import {TypeTerm} from "./search/search-term/type-term";
+import {ColorSet} from "./color-set";
+import {UnknownTerm} from "./search/search-term/unknown-term";
+import {NameTerm} from "./search/search-term/name-term";
+import {OracleTerm} from "./search/search-term/oracle-term";
+import {Union} from "./search/search-term/union";
 
 export type JSONCard = {
     qty: number;
@@ -304,6 +316,10 @@ export class DeckCard extends Face {
         }
 
         if (name) {
+            if (/\btoken\b|[\dx*+-]+\/[\dx*+-]+/i.test(name)) {
+                card ??= await this.load_token();
+            }
+
             if (!/[A-Z]/i.test(name)) {
                 let query = `name:'${name}' include:extras`;
                 if (!language.is_default()) query += ` lang:${language}`;
@@ -327,16 +343,16 @@ export class DeckCard extends Face {
                 if (set && !is_alchemy_set) query += ` set:${set}`;
                 card = await API.first_card(query) ?? card;
             }
+        }
 
-            if (card
-                && game
-                && !card.games.includes(game.code())
-            ) {
-                let query = `oracle_id:${card.oracle_id} game:${game}`;
-                if (set) query += ` set:${set}`;
-                if (!language.is_default()) query += ` lang:${language}`;
-                card = await API.first_card(query) ?? card;
-            }
+        if (card
+            && game
+            && !card.games.includes(game.code())
+        ) {
+            let query = `oracle_id:${card.oracle_id} game:${game}`;
+            if (set) query += ` set:${set}`;
+            if (!language.is_default()) query += ` lang:${language}`;
+            card = await API.first_card(query) ?? card;
         }
 
         if (Object.entries({name, set, collector_number, language})
@@ -346,6 +362,125 @@ export class DeckCard extends Face {
         }
 
         return this.hydrate(card, undefined, keep_display).cache();
+    }
+
+    async load_token(): Promise<Card> {
+        const {name, set, language} = this;
+        const query = new Intersection();
+
+        const [qualifiers, abilities] = name.split(/with|w\//g);
+
+        [
+            ...qualifiers.matchAll(/"[^"]+"|\S+/g).map(([word]) => word),
+            ...abilities?.split(/,/g) ?? [],
+        ].forEach(word => {
+            word = word.replace(/^\s+|[\s,]+$/g, '');
+
+            if (['a', 'an', 'and', 'with'].includes(word)) return;
+
+            const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
+            if (token_match) {
+                const {power, toughness} = token_match.groups;
+                query.terms.push(PowerTerm.from_string(power));
+                query.terms.push(ToughnessTerm.from_string(toughness));
+                return;
+            }
+
+            if ([
+                Catalog.supertypes,
+                Catalog.card_types,
+            ].some(catalog => catalog.has(word)) && !/^hero$/i.test(word)) {
+                query.terms.push(new TypeTerm(word));
+                return;
+            }
+
+            if ([
+                Catalog.artifact_types,
+                Catalog.battle_types,
+                Catalog.creature_types,
+                Catalog.enchantment_types,
+                Catalog.land_types,
+                Catalog.planeswalker_types,
+            ].some(catalog => catalog.has(word))) {
+                query.terms.push(new Union([
+                    new TypeTerm(word),
+                    new NameTerm(word),
+                ]));
+                return;
+            }
+
+            const color = ColorSet.from_name(word);
+            if (color) {
+                query.terms.push(new UnknownTerm(
+                    color.code(),
+                    ':',
+                    true,
+                    'c',
+                ));
+                return;
+            }
+
+            if (Catalog.keyword_abilities.has(word) || /".+"/.test(word)) {
+                query.terms.push(new OracleTerm(word));
+                return;
+            }
+
+            if (/[a-z]/i.test(word)) {
+                query.terms.push(new NameTerm(word));
+            }
+        });
+
+        if (!/\btoken\b/i.test(name)) {
+            query.terms.push(new TypeTerm('Token'));
+        }
+
+        if (set) {
+            query.terms.push(new SetTerm([set]));
+        }
+
+        if (!language.ignore_for_search) {
+            query.terms.push(new LanguageTerm(language));
+        }
+
+        const cards = await API.card_search(query.to_string());
+
+        console.log(query.to_string(), '=>', cards?.total_cards ?? 0);
+
+        if (cards?.total_cards > 0) {
+            if (cards.data.length === 1) {
+                return cards.data[0];
+            }
+
+            let closest_card: Card = null;
+            let max_similarity = 0;
+
+            for (const card of cards.data) {
+                const deck_card = DeckCard.from_card(card);
+                deck_card.name_face_map();
+
+                Object.entries(deck_card.name_face_map())
+                    .forEach(([card_name, {face_id}]) => {
+                        const target = face_id === null
+                            ? name
+                            : name.split(/\s+\/+\s+/g)[0];
+                        const similarity = card_name === target
+                            ? 1
+                            : trigram(
+                                normalise(card_name),
+                                normalise(target),
+                            );
+                        if (similarity > max_similarity) {
+                            closest_card = card;
+                            max_similarity = similarity;
+                            return max_similarity === 1;
+                        }
+                    });
+            }
+
+            return closest_card;
+        }
+
+        return null;
     }
 
     async reload(game?: Game, keep_display: boolean = false): Promise<this> {
@@ -359,7 +494,7 @@ export class DeckCard extends Face {
     }
 
     hydrate_printing(card: Card) {
-        this.card = card;
+        this.card = this.face = card;
         this.name = this.display_name();
         this.set = card.set;
         this.collector_number = card.collector_number;
@@ -505,6 +640,8 @@ export class DeckCard extends Face {
             'name',
             'printed_name',
             'flavor_name',
+            'token_name',
+            'flavor_token_name',
         ] as NameKey[]).forEach(key => {
             const name = this.card_name(key);
             if (name) names[name] ??= {

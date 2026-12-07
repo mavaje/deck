@@ -349,7 +349,7 @@ export class CardPanel extends Panel {
         }
 
         if (card.set) {
-            query.terms.push(new SetTerm(card.set));
+            query.terms.push(SetTerm.from_string(card.set));
         }
 
         return query.to_string();

@@ -15,7 +15,7 @@ export const ICON: ColorGroupSet = {
 
 export const NAME: ColorGroupSet = Object.fromEntries(Object.entries(ColorSet.colors).map(([code, color]) => [
     code,
-    {l10n: `color.${color.colors.join('').toLowerCase()}`},
+    {l10n: color.l10n()},
 ]))
 
 export const ALLY = {

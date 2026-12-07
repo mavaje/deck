@@ -50,7 +50,7 @@ export class Zone extends Designation {
         if (this.card_types) {
             this.filters.push(card => !card.card || this.card_types.some(type => {
                 const [card_type, subtype] = type.split(' - ');
-                return card.is_card_type(card_type)
+                return (card.is_supertype(card_type) || card.is_card_type(card_type))
                     && (!subtype || card.is_type(subtype));
             }));
         }

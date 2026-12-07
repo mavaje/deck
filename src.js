@@ -225,14 +225,14 @@ function fraction(number) {
   }
   return `${number}`;
 }
-function normalise(text, uppercase = false, strip = /[^\s\d\p{L}]/giu, separator = " ") {
+function normalise(text, uppercase = false, strip = /[^\s\d\p{L}]/gu, separator = " ") {
   if (!text) return text;
   return (uppercase === null ? text : uppercase ? text.toUpperCase() : text.toLowerCase()).normalize("NFKD").replaceAll(strip, "").replaceAll(/^\s+|\s+$/g, "").replaceAll(/\s+/g, separator);
 }
 function preserve_case(target, template) {
   if (!target) return "";
   if (!template) return target;
-  const first = template[0];
+  const first = template.charAt(0);
   const last = template.slice(-1);
   if (first === first.toLowerCase()) {
     return target.toLowerCase();
@@ -241,6 +241,9 @@ function preserve_case(target, template) {
   } else {
     return target;
   }
+}
+function title_case(text) {
+  return text.replaceAll(/\b\p{L}/gu, (c) => c.toUpperCase());
 }
 function trigram(a, b) {
   if (!a || !b) return 0;
@@ -402,7 +405,7 @@ var init_zone = __esm({
         if (this.card_types) {
           this.filters.push((card) => !card.card || this.card_types.some((type) => {
             const [card_type, subtype] = type.split(" - ");
-            return card.is_card_type(card_type) && (!subtype || card.is_type(subtype));
+            return (card.is_supertype(card_type) || card.is_card_type(card_type)) && (!subtype || card.is_type(subtype));
           }));
         }
       }
@@ -981,8 +984,7 @@ var init_catalog = __esm({
       static supertypes = new _Catalog("supertypes");
       static card_types = new _Catalog("card-types", [
         "Card",
-        "Stickers",
-        "Token"
+        "Stickers"
       ]);
       static artifact_types = new _Catalog("artifact-types");
       static battle_types = new _Catalog("battle-types");
@@ -1033,1958 +1035,6 @@ var init_catalog = __esm({
       }
       any(callback) {
         return this.data.some(callback);
-      }
-    };
-  }
-});
-
-// color-set.ts
-var ColorSet;
-var init_color_set = __esm({
-  "color-set.ts"() {
-    init_types();
-    ColorSet = class _ColorSet extends Set {
-      constructor(colors) {
-        super(colors);
-        this.colors = colors;
-      }
-      colors;
-      static colors = {
-        c: new _ColorSet([]),
-        w: new _ColorSet(["W"]),
-        u: new _ColorSet(["U"]),
-        b: new _ColorSet(["B"]),
-        r: new _ColorSet(["R"]),
-        g: new _ColorSet(["G"]),
-        uw: new _ColorSet(["W", "U"]),
-        bu: new _ColorSet(["U", "B"]),
-        br: new _ColorSet(["B", "R"]),
-        gr: new _ColorSet(["R", "G"]),
-        gw: new _ColorSet(["G", "W"]),
-        bw: new _ColorSet(["W", "B"]),
-        ru: new _ColorSet(["U", "R"]),
-        bg: new _ColorSet(["B", "G"]),
-        rw: new _ColorSet(["R", "W"]),
-        gu: new _ColorSet(["G", "U"]),
-        buw: new _ColorSet(["W", "U", "B"]),
-        bru: new _ColorSet(["U", "B", "R"]),
-        bgr: new _ColorSet(["B", "R", "G"]),
-        grw: new _ColorSet(["R", "G", "W"]),
-        guw: new _ColorSet(["G", "W", "U"]),
-        bgw: new _ColorSet(["W", "B", "G"]),
-        ruw: new _ColorSet(["U", "R", "W"]),
-        bgu: new _ColorSet(["B", "G", "U"]),
-        brw: new _ColorSet(["R", "W", "B"]),
-        gru: new _ColorSet(["G", "U", "R"]),
-        bruw: new _ColorSet(["W", "U", "B", "R"]),
-        bgru: new _ColorSet(["U", "B", "R", "G"]),
-        bgrw: new _ColorSet(["B", "R", "G", "W"]),
-        gruw: new _ColorSet(["R", "G", "W", "U"]),
-        bguw: new _ColorSet(["G", "W", "U", "B"]),
-        bgruw: new _ColorSet(["W", "U", "B", "R", "G"])
-      };
-      static from(colors) {
-        if (typeof colors === "string") {
-          colors = [colors];
-        }
-        if (!(colors instanceof Set)) {
-          colors = new Set(colors);
-        }
-        const key = _ColorSet.code([...colors]);
-        return this.colors[key];
-      }
-      static from_name(name) {
-        const named_color = {
-          "c": this.colors.c,
-          "colorless": this.colors.c,
-          "white": this.colors.w,
-          "blue": this.colors.u,
-          "black": this.colors.b,
-          "red": this.colors.r,
-          "green": this.colors.g,
-          "esper": this.colors.buw,
-          "abzan": this.colors.bgw
-        }[name.toLowerCase()];
-        if (named_color) return named_color;
-        const colors = [...name.toUpperCase()];
-        if (colors.every((c) => COLORS.includes(c))) {
-          return _ColorSet.from(colors);
-        }
-        return null;
-      }
-      static code(colors) {
-        return colors.map((c) => c.toLowerCase()).filter((c) => COLORS.includes(c.toUpperCase())).sort().join("") || "c";
-      }
-      static index(colors) {
-        const code = _ColorSet.from(colors).code();
-        const index = Object.keys(_ColorSet.colors).indexOf(code);
-        return index === -1 ? null : index;
-      }
-      code() {
-        return _ColorSet.code([...this]);
-      }
-      plus(colors) {
-        if (this.size === 5) return this;
-        return _ColorSet.from(this.union(_ColorSet.from(colors)));
-      }
-      within(colors) {
-        if (this.size === 0) return true;
-        colors = _ColorSet.from(colors);
-        return this.size <= colors.size && this.size === this.intersection(colors).size;
-      }
-      contains(colors) {
-        if (this.size === 5) return true;
-        colors = _ColorSet.from(colors);
-        return this.size >= colors.size && this.size === this.union(colors).size;
-      }
-      equals(colors) {
-        return this === _ColorSet.from(colors);
-      }
-      toString() {
-        return this.code();
-      }
-    };
-  }
-});
-
-// face.ts
-var Face;
-var init_face = __esm({
-  "face.ts"() {
-    init_types();
-    init_language();
-    init_catalog();
-    init_color_set();
-    Face = class _Face {
-      constructor(card, face = card) {
-        this.card = card;
-        this.face = face;
-      }
-      card;
-      face;
-      static DEFAULT_CARD_BACK_ID = "0aeebaf5-8c7d-4636-9e82-8c27447861f7";
-      flush() {
-        this.card = null;
-        this.face = null;
-        return this;
-      }
-      hydrate(card, face = card) {
-        this.card = card;
-        this.face = face;
-        return this;
-      }
-      is_card() {
-        return this.face?.object === "card";
-      }
-      is_face() {
-        return this.face?.object === "card_face";
-      }
-      faces() {
-        return this.is_card() && this.card.card_faces?.map((face) => new _Face(this.card, face)) || [this];
-      }
-      all_faces() {
-        const faces = [this];
-        if (this.is_card() && this.card.card_faces) {
-          faces.push(...this.card.card_faces.map((face) => new _Face(this.card, face)));
-        }
-        return faces;
-      }
-      oracle_ids() {
-        if (this.is_face() && this.face.oracle_id) {
-          return [this.face.oracle_id];
-        }
-        if (this.card) {
-          if (this.card.oracle_id) {
-            return [this.card.oracle_id];
-          }
-          if (this.card.card_faces) {
-            return [...new Set(this.card.card_faces.map(({ oracle_id }) => oracle_id).filter(Boolean))];
-          }
-        }
-        return [];
-      }
-      off_battlefield_overrides() {
-        const match = this.oracle()?.match(/(^|\n)~ is also a (?<type_line>\w+(,? \w+)*)\./i) ?? this.oracle()?.match(/(^|\n)As long as ~ isn't on the battlefield, it's a ((?<power>\d+)\/(?<toughness>\d+) )?(?<type_line>\w+( \w+)*) in addition to its other types\./i);
-        return match?.groups ?? {};
-      }
-      legality(format) {
-        return this.card?.legalities[format?.code()] ?? null;
-      }
-      is_legal(format) {
-        return ![
-          "not_legal",
-          "banned"
-        ].includes(this.legality(format));
-      }
-      is_available(game) {
-        return !this.card || this.card.games.includes(game.code());
-      }
-      is_default_language() {
-        return !this.card || this.card?.lang === Language.DEFAULT.code();
-      }
-      layout() {
-        return this.card?.layout ?? "normal";
-      }
-      is_double_faced() {
-        switch (this.layout()) {
-          case "transform":
-          case "modal_dfc":
-          case "double_faced_token":
-          case "reversible_card":
-          case "art_series":
-            return true;
-          default:
-            return false;
-        }
-      }
-      is_layout(...layouts) {
-        return layouts.some((layout) => this.card?.layout === layout);
-      }
-      colors() {
-        const colors = this.face?.colors;
-        return colors ? ColorSet.from(colors) : this.infer_colors();
-      }
-      color_identity() {
-        return this.card ? ColorSet.from(this.card.color_identity) : null;
-      }
-      colors_produced() {
-        return this.card ? ColorSet.from(this.card.produced_mana) : null;
-      }
-      infer_colors() {
-        let colors = ColorSet.colors.c;
-        if (this.face?.mana_cost) {
-          COLORS.forEach((color) => {
-            if (this.face.mana_cost.includes(color)) {
-              colors = colors.plus(color);
-            }
-          });
-        }
-        return colors;
-      }
-      modified_type_line() {
-        return (this.off_battlefield_overrides()?.type_line ?? "").replaceAll(/, (and )?/g, " ") + " " + this.face?.type_line;
-      }
-      card_types() {
-        Catalog.card_types.load();
-        return Catalog.card_types.filter((type) => this.is_card_type(type));
-      }
-      is_card_type(card_type) {
-        if (!this.card) return null;
-        return new RegExp(`^[a-z ]*\\b${card_type}\\b`, "i").test(this.modified_type_line()) || {
-          creature: /\b(Summon|Eaturecray)\b/i,
-          phenomenon: /\bPhenome-nom\b/i,
-          planeswalker: /\bUniversewalker\b/i
-        }[card_type.toLowerCase()]?.test(this.modified_type_line());
-      }
-      is_any_card_type(...card_types) {
-        if (!this.card) return null;
-        return card_types.some((type) => this.is_card_type(type));
-      }
-      is_all_types(card_type) {
-        return this.is_card_type(card_type) && ({
-          creature: /(^|\n)Changeling\b/i,
-          land: /(^|\n)Rangeling\b/i
-        }[card_type.toLowerCase()]?.test(this.oracle()) ?? false);
-      }
-      is_specified_type(...types) {
-        if (!this.card) return null;
-        return types.every(
-          (type) => this.is_card_type(type) || new RegExp(`\\b${type}\\b`, "i").test(this.modified_type_line()) || {
-            boar: /\bIgpay\b/i
-          }[type.toLowerCase()]?.test(this.modified_type_line())
-        );
-      }
-      is_type(...types) {
-        if (!this.card) return null;
-        return this.is_specified_type(...types) || types.every(
-          (type) => Catalog.card_types.any(
-            (card_type) => this.is_all_types(card_type) && Catalog.subtypes[card_type]?.has(type)
-          )
-        );
-      }
-      is_any_type(type_groups) {
-        if (!this.card) return null;
-        return type_groups.some((types) => this.is_type(...Array.isArray(types) ? types : [types]));
-      }
-      is_basic_land() {
-        return this.is_type("Basic", "Land");
-      }
-      is_permanent() {
-        return this.is_any_type([
-          "Artifact",
-          "Battle",
-          "Creature",
-          "Enchantment",
-          "Land",
-          "Planeswalker"
-        ]);
-      }
-      has_main_face() {
-        if (!this.card) return true;
-        if (!this.card.type_line) return false;
-        if (!this.card.type_line.includes("Token")) return !this.is_layout("split");
-        return false;
-      }
-      infer_mana_cost() {
-        let mana_value = null;
-        if (this.face?.mana_cost) {
-          for (const match of this.face.mana_cost.matchAll(/\{(?<code>[^}]+)}/g)) {
-            const { code } = match.groups;
-            mana_value ??= 0;
-            mana_value += Number.isNaN(Number.parseFloat(code)) ? {
-              "\xBD": 0.5,
-              "HW": 0.5,
-              "HU": 0.5,
-              "HB": 0.5,
-              "HR": 0.5,
-              "HG": 0.5,
-              "\u221E": Infinity
-            }[code] ?? 1 : Number.parseFloat(code);
-          }
-        }
-        return mana_value;
-      }
-      mana_value() {
-        const mv = this.face?.cmc ?? this.infer_mana_cost();
-        if (mv !== 0) return mv;
-        if (this.is_any_card_type(
-          "Boss",
-          "Conspiracy",
-          "Dungeon",
-          "Emblem",
-          "Event",
-          "Hero",
-          "Phenomenon",
-          "Plane",
-          "Scheme",
-          "Stickers",
-          "Token",
-          "Vanguard",
-          "Card"
-        ) || this.is_any_type([
-          ["Artifact", "Attraction"],
-          ["Artifact", "Contraption"]
-        ])) {
-          return null;
-        } else {
-          return mv;
-        }
-      }
-      power() {
-        return this.face?.power ?? this.off_battlefield_overrides()?.power;
-      }
-      toughness() {
-        return this.face?.toughness ?? this.off_battlefield_overrides()?.toughness;
-      }
-      loyalty() {
-        return this.face?.loyalty;
-      }
-      defense() {
-        return this.face?.defense;
-      }
-      oracle() {
-        const name = this.card_name("name");
-        return (this.is_card() && !this.has_main_face() ? this.card.card_faces?.map((face) => face.oracle_text).join("\n") ?? this.card.oracle_text : this.face?.oracle_text)?.replaceAll(name, "~").replaceAll(name.split(",")[0], "~");
-      }
-      has_ability(ability) {
-        if (!(ability instanceof RegExp)) ability = new RegExp(`(^|\\n)${ability}(\u2014| [d{(]|$)`, "i");
-        return ability.test(this.oracle());
-      }
-      has_activate_ability() {
-        if (!this.card) return false;
-        if (this.oracle().match(/(^|\n)[^"]+("[^"]+"[^"]*)*:/)) {
-          return true;
-        }
-        if (this.is_any_type([
-          "Plains",
-          "Island",
-          "Swamp",
-          "Mountain",
-          "Forest"
-        ])) {
-          return true;
-        }
-        const activated_ability_words = {
-          "Augment": true,
-          "Aura Swap": true,
-          "Commander ninjutsu": true,
-          "Craft": true,
-          "Crew": true,
-          "Cycling": true,
-          "Embalm": true,
-          "Encore": true,
-          "Equip": true,
-          "Equipment Swap": true,
-          "Eternalize": true,
-          "Fortify": true,
-          "Host": true,
-          "Level Up": true,
-          "Ninjutsu": true,
-          "Outlast": true,
-          "Reconfigure": true,
-          "Reinforce": true,
-          "Saddle": true,
-          "Scavenge": true,
-          "Shackle": true,
-          "Specialize": true,
-          "Station": true,
-          "Transfigure": true,
-          "Transmute": true,
-          "Unearth": true
-        };
-        if (this.card.keywords.some((kw) => activated_ability_words[kw])) {
-          return true;
-        }
-        return Object.entries(activated_ability_words).filter(([_, activated]) => activated).some(([kw]) => this.has_ability(kw));
-      }
-      has_keyword(keyword) {
-        return this.card?.keywords.includes(keyword);
-      }
-      image_urls() {
-        const image_uris = this.face?.image_uris ?? this.card?.image_uris;
-        if (image_uris) {
-          return [
-            image_uris.grid,
-            image_uris.thumb
-          ].filter(Boolean);
-        }
-        return [];
-      }
-      back_id() {
-        return this.card?.card_back_id;
-      }
-      has_alternative_back() {
-        return this.back_id() !== _Face.DEFAULT_CARD_BACK_ID;
-      }
-      back_image_url() {
-        const id = this.back_id();
-        if (!id) return null;
-        return `https://backs.scryfall.io/large/${id[0]}/${id[1]}/${id}.jpg`;
-      }
-      card_name(key = "name") {
-        const keys = {
-          "flavor_name": ["flavor_name", "printed_name", "name"],
-          "printed_name": ["printed_name", "flavor_name", "name"],
-          "name": ["name"]
-        }[key];
-        for (const key2 of keys) {
-          if (this.face?.[key2]) {
-            const name = this.face[key2];
-            if (!name.includes(" // ") || this.is_card()) return name;
-          } else if (this.is_card() && this.card.card_faces) {
-            const names = this.faces().map((face) => face.card_name(key2)).filter(Boolean);
-            if (names.length === this.card.card_faces.length) {
-              const name = names.join(" // ");
-              if (!name.includes(" // ") || this.is_card()) return name;
-            }
-          }
-        }
-      }
-      artist() {
-        return this.face?.artist ?? this.card?.artist;
-      }
-    };
-  }
-});
-
-// ui/skeleton.ts
-function skeleton(name) {
-  return SVG.svg({
-    xmlns: "http://www.w3.org/2000/svg",
-    viewBox: "0 0 25 35"
-  }, [
-    SVG.rect({ x: 0, y: 0, width: 25, height: 35, fill: "#000000" }),
-    SVG.rect({ x: 2, y: 2, width: 21, height: 31, fill: "#1f1f1f" }),
-    SVG.g({ fill: "#3f3f3f", stroke: "#000000", stroke_width: 1 }, [
-      SVG.rect({ x: 0.5, y: 0.5, width: 24, height: 3, rx: 1.5 }),
-      SVG.rect({ x: 0.5, y: 19.5, width: 24, height: 3, rx: 1.5 }),
-      SVG.rect({ x: 18.5, y: 31.5, width: 6, height: 3, rx: 1.5 })
-    ]),
-    name && SVG.text({ x: 2, y: 2.5, fill: "#ffffff" }, name.length > 24 ? name.slice(0, 21) + "..." : name),
-    name && SVG.style(`
-            text {
-                font-family: monospace;
-                font-size: 1.5px;
-            }
-        `)
-  ]);
-}
-function skeleton_back() {
-  return SVG.svg({
-    xmlns: "http://www.w3.org/2000/svg",
-    viewBox: "0 0 25 35"
-  }, [
-    SVG.rect({ x: 0, y: 0, width: 25, height: 35, fill: "#000000" }),
-    SVG.rect({ x: 2, y: 2, width: 21, height: 31, fill: "#0000001f" })
-  ]);
-}
-function data_url(svg) {
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg.outerHTML).replaceAll(/[()"']/g, (s) => "%" + s.charCodeAt(0).toString(16))}`;
-}
-var init_skeleton = __esm({
-  "ui/skeleton.ts"() {
-    init_xml();
-  }
-});
-
-// storage.ts
-var storage_exports = {};
-__export(storage_exports, {
-  Storage: () => Storage
-});
-var Storage;
-var init_storage = __esm({
-  "storage.ts"() {
-    init_deck();
-    Storage = class {
-      static store_deck() {
-        window.localStorage.setItem("deck", JSON.stringify(Deck.CURRENT.json()));
-      }
-      static async load_deck() {
-        const json = window.localStorage.getItem("deck");
-        if (json) await Deck.load_from_json(JSON.parse(json));
-      }
-    };
-  }
-});
-
-// history/history.ts
-var History;
-var init_history = __esm({
-  "history/history.ts"() {
-    init_storage();
-    History = class {
-      static past = [];
-      static future = [];
-      static reset() {
-        this.past = [];
-        this.future = [];
-      }
-      static undo() {
-        const action = this.past.pop();
-        if (action) {
-          const reverse = action.reverse();
-          console.log("undid", action.message(), "by", reverse.message());
-          reverse.execute();
-          this.future.push(reverse);
-          Storage.store_deck();
-        }
-      }
-      static redo() {
-        const action = this.future.pop();
-        if (action) {
-          const reverse = action.reverse();
-          console.log("redid", reverse.message(), ", undoing", action.message());
-          reverse.execute();
-          this.past.push(reverse);
-          Storage.store_deck();
-        }
-      }
-      static shift(backwards = false) {
-        if (backwards) {
-          this.redo();
-        } else {
-          this.undo();
-        }
-      }
-      static record(action) {
-        this.past.push(action);
-        this.future = [];
-        Storage.store_deck();
-      }
-      static replace_for(action) {
-        const last = this.past.pop();
-        if (!last) return;
-        if (last.replaceable && action.can_replace(last)) {
-          const reverse = last.reverse();
-          reverse.execute();
-        } else {
-          this.past.push(last);
-        }
-      }
-      static dump() {
-        console.log("HISTORY");
-        this.past.forEach((action) => {
-          console.log(action?.message() ?? "null");
-        });
-      }
-    };
-    window.addEventListener("keydown", (event) => {
-      if (event.target instanceof HTMLInputElement || event.target.contentEditable === "true") {
-        return;
-      }
-      if (event.ctrlKey || event.metaKey) {
-        switch (event.key) {
-          case "y":
-            History.shift(!event.shiftKey);
-            event.preventDefault();
-            break;
-          case "z":
-            History.shift(event.shiftKey);
-            event.preventDefault();
-            break;
-        }
-      }
-    });
-  }
-});
-
-// history/action.ts
-var Action;
-var init_action = __esm({
-  "history/action.ts"() {
-    init_history();
-    Action = class {
-      replaceable = false;
-      is_noop() {
-        return false;
-      }
-      do(replace = false) {
-        this.replaceable = replace;
-        History.replace_for(this);
-        if (!this.is_noop()) {
-          this.execute();
-          History.record(this);
-        }
-      }
-      can_replace(action) {
-        return false;
-      }
-      static do(...parameters) {
-        new this(...parameters).do();
-      }
-      static replace(...parameters) {
-        new this(...parameters).do(true);
-      }
-    };
-  }
-});
-
-// history/deck-delete-card.ts
-var DeckDeleteCard;
-var init_deck_delete_card = __esm({
-  "history/deck-delete-card.ts"() {
-    init_action();
-    init_deck();
-    init_card_panel();
-    init_deck_add_card();
-    DeckDeleteCard = class extends Action {
-      constructor(card) {
-        super();
-        this.card = card;
-      }
-      card;
-      deck = Deck.CURRENT;
-      index;
-      message() {
-        return `Delete card "${this.card.name}"`;
-      }
-      execute() {
-        const { deck, card } = this;
-        this.index = deck.indexOf(card);
-        if (this.index > -1) {
-          deck.splice(this.index, 1);
-          deck.render_hooks();
-          if (card === CardPanel.SELECTED) {
-            CardPanel.close();
-          }
-        }
-      }
-      reverse() {
-        return new DeckAddCard(
-          this.card,
-          this.index
-        );
-      }
-      is_noop() {
-        const { deck, card } = this;
-        return deck.indexOf(card) < 0;
-      }
-    };
-  }
-});
-
-// history/card-edit-fields.ts
-var CardEditFields;
-var init_card_edit_fields = __esm({
-  "history/card-edit-fields.ts"() {
-    init_action();
-    init_deck();
-    CardEditFields = class _CardEditFields extends Action {
-      constructor(card, fields) {
-        super();
-        this.card = card;
-        this.fields = fields;
-      }
-      card;
-      fields;
-      old_fields;
-      can_replace(action) {
-        return action instanceof _CardEditFields && action.card === this.card && Object.keys(action.fields).join(",") === Object.keys(this.fields).join(",");
-      }
-      message() {
-        return `Set card ${Object.entries(this.fields).map(([key, value]) => `${key} to ${value}`).join(", ")}`;
-      }
-      execute() {
-        const { card, fields } = this;
-        this.old_fields = {};
-        Object.keys(fields).forEach((key) => this.old_fields[key] = card[key]);
-        Object.assign(card, fields);
-        if ([
-          "name",
-          "set",
-          "collector_number",
-          "language"
-        ].some((field) => field in fields)) {
-          if ("language" in fields) {
-            card.name = card.front_face().card_name("name");
-          }
-          card.reload(Deck.CURRENT.game).then(() => card.render_hooks());
-        }
-        card.render_hooks();
-      }
-      reverse() {
-        return new _CardEditFields(
-          this.card,
-          this.old_fields
-        );
-      }
-      is_noop() {
-        return Object.entries(this.fields).every(([key, value]) => this.card[key] === value);
-      }
-    };
-  }
-});
-
-// history/deck-add-card.ts
-var DeckAddCard;
-var init_deck_add_card = __esm({
-  "history/deck-add-card.ts"() {
-    init_action();
-    init_deck();
-    init_deck_delete_card();
-    init_card_edit_fields();
-    DeckAddCard = class extends Action {
-      constructor(card, index = null, match_existing = null) {
-        super();
-        this.card = card;
-        this.index = index;
-        this.match_existing = match_existing;
-      }
-      card;
-      index;
-      match_existing;
-      deck = Deck.CURRENT;
-      original_quantity = null;
-      message() {
-        return `Add card "${this.card.name}"`;
-      }
-      execute() {
-        const { deck, card, index, match_existing } = this;
-        if (match_existing) {
-          for (const existing_card of deck) {
-            if (match_existing(card, existing_card)) {
-              this.original_quantity = existing_card.quantity;
-              existing_card.quantity += card.quantity;
-              this.card = existing_card;
-              this.card.render_hooks();
-              return;
-            }
-          }
-        }
-        if (index === null) {
-          deck.push(card);
-        } else {
-          deck.splice(index, 0, card);
-        }
-        deck.render_hooks();
-      }
-      reverse() {
-        if (this.original_quantity === null) {
-          return new DeckDeleteCard(
-            this.card
-          );
-        } else {
-          return new CardEditFields(
-            this.card,
-            { quantity: this.original_quantity }
-          );
-        }
-      }
-      is_noop() {
-        const { deck, card } = this;
-        return deck.includes(card);
-      }
-    };
-  }
-});
-
-// history/card-set-printing.ts
-var CardSetPrinting;
-var init_card_set_printing = __esm({
-  "history/card-set-printing.ts"() {
-    init_action();
-    init_card_edit_fields();
-    CardSetPrinting = class extends Action {
-      constructor(card, printing) {
-        super();
-        this.card = card;
-        this.printing = printing;
-      }
-      card;
-      printing;
-      old_values;
-      message() {
-        const { set, collector_number } = this.printing;
-        return `Set card printing to ${set}:${collector_number}`;
-      }
-      execute() {
-        const { card, printing } = this;
-        this.old_values = {
-          name: card.name,
-          set: card.set,
-          collector_number: card.collector_number,
-          language: card.language,
-          finish: card.finish,
-          card: card.card
-        };
-        card.hydrate_printing(printing);
-        card.render_hooks();
-      }
-      reverse() {
-        return new CardEditFields(
-          this.card,
-          this.old_values
-        );
-      }
-      is_noop() {
-        const { card, printing } = this;
-        return printing.id === card.card?.id && printing.name === card.card_name() && printing.set === card.set && printing.collector_number === card.collector_number && printing.lang === card.language.code() && printing.finishes.includes(card.finish.sf_finish());
-      }
-    };
-  }
-});
-
-// ui/dragger.ts
-var Dragger;
-var init_dragger = __esm({
-  "ui/dragger.ts"() {
-    init_xml();
-    init_deck_view();
-    init_card_view();
-    init_card_panel();
-    init_deck_add_card();
-    init_card_set_printing();
-    Dragger = class _Dragger {
-      static LAYER = HTML.div({ id: "drag-layer" });
-      static card = null;
-      static card_view = null;
-      static card_views = null;
-      static origin_element = null;
-      static origin = null;
-      static destination = null;
-      static starting_position = null;
-      static dragging = null;
-      static grab(card, card_view, location, event) {
-        _Dragger.drop();
-        _Dragger.card = card;
-        _Dragger.card_view = card_view;
-        _Dragger.card_views = location === "deck" ? DeckView.card_views.get(_Dragger.card) : [card_view];
-        _Dragger.origin_element = card_view.parentElement;
-        _Dragger.origin = location;
-        _Dragger.starting_position = [event.x, event.y];
-        document.body.classList.add("dragging");
-      }
-      static drag(event) {
-        if (!_Dragger.card) return;
-        let { width, height } = (_Dragger.dragging ?? _Dragger.card_view).getBoundingClientRect();
-        if (!_Dragger.dragging) {
-          const [x, y] = _Dragger.starting_position;
-          if (Math.hypot(event.x - x, event.y - y) < 8) return;
-          _Dragger.dragging = _Dragger.render_card();
-          _Dragger.origin_element.style.setProperty("--stack-width", `${width}px`);
-          _Dragger.origin_element.style.setProperty("--stack-height", `${height}px`);
-          const { top, left } = _Dragger.card_view.getBoundingClientRect();
-          _Dragger.dragging.style.setProperty("margin-left", `${left + width / 2 - x}px`);
-          _Dragger.dragging.style.setProperty("margin-top", `${top + height / 2 - y}px`);
-          if (event.target.classList.contains("trigger")) {
-            _Dragger.dragging.classList.toggle("invert", !_Dragger.card_view.classList.contains("invert"));
-          }
-          _Dragger.LAYER.classList.toggle("show-quantity", _Dragger.card_views.length > 1);
-          if (_Dragger.origin === "deck") {
-            _Dragger.card_view.classList.add("dragged");
-            _Dragger.card_views.forEach((card_view) => card_view.classList.add("fade-out"));
-          }
-          _Dragger.LAYER.append(_Dragger.dragging);
-        } else {
-          _Dragger.dragging.style.removeProperty("margin-top");
-          _Dragger.dragging.style.removeProperty("margin-left");
-          _Dragger.dragging.classList.toggle("invert", _Dragger.card_view.classList.contains("invert"));
-        }
-        _Dragger.LAYER.style.setProperty("--drag-x", `${event.x - width / 2}px`);
-        _Dragger.LAYER.style.setProperty("--drag-y", `${event.y - height / 2}px`);
-        _Dragger.destination = _Dragger.destination_at(event.x, event.y);
-        if (_Dragger.destination === "deck") {
-          HTML.div({ id: "deck-cards", data_drop: _Dragger.origin });
-        } else {
-          HTML.div({ id: "deck-cards", data_drop: null });
-        }
-        if (_Dragger.destination === "panel") {
-          HTML.div({ id: CardPanel.id, data_drop: _Dragger.origin });
-        } else {
-          HTML.div({ id: CardPanel.id, data_drop: null });
-        }
-      }
-      static drop(event) {
-        if (_Dragger.dragging) {
-          _Dragger.LAYER.classList.remove("show-quantity");
-          _Dragger.dragging.classList.add("fade-out");
-          _Dragger.dragging = null;
-          _Dragger.card_views.forEach((card_view) => card_view.classList.remove("dragged", "fade-out"));
-          switch (_Dragger.origin) {
-            case "deck":
-              switch (_Dragger.destination) {
-                case "deck":
-                  break;
-                case "panel":
-                  CardPanel.open(_Dragger.card);
-                  break;
-              }
-              break;
-            case "search":
-              switch (_Dragger.destination) {
-                case "deck":
-                  DeckAddCard.do(
-                    _Dragger.card,
-                    null,
-                    (new_card, existing_card) => existing_card.card?.id === new_card.card?.id
-                  );
-                  break;
-                case "panel":
-                  if (CardPanel.SELECTED) {
-                    CardSetPrinting.do(CardPanel.SELECTED, _Dragger.card.card);
-                  }
-                  break;
-              }
-              break;
-          }
-        }
-        _Dragger.card = null;
-        document.body.classList.remove("dragging");
-        HTML.div({ id: "deck-cards", data_drop: null });
-        HTML.div({ id: CardPanel.id, data_drop: null });
-      }
-      static destination_at(x, y) {
-        if (y < HTML.div({ id: "search" }).getBoundingClientRect().height) {
-          return "search";
-        }
-        if (x >= CardPanel.element().getBoundingClientRect().left - 64) {
-          return "panel";
-        }
-        const { top, height } = DeckView.DECK_ELEMENT.getBoundingClientRect();
-        if (y < top + height) {
-          return "deck";
-        }
-        return null;
-      }
-      static render_card() {
-        return _Dragger.card ? CardView.render(_Dragger.card, "dragging-card", { location: "dragger" }) : null;
-      }
-    };
-    document.addEventListener("pointermove", Dragger.drag);
-    document.addEventListener("pointerup", Dragger.drop);
-    document.addEventListener("pointercancel", Dragger.drop);
-  }
-});
-
-// ui/panel.ts
-var Panel;
-var init_panel = __esm({
-  "ui/panel.ts"() {
-    init_xml();
-    Panel = class {
-      static id;
-      static element() {
-        return HTML.div({ id: this.id });
-      }
-      static toggle(...args) {
-        if (this.element().classList.contains("collapsed")) {
-          this.open(...args);
-        } else {
-          this.close(...args);
-        }
-      }
-      static open(...args) {
-        this.element().classList.remove("collapsed");
-      }
-      static close(...args) {
-        this.element().classList.add("collapsed");
-      }
-    };
-  }
-});
-
-// search/search-term/search-query.ts
-var SearchQuery;
-var init_search_query = __esm({
-  "search/search-term/search-query.ts"() {
-    SearchQuery = class {
-      can_filter() {
-        return true;
-      }
-      toString() {
-        return this.to_string();
-      }
-    };
-  }
-});
-
-// search/search-term/intersection.ts
-var Intersection;
-var init_intersection = __esm({
-  "search/search-term/intersection.ts"() {
-    init_search_query();
-    Intersection = class _Intersection extends SearchQuery {
-      constructor(terms = []) {
-        super();
-        this.terms = terms;
-        this.terms = this.terms.flatMap((term) => term instanceof _Intersection ? term.terms : [term]);
-      }
-      terms;
-      static of(terms) {
-        terms = terms.filter(Boolean);
-        return terms.length > 1 ? new _Intersection(terms) : terms[0] ?? null;
-      }
-      can_filter() {
-        return this.terms.every((term) => term.can_filter());
-      }
-      filter(card) {
-        return this.terms.every((term) => term.filter(card));
-      }
-      to_string() {
-        return this.terms.map((term) => term.to_string(true)).join(" ");
-      }
-    };
-  }
-});
-
-// search/search-term/union.ts
-var Union;
-var init_union = __esm({
-  "search/search-term/union.ts"() {
-    init_search_query();
-    Union = class _Union extends SearchQuery {
-      constructor(terms = []) {
-        super();
-        this.terms = terms;
-        this.terms = this.terms.flatMap((term) => term instanceof _Union ? term.terms : [term]);
-      }
-      terms;
-      static of(terms) {
-        terms = terms.filter(Boolean);
-        return terms.length > 1 ? new _Union(terms) : terms[0] ?? null;
-      }
-      can_filter() {
-        return this.terms.every((term) => term.can_filter());
-      }
-      filter(card) {
-        return this.terms.some((term) => term.filter(card));
-      }
-      to_string(bracket = false) {
-        const string = this.terms.map((term) => term.to_string()).join(" or ");
-        return bracket && this.terms.length > 1 ? `(${string})` : string;
-      }
-    };
-  }
-});
-
-// format.ts
-var Format;
-var init_format = __esm({
-  "format.ts"() {
-    init_designation();
-    Format = class _Format extends Designation {
-      static prefix = "format";
-      static standard = new _Format("Standard");
-      static future = new _Format("Future Standard", { codes: ["future"] });
-      static historic = new _Format("Historic");
-      static timeless = new _Format("Timeless");
-      static gladiator = new _Format("Gladiator", { cards: 100, sideboard_limit: 0, copy_limit: 1 });
-      static pioneer = new _Format("Pioneer");
-      static modern = new _Format("Modern");
-      static legacy = new _Format("Legacy");
-      static pauper = new _Format("Pauper");
-      static vintage = new _Format("Vintage");
-      static penny = new _Format("Penny Dreadful", { codes: ["penny"] });
-      static commander = new _Format("Commander (EDH)", { codes: ["commander"], cards: 100, sideboard_limit: 0, copy_limit: 1, has_commander: true });
-      static oathbreaker = new _Format("Oathbreaker", { cards: 60, sideboard_limit: 0, copy_limit: 1, has_oathbreaker: true, has_signature_spell: true });
-      static standard_brawl = new _Format("Standard Brawl", { cards: 60, sideboard_limit: 0, copy_limit: 1, has_brawler: true });
-      static brawl = new _Format("Brawl", { cards: 100, sideboard_limit: 0, copy_limit: 1, has_brawler: true });
-      static competitive_brawl = new _Format("Competitive Brawl", { cards: 100, sideboard_limit: 0, copy_limit: 1, has_brawler: true });
-      static alchemy = new _Format("Alchemy");
-      static pauper_commander = new _Format("Pauper Commander", { cards: 100, sideboard_limit: 0, copy_limit: 1, has_commander: true });
-      static duel = new _Format("Duel Commander", { codes: ["duel"] });
-      static oldschool = new _Format("Old School 93/94", { codes: ["oldschool"] });
-      static premodern = new _Format("Premodern");
-      static predh = new _Format("PreDH", { cards: 100, sideboard_limit: 0, copy_limit: 1, has_commander: true });
-      static tlr = new _Format("Tiny Leaders: Reborn", { codes: ["tlr"] });
-      cards = [60, Infinity];
-      sideboard_limit = 15;
-      copy_limit = 4;
-      has_commander = false;
-      has_brawler = false;
-      has_oathbreaker = false;
-      has_signature_spell = false;
-      constructor(name, format = {}) {
-        super(name, format.codes ?? [name.toLowerCase().replaceAll(/\s/g, "_")]);
-        Object.assign(this, format);
-      }
-      min_cards() {
-        return (Array.isArray(this.cards) ? this.cards[0] : this.cards) ?? 0;
-      }
-      max_cards() {
-        return (Array.isArray(this.cards) ? this.cards[1] : this.cards) ?? Infinity;
-      }
-      has_command_zone() {
-        return this.has_commander || this.has_brawler || this.has_oathbreaker;
-      }
-    };
-  }
-});
-
-// search/search-term/search-term.ts
-var SearchTerm;
-var init_search_term = __esm({
-  "search/search-term/search-term.ts"() {
-    init_search_query();
-    init_value();
-    SearchTerm = class extends SearchQuery {
-      constructor(value, operator = ":", parity = true, key) {
-        super();
-        this.value = value;
-        this.operator = operator;
-        this.parity = parity;
-        this.key = key;
-        this.key ??= this.constructor.keys[0];
-      }
-      value;
-      operator;
-      parity;
-      key;
-      static keys;
-      static operators = [":", "=", "!=", "<", ">", "<=", ">="];
-      static default_operator = "=";
-      current_operator() {
-        return this.operator === ":" ? this.constructor.default_operator : this.operator;
-      }
-      compare(card_value) {
-        switch (this.current_operator()) {
-          case "=":
-            return card_value === this.value;
-          case "!=":
-            return card_value !== this.value;
-          case "<":
-            return card_value < this.value;
-          case ">":
-            return card_value > this.value;
-          case "<=":
-            return card_value <= this.value;
-          case ">=":
-            return card_value >= this.value;
-        }
-      }
-      value_string() {
-        return `${this.value}`;
-      }
-      to_string() {
-        return [
-          this.parity ? "" : "-",
-          this.key,
-          this.operator,
-          this.value_string()
-        ].join("");
-      }
-      static parse(term) {
-        const regexp = new RegExp(
-          `^(?<negate>-)?(?<key>${this.keys.join("|")})(?<operator>${this.operators.join("|")})(?<value>.+)$`,
-          "i"
-        );
-        const match = term.match(regexp);
-        if (match) {
-          let { negate, key, operator, value } = match.groups;
-          value = this.parse_value(value);
-          if (!is_nullish(value)) {
-            return new this(value, operator, !negate, key);
-          }
-        }
-        return null;
-      }
-      static parse_value(value) {
-        return null;
-      }
-      static strip_quotes(string) {
-        const string_match = string.match(/^"(.+)"$/g) ?? string.match(/^'(.+)'$/g) ?? string.match(/^`(.+)`$/g);
-        return string_match?.[1] ?? string;
-      }
-    };
-  }
-});
-
-// search/search-term/format-term.ts
-var FormatTerm;
-var init_format_term = __esm({
-  "search/search-term/format-term.ts"() {
-    init_format();
-    init_search_term();
-    FormatTerm = class extends SearchTerm {
-      static keys = ["f", "format"];
-      static operators = [":", "="];
-      static parse_value(value) {
-        return Format.match(value);
-      }
-      filter(card) {
-        return this.parity === card.is_legal(this.value);
-      }
-      value_string() {
-        return `${this.value.code().replaceAll(/_/g, "")}`;
-      }
-    };
-  }
-});
-
-// game.ts
-var Game;
-var init_game = __esm({
-  "game.ts"() {
-    init_designation();
-    Game = class _Game extends Designation {
-      static prefix = "game";
-      static paper = new _Game("Paper");
-      static mtgo = new _Game("Magic Online", ["mtgo"]);
-      static arena = new _Game("Arena");
-      constructor(name, codes = [name.toLowerCase().replaceAll(/\s/g, "")]) {
-        super(name, codes);
-      }
-    };
-  }
-});
-
-// search/search-term/game-term.ts
-var GameTerm;
-var init_game_term = __esm({
-  "search/search-term/game-term.ts"() {
-    init_game();
-    init_search_term();
-    GameTerm = class extends SearchTerm {
-      static keys = ["game"];
-      static operators = [":", "="];
-      static parse_value(value) {
-        return Game.match(value);
-      }
-      filter(card) {
-        return this.parity === card.is_available(this.value);
-      }
-    };
-  }
-});
-
-// search/search-term/color-term.ts
-var ColorTerm;
-var init_color_term = __esm({
-  "search/search-term/color-term.ts"() {
-    init_color_set();
-    init_search_term();
-    ColorTerm = class extends SearchTerm {
-      static keys = ["c", "color"];
-      static default_operator = ">=";
-      static parse_value(value) {
-        value = value.replaceAll(/[^0-9A-Z]/gi, "");
-        if (value.match(/^[0-5]$/)) {
-          return Number.parseInt(value);
-        } else {
-          return ColorSet.from_name(value);
-        }
-      }
-      color_sets(card) {
-        return card.all_faces().map((face) => face.colors());
-      }
-      filter(card) {
-        return this.color_sets(card).some((colors) => {
-          if (typeof this.value === "number") {
-            return this.parity === this.compare(colors.size);
-          } else {
-            return this.parity === {
-              "=": colors === this.value,
-              "!=": colors !== this.value,
-              "<": colors.within(this.value) && colors !== this.value,
-              ">": colors.contains(this.value) && colors !== this.value,
-              "<=": colors.within(this.value),
-              ">=": colors.contains(this.value)
-            }[this.current_operator()];
-          }
-        });
-      }
-    };
-  }
-});
-
-// search/search-term/color-identity-term.ts
-var ColorIdentityTerm;
-var init_color_identity_term = __esm({
-  "search/search-term/color-identity-term.ts"() {
-    init_color_term();
-    ColorIdentityTerm = class extends ColorTerm {
-      static keys = ["id", "identity"];
-      static default_operator = "<=";
-      color_sets(card) {
-        return [card.color_identity()];
-      }
-    };
-  }
-});
-
-// search/search-term/negated-term.ts
-var NegatedTerm;
-var init_negated_term = __esm({
-  "search/search-term/negated-term.ts"() {
-    init_search_query();
-    NegatedTerm = class extends SearchQuery {
-      constructor(term) {
-        super();
-        this.term = term;
-      }
-      term;
-      can_filter() {
-        return this.term.can_filter();
-      }
-      filter(card) {
-        return !this.term.filter(card);
-      }
-      to_string(bracket) {
-        return `-${this.term.to_string(bracket)}`;
-      }
-    };
-  }
-});
-
-// search/search-term/regexp-term.ts
-var RegexpTerm;
-var init_regexp_term = __esm({
-  "search/search-term/regexp-term.ts"() {
-    init_search_term();
-    RegexpTerm = class extends SearchTerm {
-      static operators = [":", "="];
-      static parse_value(value) {
-        console.log("VALUE: ", value);
-        const regexp_match = value.match(/^\/(.+)\/$/g);
-        if (regexp_match) {
-          console.log(regexp_match);
-          return new RegExp(regexp_match[1], "gi");
-        }
-        return this.strip_quotes(value).toLowerCase();
-      }
-    };
-  }
-});
-
-// search/search-term/type-term.ts
-var TypeTerm;
-var init_type_term = __esm({
-  "search/search-term/type-term.ts"() {
-    init_regexp_term();
-    TypeTerm = class extends RegexpTerm {
-      static keys = ["t", "type"];
-      filter(card) {
-        return this.parity === (this.value instanceof RegExp ? this.value.test(card.card.type_line) : card.card.type_line.toLowerCase().includes(this.value));
-      }
-    };
-  }
-});
-
-// search/search-term/name-term.ts
-var NameTerm;
-var init_name_term = __esm({
-  "search/search-term/name-term.ts"() {
-    init_regexp_term();
-    NameTerm = class _NameTerm extends RegexpTerm {
-      constructor(value, operator = ":", parity = true, key, exact = false) {
-        super(value, operator, parity, key);
-        this.value = value;
-        this.operator = operator;
-        this.parity = parity;
-        this.key = key;
-        this.exact = exact;
-      }
-      value;
-      operator;
-      parity;
-      key;
-      exact;
-      static keys = ["name"];
-      filter(card) {
-        return this.parity === Object.keys(card.name_face_map()).some((name) => this.value instanceof RegExp ? this.value.test(name) : this.exact ? name.toLowerCase() === this.value : name.toLowerCase().includes(this.value));
-      }
-      static parse_naked(term) {
-        const match = term.match(new RegExp(`^(?<negate>-)?(?<exact>!)?(?<value>.+)$`, "i"));
-        return new _NameTerm(
-          this.parse_value(match.groups.value),
-          void 0,
-          !match.groups.negate,
-          void 0,
-          Boolean(match.groups.exact)
-        );
-      }
-    };
-  }
-});
-
-// search/search-term/unknown-term.ts
-var UnknownTerm;
-var init_unknown_term = __esm({
-  "search/search-term/unknown-term.ts"() {
-    init_search_term();
-    UnknownTerm = class extends SearchTerm {
-      static keys = [".+"];
-      can_filter() {
-        return false;
-      }
-      filter(card) {
-        return false;
-      }
-      static parse_value(value) {
-        return value;
-      }
-    };
-  }
-});
-
-// search/search-term/set-term.ts
-var SetTerm;
-var init_set_term = __esm({
-  "search/search-term/set-term.ts"() {
-    init_search_term();
-    init_api();
-    SetTerm = class extends SearchTerm {
-      static keys = ["s", "set", "e", "edition"];
-      static operators = [":", "="];
-      static parse_value(value) {
-        return API.SETS.normalise(this.strip_quotes(value));
-      }
-      filter(card) {
-        return this.parity === this.compare(card.card.set);
-      }
-    };
-  }
-});
-
-// search/search-parser.ts
-var SearchParser;
-var init_search_parser = __esm({
-  "search/search-parser.ts"() {
-    init_intersection();
-    init_union();
-    init_format_term();
-    init_game_term();
-    init_color_identity_term();
-    init_negated_term();
-    init_color_term();
-    init_type_term();
-    init_name_term();
-    init_unknown_term();
-    init_set_term();
-    SearchParser = class _SearchParser {
-      static parse(query) {
-        const tokens = _SearchParser.tokenise(query);
-        return _SearchParser.parse_tokens(tokens);
-      }
-      static tokenise(query) {
-        return [...query.matchAll(new RegExp([
-          "-?\\(",
-          "\\)",
-          "(-?[a-z]+(!=|<=|>=|[:=<>]))?(\"[^\"]*\"|'[^']*'|`[^`]*`|\\\\/([^\\\\\\\\/]|\\\\\\\\.)*\\\\/)",
-          "\\S*[^\\s()]"
-        ].join("|"), "gi"))].map((match) => match[0]);
-      }
-      static parse_tokens(tokens) {
-        let query = [];
-        let token;
-        parsing:
-          while (token = tokens.shift()) {
-            switch (token.toLowerCase()) {
-              case "(":
-                query.push(_SearchParser.parse_tokens(tokens));
-                break;
-              case "-(":
-                query.push(new NegatedTerm(_SearchParser.parse_tokens(tokens)));
-                break;
-              case ")":
-                break parsing;
-              case "and":
-                break;
-              case "or":
-                return Union.of([
-                  Intersection.of(query),
-                  _SearchParser.parse_tokens(tokens)
-                ]);
-              default:
-                query.push(_SearchParser.parse_term(token));
-            }
-          }
-        return Intersection.of(query);
-      }
-      static parse_term(term) {
-        for (const Term of [
-          ColorTerm,
-          ColorIdentityTerm,
-          FormatTerm,
-          GameTerm,
-          NameTerm,
-          SetTerm,
-          TypeTerm,
-          UnknownTerm
-        ]) {
-          const search_term = Term.parse(term);
-          if (search_term) return search_term;
-        }
-        return NameTerm.parse_naked(term);
-      }
-    };
-  }
-});
-
-// ui/search/search.ts
-var Search;
-var init_search = __esm({
-  "ui/search/search.ts"() {
-    init_xml();
-    init_api();
-    init_deck_card();
-    init_card_view();
-    init_text();
-    init_panel();
-    init_deck();
-    init_deck_add_card();
-    init_search_parser();
-    init_deck_view();
-    init_intersection();
-    init_format_term();
-    init_game_term();
-    init_color_identity_term();
-    Search = class _Search extends Panel {
-      static id = "search-results";
-      static HISTORY = /* @__PURE__ */ new Set();
-      static HISTORY_INDEX = 0;
-      static CURRENT_VALUE = "";
-      static RUNNING_QUERY = null;
-      static CURRENT_QUERY = null;
-      static initialise() {
-        HTML.button({
-          id: "search-collapse",
-          onclick: () => this.toggle()
-        });
-        HTML.form({
-          id: "search-form",
-          onsubmit: (_, event) => {
-            event.preventDefault();
-            this.run(HTML.input({ id: "search-query" }).value);
-          }
-        });
-        HTML.button({
-          id: "search-reset",
-          onclick: () => this.reset()
-        });
-        HTML.button({
-          id: "search-clear",
-          onclick: () => this.clear()
-        });
-        HTML.input({
-          id: "search-results",
-          onwheel: (input, event) => {
-            if (event.deltaX === 0) {
-              input.scrollLeft += event.deltaY;
-              event.preventDefault();
-            }
-          }
-        });
-      }
-      static reset() {
-        HTML.input({ id: "search-query", value: this.default_query() + " " });
-        this.update_current_query(null);
-      }
-      static clear() {
-        HTML.input({ id: "search-query", value: "" });
-        this.update_current_query(null);
-      }
-      static open() {
-        HTML.button({ id: "search-collapse" }, "-");
-        super.open();
-      }
-      static close() {
-        HTML.button({ id: "search-collapse" }, "+");
-        super.close();
-      }
-      static default_query() {
-        const query = new Intersection();
-        if (Deck.CURRENT.format) {
-          query.terms.push(new FormatTerm(Deck.CURRENT.format));
-        }
-        if (Deck.CURRENT.game) {
-          query.terms.push(new GameTerm(Deck.CURRENT.game));
-        }
-        const color_id = Deck.CURRENT.color_identity();
-        if (color_id) {
-          query.terms.push(new ColorIdentityTerm(color_id));
-        }
-        return query.to_string();
-      }
-      static async run(query) {
-        query = query.replaceAll(/^\s+|\s+$/g, "").replaceAll(/\s+/g, " ");
-        HTML.input({ id: "search-query", value: query });
-        if (!query) {
-          this.clear();
-          return;
-        }
-        this.HISTORY.delete(query);
-        this.HISTORY.add(query);
-        this.HISTORY_INDEX = 1;
-        HTML.input({
-          id: "search-query",
-          oninput: (input) => {
-            this.HISTORY_INDEX = 0;
-            this.CURRENT_VALUE = input.value;
-          },
-          onkeydown: (input, event) => {
-            switch (event.key) {
-              case "ArrowUp":
-                if (this.HISTORY_INDEX < this.HISTORY.size) {
-                  this.HISTORY_INDEX++;
-                  input.value = [...this.HISTORY][this.HISTORY.size - this.HISTORY_INDEX];
-                }
-                event.preventDefault();
-                return;
-              case "ArrowDown":
-                if (this.HISTORY_INDEX > 0) {
-                  this.HISTORY_INDEX--;
-                  input.value = [...this.HISTORY][this.HISTORY.size - this.HISTORY_INDEX] ?? this.CURRENT_VALUE;
-                }
-                event.preventDefault();
-                return;
-            }
-          }
-        });
-        this.open();
-        this.element().scrollTo({ left: 0, behavior: "smooth" });
-        HTML.div({ id: "search-status" }, "Searching...");
-        HTML.div({ id: "search-results", class: "searching" }, HTML.div(
-          { class: "groups" },
-          [...Array(Math.max(Math.ceil(window.innerWidth / 208), 3))].map(
-            (_, i) => HTML.div({
-              id: `search-stack-${i}`,
-              class: "stack",
-              style: { "animation_delay": `${i * 0.2}s` }
-            }, [])
-          )
-        ));
-        this.update_current_query(SearchParser.parse(query));
-        _Search.RUNNING_QUERY = query;
-        const card_list = await API.card_search(query);
-        if (_Search.RUNNING_QUERY !== query) return;
-        if (card_list) {
-          HTML.div({ id: "search-status" }, `Found ${count_plural(card_list.total_cards, "card")}`);
-          HTML.div({ id: "search-results", class: [] }, HTML.div(
-            { class: "groups" },
-            card_list.data.map((card) => DeckCard.from_card(card)).map((card, i) => HTML.div(
-              { id: `search-stack-${i}`, class: "stack" },
-              CardView.render(card, `search-result-${i}`, {
-                location: "search",
-                on_click: () => DeckAddCard.do(
-                  DeckCard.from_card(card.card),
-                  null,
-                  (new_card, existing_card) => existing_card.card?.id === new_card.card?.id
-                ),
-                on_drag: () => {
-                }
-              })
-            ))
-          ));
-        } else {
-          this.close();
-          HTML.div({ id: "search-status" }, "No cards found");
-          HTML.div({ id: "search-results", class: [] }, []);
-        }
-      }
-      static update_current_query(query) {
-        console.log(query);
-        console.log(query?.to_string());
-        this.CURRENT_QUERY = query?.can_filter() ? query : null;
-        Deck.CURRENT.forEach((card) => {
-          DeckView.toggle_card_class(
-            card,
-            "search-match",
-            this.CURRENT_QUERY?.filter(card) ?? false
-          );
-        });
-      }
-    };
-  }
-});
-
-// ui/card-view.ts
-var CardView;
-var init_card_view = __esm({
-  "ui/card-view.ts"() {
-    init_xml();
-    init_skeleton();
-    init_deck_view();
-    init_card_panel();
-    init_language();
-    init_dragger();
-    init_search();
-    CardView = class {
-      static render(card, id = null, options = {}) {
-        const {
-          location,
-          face_id = card.display_face_id,
-          is_duplicate = false,
-          on_click = null,
-          on_drag = null
-        } = options;
-        const card_class = /* @__PURE__ */ new Set(["card"]);
-        if (location !== "dragger") {
-          card_class.add("fade-in");
-        }
-        if (location === "deck") {
-          if (is_duplicate) {
-            card_class.add("duplicate");
-          }
-          if (card.quantity < 1) {
-            card_class.add("ghost");
-          }
-          if (DeckView.errors.some((error) => error.cards?.includes(card))) {
-            card_class.add("error");
-          }
-          if (card === CardPanel.SELECTED) {
-            card_class.add("select");
-          }
-          if (Dragger.dragging && Dragger.card === card) {
-            card_class.add("dragged");
-          }
-          if (Search.CURRENT_QUERY?.filter(card)) {
-            card_class.add("search-match");
-          }
-        }
-        const faces = [];
-        const face_shadows = [];
-        switch (card.layout()) {
-          case "transform":
-          case "modal_dfc":
-          case "double_faced_token":
-          case "reversible_card":
-          case "art_series":
-            card_class.add("transform");
-            if (face_id === 1) card_class.add("invert");
-            break;
-          case "split":
-            if (card.has_keyword("Aftermath")) {
-              card_class.add("aftermath");
-              if (face_id === 1) card_class.add("invert");
-              face_shadows[0] = HTML.div({
-                id: `${id}-face-0-shadow`,
-                class: ["face-shadow", "aftermath", `face-${face_id ?? "all"}`],
-                style: null
-              });
-            } else {
-              card_class.add("landscape");
-              if (card.card.card_faces.length === 2) {
-                face_shadows[0] = HTML.div({
-                  id: `${id}-face-0-shadow`,
-                  class: ["face-shadow", "split", `face-${face_id ?? "all"}`],
-                  style: null
-                });
-              }
-            }
-            break;
-          case "flip":
-            card_class.add("flip");
-            if (face_id === 1) card_class.add("invert");
-            const is_token = card.is_type("Token");
-            face_shadows[0] = HTML.div({
-              id: `${id}-face-0-shadow`,
-              class: ["face-shadow", is_token ? "flip-token" : "flip", `face-${face_id ?? "all"}`],
-              style: null
-            });
-            break;
-          case "adventure":
-            face_shadows[0] = HTML.div({
-              id: `${id}-face-0-shadow`,
-              class: ["face-shadow", "adventure", `face-${face_id ?? "all"}`],
-              style: null
-            });
-            break;
-          case "prepare":
-            face_shadows[0] = HTML.div({
-              id: `${id}-face-0-shadow`,
-              class: ["face-shadow", "prepare", `face-${face_id ?? "all"}`],
-              style: null
-            });
-            break;
-          case "meld":
-            const parts = card.card.all_parts;
-            const my_part = parts.find((part) => part.name === card.card.name);
-            if (my_part?.component === "meld_result") {
-              card_class.add("double");
-            }
-            break;
-          case "scheme":
-          case "vanguard":
-            card_class.add("double");
-            break;
-          case "planar":
-            card_class.add("double");
-            card_class.add("landscape");
-            break;
-        }
-        if (card.is_type("Battle")) {
-          card_class.add("landscape-front");
-        }
-        let faces_style = {};
-        let face_style = [];
-        switch (card.card?.id) {
-          // Hawkins National Laboratory // The Upside Down
-          case "83a86763-c3fe-4cff-8b65-22cb329d112c":
-            faces_style["--transform-initial"] = "rotateX(0deg)";
-            faces_style["--transform-final"] = "rotateX(180deg)";
-            face_style[1] = {
-              "--specular-x": "calc(50% - var(--cursor-x) * 1px)",
-              "--specular-y": "calc(50% - var(--cursor-y) * 1px)"
-            };
-            break;
-          // Mind Flayer, the Shadow
-          case "0fbaa2f0-9ad0-4ce2-8ce6-359d01bd524c":
-            card_class.add("flip");
-            card_class.add("invert");
-            break;
-        }
-        switch (card.card?.oracle_id) {
-          // Topsy Turvy
-          case "4516f30c-fb21-4371-818f-7dd211612a72":
-            card_class.add("flip");
-            card_class.add("invert");
-            break;
-          // Curse of the Fire Penguin // Curse of the Fire Penguin Creature
-          case "8d8b9933-d7a2-4adc-85ee-ac62b23e784f":
-            face_shadows[0] = HTML.div({
-              id: `${id}-face-0-shadow`,
-              class: ["face-shadow", `face-${face_id ?? "all"}`],
-              style: {
-                background_image: `linear-gradient(
-                            to bottom,
-                            white calc(23 * var(--card-scale)),
-                            black calc(24 * var(--card-scale))
-                        )`
-              }
-            });
-            break;
-          // Burning Cinder Fury of Crimson Chaos Fire
-          case "9716976e-1b52-4351-932e-b99fe206afbd":
-            card_class.add("landscape");
-            break;
-          // Who // What // When // Where // Why
-          case "adfe1b07-dd82-4c39-a7a6-ded0b1c39761":
-            card_class.delete("landscape");
-            card_class.add("landscape-front");
-            if ([2, 3, 4].includes(face_id)) card_class.add("invert");
-            faces_style["transform-origin"] = "calc(var(--card-width) / 2) 50%";
-            faces_style["--transform-initial"] = "rotateZ(90deg)";
-            faces_style["--transform-final"] = "rotateZ(0deg)";
-            break;
-        }
-        if (card.card?.oversized) {
-          card_class.add("double");
-        }
-        [0, 1].forEach((face_id2) => {
-          if (face_id2 > 0 && !(card.is_double_faced() || card.has_alternative_back())) {
-            return;
-          }
-          const urls = [];
-          const face_class = /* @__PURE__ */ new Set();
-          if (face_id2 === 0 || card.is_double_faced()) {
-            const face = card.faces()[face_id2];
-            urls.push(...face.image_urls());
-            let name = card.is_double_faced() && face.card_name() || card.card_name();
-            if (card.set && card.collector_number) {
-              name ||= `[${card.set.toUpperCase()}:${card.collector_number}]`;
-            }
-            if (Language.detect_font(name)) {
-              name = null;
-            }
-            urls.push(data_url(skeleton(name)));
-            if (!card.finish.is_default()) {
-              face_class.add(card.finish.name.toLowerCase());
-            }
-          } else if (card.has_alternative_back()) {
-            const back_url = card.back_image_url();
-            if (back_url) {
-              card_class.add("transform");
-              urls.push(card.back_image_url());
-              urls.push(data_url(skeleton_back()));
-            }
-          }
-          faces.push(HTML.div({
-            id: `${id}-face-${face_id2}`,
-            class: [
-              "card-face",
-              ["front", "back"][face_id2],
-              ...face_class
-            ],
-            style: {
-              background_image: urls.map((url) => `url(${url})`).join(", "),
-              ...face_style[face_id2] ?? {}
-            }
-          }, face_shadows[face_id2]));
-        });
-        let tilt = null;
-        return HTML.div(
-          {
-            id,
-            class: [...card_class],
-            onpointerdown: on_drag && ((card_view, event) => Dragger.grab(card, card_view, location, event)),
-            onpointermove: (card_view, { x, y }) => {
-              const { top, left, width, height } = card_view.getBoundingClientRect();
-              const effective_height = height + Number.parseFloat(getComputedStyle(card_view).marginBottom);
-              const dx = x - left - width / 2;
-              const dy = y - top - effective_height / 2;
-              tilt.style.setProperty("--cursor-x", `${dx}`);
-              tilt.style.setProperty("--cursor-y", `${dy}`);
-            },
-            onpointerenter: location === "deck" && (() => DeckView.add_card_class(card, "focus")),
-            onpointerleave: location === "deck" && (() => DeckView.remove_card_class(card, "focus")),
-            onclick: on_click && ((_, event) => {
-              event.stopPropagation();
-              on_click();
-            }),
-            ...fade_out_class("fade-out", 200)
-          },
-          HTML.div({ class: "trigger" }),
-          HTML.div(
-            {
-              id: id && `${id}-shift`,
-              class: "card-shift"
-            },
-            ["deck", "dragger"].includes(location) && !is_duplicate && HTML.div({ class: "count" }, `${card.quantity}\xD7`),
-            tilt = HTML.div(
-              {
-                id: id && `${id}-tilt`,
-                class: "card-tilt"
-              },
-              HTML.div({
-                id: id && `${id}-faces`,
-                class: "card-faces",
-                style: faces_style
-              }, faces)
-            )
-          )
-        );
       }
     };
   }
@@ -7776,6 +5826,2185 @@ var init_localisation = __esm({
   }
 });
 
+// color-set.ts
+var ColorSet;
+var init_color_set = __esm({
+  "color-set.ts"() {
+    init_types();
+    init_language();
+    init_localisation();
+    ColorSet = class _ColorSet extends Set {
+      constructor(colors) {
+        super(colors);
+        this.colors = colors;
+      }
+      colors;
+      static colors = {
+        c: new _ColorSet([]),
+        w: new _ColorSet(["W"]),
+        u: new _ColorSet(["U"]),
+        b: new _ColorSet(["B"]),
+        r: new _ColorSet(["R"]),
+        g: new _ColorSet(["G"]),
+        uw: new _ColorSet(["W", "U"]),
+        bu: new _ColorSet(["U", "B"]),
+        br: new _ColorSet(["B", "R"]),
+        gr: new _ColorSet(["R", "G"]),
+        gw: new _ColorSet(["G", "W"]),
+        bw: new _ColorSet(["W", "B"]),
+        ru: new _ColorSet(["U", "R"]),
+        bg: new _ColorSet(["B", "G"]),
+        rw: new _ColorSet(["R", "W"]),
+        gu: new _ColorSet(["G", "U"]),
+        buw: new _ColorSet(["W", "U", "B"]),
+        bru: new _ColorSet(["U", "B", "R"]),
+        bgr: new _ColorSet(["B", "R", "G"]),
+        grw: new _ColorSet(["R", "G", "W"]),
+        guw: new _ColorSet(["G", "W", "U"]),
+        bgw: new _ColorSet(["W", "B", "G"]),
+        ruw: new _ColorSet(["U", "R", "W"]),
+        bgu: new _ColorSet(["B", "G", "U"]),
+        brw: new _ColorSet(["R", "W", "B"]),
+        gru: new _ColorSet(["G", "U", "R"]),
+        bruw: new _ColorSet(["W", "U", "B", "R"]),
+        bgru: new _ColorSet(["U", "B", "R", "G"]),
+        bgrw: new _ColorSet(["B", "R", "G", "W"]),
+        gruw: new _ColorSet(["R", "G", "W", "U"]),
+        bguw: new _ColorSet(["G", "W", "U", "B"]),
+        bgruw: new _ColorSet(["W", "U", "B", "R", "G"])
+      };
+      static from(colors) {
+        if (typeof colors === "string") {
+          colors = [colors];
+        }
+        if (!(colors instanceof Set)) {
+          colors = new Set(colors);
+        }
+        const key = _ColorSet.code([...colors]);
+        return this.colors[key];
+      }
+      static from_name(name) {
+        const named_color = {
+          "c": this.colors.c,
+          "colorless": this.colors.c,
+          "white": this.colors.w,
+          "blue": this.colors.u,
+          "black": this.colors.b,
+          "red": this.colors.r,
+          "green": this.colors.g,
+          "esper": this.colors.buw,
+          "abzan": this.colors.bgw
+        }[name.toLowerCase()];
+        if (named_color) return named_color;
+        const colors = [...name.toUpperCase()];
+        if (colors.every((c) => COLORS.includes(c))) {
+          return _ColorSet.from(colors);
+        }
+        return null;
+      }
+      static code(colors) {
+        return colors.map((c) => c.toLowerCase()).filter((c) => COLORS.includes(c.toUpperCase())).sort().join("") || "c";
+      }
+      static index(colors) {
+        const code = _ColorSet.from(colors).code();
+        const index = Object.keys(_ColorSet.colors).indexOf(code);
+        return index === -1 ? null : index;
+      }
+      code() {
+        return _ColorSet.code([...this]);
+      }
+      plus(colors) {
+        if (this.size === 5) return this;
+        return _ColorSet.from(this.union(_ColorSet.from(colors)));
+      }
+      within(colors) {
+        if (this.size === 0) return true;
+        colors = _ColorSet.from(colors);
+        return this.size <= colors.size && this.size === this.intersection(colors).size;
+      }
+      contains(colors) {
+        if (this.size === 5) return true;
+        colors = _ColorSet.from(colors);
+        return this.size >= colors.size && this.size === this.union(colors).size;
+      }
+      equals(colors) {
+        return this === _ColorSet.from(colors);
+      }
+      toString() {
+        return this.code();
+      }
+      l10n() {
+        return `color.${this.colors.join("").toLowerCase() || "c"}`;
+      }
+      name(language = Language.DEFAULT) {
+        return localise(this.l10n(), language);
+      }
+    };
+  }
+});
+
+// face.ts
+var Face;
+var init_face = __esm({
+  "face.ts"() {
+    init_types();
+    init_language();
+    init_catalog();
+    init_color_set();
+    init_text();
+    Face = class _Face {
+      constructor(card, face = card) {
+        this.card = card;
+        this.face = face;
+      }
+      card;
+      face;
+      static DEFAULT_CARD_BACK_ID = "0aeebaf5-8c7d-4636-9e82-8c27447861f7";
+      flush() {
+        this.card = null;
+        this.face = null;
+        return this;
+      }
+      hydrate(card, face = card) {
+        this.card = card;
+        this.face = face;
+        return this;
+      }
+      is_card() {
+        return this.face?.object === "card";
+      }
+      is_face() {
+        return this.face?.object === "card_face";
+      }
+      faces() {
+        return this.is_card() && this.card.card_faces?.map((face) => new _Face(this.card, face)) || [this];
+      }
+      all_faces() {
+        const faces = [this];
+        if (this.is_card() && this.card.card_faces) {
+          faces.push(...this.card.card_faces.map((face) => new _Face(this.card, face)));
+        }
+        return faces;
+      }
+      oracle_ids() {
+        if (this.is_face() && this.face.oracle_id) {
+          return [this.face.oracle_id];
+        }
+        if (this.card) {
+          if (this.card.oracle_id) {
+            return [this.card.oracle_id];
+          }
+          if (this.card.card_faces) {
+            return [...new Set(this.card.card_faces.map(({ oracle_id }) => oracle_id).filter(Boolean))];
+          }
+        }
+        return [];
+      }
+      off_battlefield_overrides() {
+        const match = this.oracle()?.match(/(^|\n)~ is also a (?<type_line>\w+(,? \w+)*)\./i) ?? this.oracle()?.match(/(^|\n)As long as ~ isn't on the battlefield, it's a ((?<power>\d+)\/(?<toughness>\d+) )?(?<type_line>\w+( \w+)*) in addition to its other types\./i);
+        return match?.groups ?? {};
+      }
+      legality(format) {
+        return this.card?.legalities[format?.code()] ?? null;
+      }
+      is_legal(format) {
+        return ![
+          "not_legal",
+          "banned"
+        ].includes(this.legality(format));
+      }
+      is_available(game) {
+        return !this.card || this.card.games.includes(game.code());
+      }
+      is_default_language() {
+        return !this.card || this.card?.lang === Language.DEFAULT.code();
+      }
+      layout() {
+        return this.card?.layout ?? "normal";
+      }
+      is_double_faced() {
+        switch (this.layout()) {
+          case "transform":
+          case "modal_dfc":
+          case "double_faced_token":
+          case "reversible_card":
+          case "art_series":
+            return true;
+          default:
+            return false;
+        }
+      }
+      is_layout(...layouts) {
+        return layouts.some((layout) => this.card?.layout === layout);
+      }
+      colors() {
+        const colors = this.face?.colors;
+        return colors ? ColorSet.from(colors) : this.infer_colors();
+      }
+      color_identity() {
+        return this.card ? ColorSet.from(this.card.color_identity) : null;
+      }
+      colors_produced() {
+        return this.card ? ColorSet.from(this.card.produced_mana) : null;
+      }
+      infer_colors() {
+        let colors = ColorSet.colors.c;
+        if (this.face?.mana_cost) {
+          COLORS.forEach((color) => {
+            if (this.face.mana_cost.includes(color)) {
+              colors = colors.plus(color);
+            }
+          });
+        }
+        return colors;
+      }
+      printed_type_line() {
+        let type_line = this.face?.type_line;
+        if (this.is_card() && this.card.card_faces) {
+          type_line ??= this.faces().map((face) => face.modified_type_line()).join(" // ");
+        }
+        return type_line;
+      }
+      modified_type_line() {
+        let type_line = this.printed_type_line();
+        if (!type_line.includes(" // ")) {
+          const types = this.off_battlefield_overrides()?.type_line?.split(/, | and |, and /gi) ?? [];
+          types.forEach((type) => {
+            if (Catalog.supertypes.has(type) || Catalog.card_types.has(type)) {
+              type_line = `${type} ${type_line}`;
+            } else {
+              type_line = `${type_line} ${type}`;
+            }
+          });
+        }
+        return type_line;
+      }
+      card_types() {
+        Catalog.card_types.load();
+        return Catalog.card_types.filter((type) => this.is_card_type(type));
+      }
+      is_supertype(supertype) {
+        if (!this.card) return null;
+        return new RegExp(`^[a-z ]*\\b${supertype}\\b`, "i").test(this.modified_type_line());
+      }
+      is_card_type(card_type) {
+        if (!this.card) return null;
+        return new RegExp(`^[a-z ]*\\b${card_type}\\b`, "i").test(this.modified_type_line()) || {
+          creature: /\b(Summon|Eaturecray)\b/i,
+          phenomenon: /\bPhenome-nom\b/i,
+          planeswalker: /\bUniversewalker\b/i
+        }[card_type.toLowerCase()]?.test(this.modified_type_line());
+      }
+      is_any_card_type(...card_types) {
+        if (!this.card) return null;
+        return card_types.some((type) => this.is_card_type(type));
+      }
+      is_all_types(card_type) {
+        return this.is_card_type(card_type) && ({
+          creature: /(^|\n)Changeling\b/i,
+          land: /(^|\n)Rangeling\b/i
+        }[card_type.toLowerCase()]?.test(this.oracle()) ?? false);
+      }
+      is_printed_type(...types) {
+        if (!this.card) return null;
+        return types.every(
+          (type) => new RegExp(`\\b${type}\\b`, "i").test(this.printed_type_line())
+        );
+      }
+      is_specified_type(...types) {
+        if (!this.card) return null;
+        return types.every(
+          (type) => this.is_card_type(type) || new RegExp(`\\b${type}\\b`, "i").test(this.modified_type_line()) || {
+            boar: /\bIgpay\b/i
+          }[type.toLowerCase()]?.test(this.modified_type_line())
+        );
+      }
+      is_type(...types) {
+        if (!this.card) return null;
+        return this.is_specified_type(...types) || types.every(
+          (type) => Catalog.card_types.any(
+            (card_type) => this.is_all_types(card_type) && Catalog.subtypes[card_type]?.has(type)
+          )
+        );
+      }
+      is_any_type(type_groups) {
+        if (!this.card) return null;
+        return type_groups.some((types) => this.is_type(...Array.isArray(types) ? types : [types]));
+      }
+      is_basic_land() {
+        return this.is_type("Basic", "Land");
+      }
+      is_permanent() {
+        return this.is_any_type([
+          "Artifact",
+          "Battle",
+          "Creature",
+          "Enchantment",
+          "Land",
+          "Planeswalker"
+        ]);
+      }
+      has_main_face() {
+        if (!this.card) return true;
+        if (!this.card.type_line) return false;
+        if (!this.card.type_line.includes("Token")) return !this.is_layout("split");
+        return false;
+      }
+      infer_mana_cost() {
+        let mana_value = null;
+        if (this.face?.mana_cost) {
+          for (const match of this.face.mana_cost.matchAll(/\{(?<code>[^}]+)}/g)) {
+            const { code } = match.groups;
+            mana_value ??= 0;
+            mana_value += Number.isNaN(Number.parseFloat(code)) ? {
+              "\xBD": 0.5,
+              "HW": 0.5,
+              "HU": 0.5,
+              "HB": 0.5,
+              "HR": 0.5,
+              "HG": 0.5,
+              "\u221E": Infinity
+            }[code] ?? 1 : Number.parseFloat(code);
+          }
+        }
+        return mana_value;
+      }
+      mana_value() {
+        const mv = this.face?.cmc ?? this.infer_mana_cost();
+        if (mv !== 0) return mv;
+        if (this.is_any_card_type(
+          "Boss",
+          "Conspiracy",
+          "Dungeon",
+          "Emblem",
+          "Event",
+          "Hero",
+          "Phenomenon",
+          "Plane",
+          "Scheme",
+          "Stickers",
+          "Token",
+          "Vanguard",
+          "Card"
+        ) || this.is_any_type([
+          ["Artifact", "Attraction"],
+          ["Artifact", "Contraption"]
+        ])) {
+          return null;
+        } else {
+          return mv;
+        }
+      }
+      power() {
+        return this.face?.power ?? this.off_battlefield_overrides()?.power;
+      }
+      toughness() {
+        return this.face?.toughness ?? this.off_battlefield_overrides()?.toughness;
+      }
+      loyalty() {
+        return this.face?.loyalty;
+      }
+      defense() {
+        return this.face?.defense;
+      }
+      oracle(raw = false) {
+        const oracle = this.is_card() && !this.has_main_face() ? this.card.card_faces?.map((face) => face.oracle_text).join("\n") ?? this.card.oracle_text : this.face?.oracle_text;
+        if (raw) {
+          return oracle;
+        } else {
+          const name = this.card_name("name");
+          return oracle?.replaceAll(name, "~").replaceAll(name.split(",")[0], "~");
+        }
+      }
+      has_ability(ability) {
+        if (!(ability instanceof RegExp)) ability = new RegExp(`(^|\\n)${ability}(\u2014| [d{(]|$)`, "i");
+        return ability.test(this.oracle());
+      }
+      has_activate_ability() {
+        if (!this.card) return false;
+        if (this.oracle().match(/(^|\n)[^"]+("[^"]+"[^"]*)*:/)) {
+          return true;
+        }
+        if (this.is_any_type([
+          "Plains",
+          "Island",
+          "Swamp",
+          "Mountain",
+          "Forest"
+        ])) {
+          return true;
+        }
+        const activated_ability_words = {
+          "Augment": true,
+          "Aura Swap": true,
+          "Commander ninjutsu": true,
+          "Craft": true,
+          "Crew": true,
+          "Cycling": true,
+          "Embalm": true,
+          "Encore": true,
+          "Equip": true,
+          "Equipment Swap": true,
+          "Eternalize": true,
+          "Fortify": true,
+          "Host": true,
+          "Level Up": true,
+          "Ninjutsu": true,
+          "Outlast": true,
+          "Reconfigure": true,
+          "Reinforce": true,
+          "Saddle": true,
+          "Scavenge": true,
+          "Shackle": true,
+          "Specialize": true,
+          "Station": true,
+          "Transfigure": true,
+          "Transmute": true,
+          "Unearth": true
+        };
+        if (this.card.keywords.some((kw) => activated_ability_words[kw])) {
+          return true;
+        }
+        return Object.entries(activated_ability_words).filter(([_, activated]) => activated).some(([kw]) => this.has_ability(kw));
+      }
+      has_keyword(keyword) {
+        return this.card?.keywords.includes(keyword);
+      }
+      image_urls() {
+        const image_uris = this.face?.image_uris ?? this.card?.image_uris;
+        if (image_uris) {
+          return [
+            image_uris.grid,
+            image_uris.thumb
+          ].filter(Boolean);
+        }
+        return [];
+      }
+      back_id() {
+        return this.card?.card_back_id;
+      }
+      has_alternative_back() {
+        return this.back_id() !== _Face.DEFAULT_CARD_BACK_ID;
+      }
+      back_image_url() {
+        const id = this.back_id();
+        if (!id) return null;
+        return `https://backs.scryfall.io/large/${id[0]}/${id[1]}/${id}.jpg`;
+      }
+      token_name(flavor = false) {
+        if (!this.is_printed_type("Token")) return null;
+        return this.faces().map((face) => {
+          const parts = [];
+          const name = face.card_name("name").replace(/ Token$/, "");
+          const [types, subtypes] = face.face.type_line.split(/ — /g);
+          const supertypes = [];
+          const card_types = [];
+          types.split(" ").forEach((type) => {
+            if (Catalog.supertypes.has(type)) {
+              supertypes.push(type);
+            } else {
+              card_types.push(type);
+            }
+          });
+          if (supertypes.includes("Legendary")) parts.push("Legendary");
+          if (face.power() && face.toughness()) {
+            parts.push(`${face.power()}/${face.toughness()}`);
+          }
+          const colors = face.colors();
+          if (colors.size > 0 || !face.is_type("Land")) {
+            parts.push(face.colors().name().replace(" & ", colors.size > 2 ? ", and " : " and "));
+          }
+          supertypes.forEach((supertype) => {
+            if (![
+              "Legendary",
+              "Token"
+            ].includes(supertype)) parts.push(supertype);
+          });
+          parts.push(subtypes);
+          parts.push(...card_types);
+          parts.push("Token");
+          const abilities = [];
+          const keyword_abilities = face.card.keywords.filter((kw) => Catalog.keyword_abilities.has(kw));
+          const keyword_ability_regexp = new RegExp(`^(${keyword_abilities.join("|")})\\b`, "i");
+          face.oracle(true)?.split("\n").forEach((ability) => {
+            ability = ability.replace(/\s*\(.+\)$/, "");
+            if (ability.match(new RegExp(`^(This [a-z]+|${name}) is all colors.$`))) return;
+            if (ability.match(new RegExp(`^(This [a-z]+|${name}) is legendary.$`))) {
+              if (!parts.includes("Legendary")) parts.splice(0, 0, "Legendary");
+              return;
+            }
+            const keywords = ability.split(", ");
+            let is_keyword_line = keyword_abilities.length > 0 && keywords.every((keyword) => keyword_ability_regexp.test(keyword));
+            if (is_keyword_line) {
+              abilities.push(...keywords.map(title_case));
+            } else if (ability) {
+              abilities.push(`"${ability}"`);
+            }
+          });
+          if (abilities.length > 0) {
+            let ability_string = "with ";
+            abilities.forEach((ability, i) => {
+              if (i > 0) {
+                ability_string += i < abilities.length - 1 ? ", " : abilities.length > 2 ? ", and " : " and ";
+              }
+              ability_string += ability;
+            });
+            parts.push(ability_string);
+          }
+          const token_name = flavor ? face.card_name("flavor_name").replace(/ Token$/, "") : name;
+          const qualified_name = parts.filter(Boolean).join(" ");
+          if (token_name === subtypes) {
+            return qualified_name;
+          } else {
+            const article = /^([aeiou8∞]|18\b)/i.test(qualified_name) ? "an" : "a";
+            return `${token_name}, ${article} ${qualified_name}`;
+          }
+        }).join(" // ");
+      }
+      card_name(key = "name") {
+        if (this.is_printed_type("Token")) {
+          switch (key) {
+            case "token_name":
+              return this.token_name(false);
+            case "flavor_token_name":
+              return this.token_name(true);
+          }
+        }
+        const keys = {
+          "flavor_name": ["flavor_name", "printed_name", "name"],
+          "printed_name": ["printed_name", "flavor_name", "name"]
+        }[key] ?? ["name"];
+        for (const key2 of keys) {
+          if (this.face?.[key2]) {
+            const name = this.face[key2];
+            if (!name.includes(" // ") || this.is_card()) return name;
+          } else if (this.is_card() && this.card.card_faces) {
+            const names = this.faces().map((face) => face.card_name(key2)).filter(Boolean);
+            if (names.length === this.card.card_faces.length) {
+              const name = names.join(" // ");
+              if (!name.includes(" // ") || this.is_card()) return name;
+            }
+          }
+        }
+      }
+      artist() {
+        return this.face?.artist ?? this.card?.artist;
+      }
+    };
+  }
+});
+
+// ui/skeleton.ts
+function skeleton(name) {
+  return SVG.svg({
+    xmlns: "http://www.w3.org/2000/svg",
+    viewBox: "0 0 25 35"
+  }, [
+    SVG.rect({ x: 0, y: 0, width: 25, height: 35, fill: "#000000" }),
+    SVG.rect({ x: 2, y: 2, width: 21, height: 31, fill: "#1f1f1f" }),
+    SVG.g({ fill: "#3f3f3f", stroke: "#000000", stroke_width: 1 }, [
+      SVG.rect({ x: 0.5, y: 0.5, width: 24, height: 3, rx: 1.5 }),
+      SVG.rect({ x: 0.5, y: 19.5, width: 24, height: 3, rx: 1.5 }),
+      SVG.rect({ x: 18.5, y: 31.5, width: 6, height: 3, rx: 1.5 })
+    ]),
+    name && SVG.text({ x: 2, y: 2.5, fill: "#ffffff" }, name.length > 24 ? name.slice(0, 21) + "..." : name),
+    name && SVG.style(`
+            text {
+                font-family: monospace;
+                font-size: 1.5px;
+            }
+        `)
+  ]);
+}
+function skeleton_back() {
+  return SVG.svg({
+    xmlns: "http://www.w3.org/2000/svg",
+    viewBox: "0 0 25 35"
+  }, [
+    SVG.rect({ x: 0, y: 0, width: 25, height: 35, fill: "#000000" }),
+    SVG.rect({ x: 2, y: 2, width: 21, height: 31, fill: "#0000001f" })
+  ]);
+}
+function data_url(svg) {
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg.outerHTML).replaceAll(/[()"']/g, (s) => "%" + s.charCodeAt(0).toString(16))}`;
+}
+var init_skeleton = __esm({
+  "ui/skeleton.ts"() {
+    init_xml();
+  }
+});
+
+// storage.ts
+var storage_exports = {};
+__export(storage_exports, {
+  Storage: () => Storage
+});
+var Storage;
+var init_storage = __esm({
+  "storage.ts"() {
+    init_deck();
+    Storage = class {
+      static store_deck() {
+        window.localStorage.setItem("deck", JSON.stringify(Deck.CURRENT.json()));
+      }
+      static async load_deck() {
+        const json = window.localStorage.getItem("deck");
+        if (json) await Deck.load_from_json(JSON.parse(json));
+      }
+    };
+  }
+});
+
+// history/history.ts
+var History;
+var init_history = __esm({
+  "history/history.ts"() {
+    init_storage();
+    History = class {
+      static past = [];
+      static future = [];
+      static reset() {
+        this.past = [];
+        this.future = [];
+      }
+      static undo() {
+        const action = this.past.pop();
+        if (action) {
+          const reverse = action.reverse();
+          console.log("undid", action.message(), "by", reverse.message());
+          reverse.execute();
+          this.future.push(reverse);
+          Storage.store_deck();
+        }
+      }
+      static redo() {
+        const action = this.future.pop();
+        if (action) {
+          const reverse = action.reverse();
+          console.log("redid", reverse.message(), ", undoing", action.message());
+          reverse.execute();
+          this.past.push(reverse);
+          Storage.store_deck();
+        }
+      }
+      static shift(backwards = false) {
+        if (backwards) {
+          this.redo();
+        } else {
+          this.undo();
+        }
+      }
+      static record(action) {
+        this.past.push(action);
+        this.future = [];
+        Storage.store_deck();
+      }
+      static replace_for(action) {
+        const last = this.past.pop();
+        if (!last) return;
+        if (last.replaceable && action.can_replace(last)) {
+          const reverse = last.reverse();
+          reverse.execute();
+        } else {
+          this.past.push(last);
+        }
+      }
+      static dump() {
+        console.log("HISTORY");
+        this.past.forEach((action) => {
+          console.log(action?.message() ?? "null");
+        });
+      }
+    };
+    window.addEventListener("keydown", (event) => {
+      if (event.target instanceof HTMLInputElement || event.target.contentEditable === "true") {
+        return;
+      }
+      if (event.ctrlKey || event.metaKey) {
+        switch (event.key) {
+          case "y":
+            History.shift(!event.shiftKey);
+            event.preventDefault();
+            break;
+          case "z":
+            History.shift(event.shiftKey);
+            event.preventDefault();
+            break;
+        }
+      }
+    });
+  }
+});
+
+// history/action.ts
+var Action;
+var init_action = __esm({
+  "history/action.ts"() {
+    init_history();
+    Action = class {
+      replaceable = false;
+      is_noop() {
+        return false;
+      }
+      do(replace = false) {
+        this.replaceable = replace;
+        History.replace_for(this);
+        if (!this.is_noop()) {
+          this.execute();
+          History.record(this);
+        }
+      }
+      can_replace(action) {
+        return false;
+      }
+      static do(...parameters) {
+        new this(...parameters).do();
+      }
+      static replace(...parameters) {
+        new this(...parameters).do(true);
+      }
+    };
+  }
+});
+
+// history/deck-delete-card.ts
+var DeckDeleteCard;
+var init_deck_delete_card = __esm({
+  "history/deck-delete-card.ts"() {
+    init_action();
+    init_deck();
+    init_card_panel();
+    init_deck_add_card();
+    DeckDeleteCard = class extends Action {
+      constructor(card) {
+        super();
+        this.card = card;
+      }
+      card;
+      deck = Deck.CURRENT;
+      index;
+      message() {
+        return `Delete card "${this.card.name}"`;
+      }
+      execute() {
+        const { deck, card } = this;
+        this.index = deck.indexOf(card);
+        if (this.index > -1) {
+          deck.splice(this.index, 1);
+          deck.render_hooks();
+          if (card === CardPanel.SELECTED) {
+            CardPanel.close();
+          }
+        }
+      }
+      reverse() {
+        return new DeckAddCard(
+          this.card,
+          this.index
+        );
+      }
+      is_noop() {
+        const { deck, card } = this;
+        return deck.indexOf(card) < 0;
+      }
+    };
+  }
+});
+
+// history/card-edit-fields.ts
+var CardEditFields;
+var init_card_edit_fields = __esm({
+  "history/card-edit-fields.ts"() {
+    init_action();
+    init_deck();
+    CardEditFields = class _CardEditFields extends Action {
+      constructor(card, fields) {
+        super();
+        this.card = card;
+        this.fields = fields;
+      }
+      card;
+      fields;
+      old_fields;
+      can_replace(action) {
+        return action instanceof _CardEditFields && action.card === this.card && Object.keys(action.fields).join(",") === Object.keys(this.fields).join(",");
+      }
+      message() {
+        return `Set card ${Object.entries(this.fields).map(([key, value]) => `${key} to ${value}`).join(", ")}`;
+      }
+      execute() {
+        const { card, fields } = this;
+        this.old_fields = {};
+        Object.keys(fields).forEach((key) => this.old_fields[key] = card[key]);
+        Object.assign(card, fields);
+        if ([
+          "name",
+          "set",
+          "collector_number",
+          "language"
+        ].some((field) => field in fields)) {
+          if ("language" in fields) {
+            card.name = card.front_face().card_name("name");
+          }
+          card.reload(Deck.CURRENT.game).then(() => card.render_hooks());
+        }
+        card.render_hooks();
+      }
+      reverse() {
+        return new _CardEditFields(
+          this.card,
+          this.old_fields
+        );
+      }
+      is_noop() {
+        return Object.entries(this.fields).every(([key, value]) => this.card[key] === value);
+      }
+    };
+  }
+});
+
+// history/deck-add-card.ts
+var DeckAddCard;
+var init_deck_add_card = __esm({
+  "history/deck-add-card.ts"() {
+    init_action();
+    init_deck();
+    init_deck_delete_card();
+    init_card_edit_fields();
+    init_card_panel();
+    DeckAddCard = class extends Action {
+      constructor(card, index = null, match_existing = null) {
+        super();
+        this.card = card;
+        this.index = index;
+        this.match_existing = match_existing;
+      }
+      card;
+      index;
+      match_existing;
+      deck = Deck.CURRENT;
+      original_quantity = null;
+      message() {
+        return `Add card "${this.card.name}"`;
+      }
+      execute() {
+        const { deck, card, index, match_existing } = this;
+        if (match_existing) {
+          for (const existing_card of deck) {
+            if (match_existing(card, existing_card)) {
+              this.original_quantity = existing_card.quantity;
+              existing_card.quantity += card.quantity;
+              this.card = existing_card;
+              this.card.render_hooks();
+              CardPanel.open(this.card);
+              return;
+            }
+          }
+        }
+        if (index === null) {
+          deck.push(card);
+        } else {
+          deck.splice(index, 0, card);
+        }
+        deck.render_hooks();
+      }
+      reverse() {
+        if (this.original_quantity === null) {
+          return new DeckDeleteCard(
+            this.card
+          );
+        } else {
+          return new CardEditFields(
+            this.card,
+            { quantity: this.original_quantity }
+          );
+        }
+      }
+      is_noop() {
+        const { deck, card } = this;
+        return deck.includes(card);
+      }
+    };
+  }
+});
+
+// history/card-set-printing.ts
+var CardSetPrinting;
+var init_card_set_printing = __esm({
+  "history/card-set-printing.ts"() {
+    init_action();
+    init_card_edit_fields();
+    CardSetPrinting = class extends Action {
+      constructor(card, printing) {
+        super();
+        this.card = card;
+        this.printing = printing;
+      }
+      card;
+      printing;
+      old_values;
+      message() {
+        const { set, collector_number } = this.printing;
+        return `Set card printing to ${set}:${collector_number}`;
+      }
+      execute() {
+        const { card, printing } = this;
+        this.old_values = {
+          name: card.name,
+          set: card.set,
+          collector_number: card.collector_number,
+          language: card.language,
+          finish: card.finish,
+          card: card.card
+        };
+        card.hydrate_printing(printing);
+        card.render_hooks();
+      }
+      reverse() {
+        return new CardEditFields(
+          this.card,
+          this.old_values
+        );
+      }
+      is_noop() {
+        const { card, printing } = this;
+        return printing.id === card.card?.id && printing.name === card.card_name() && printing.set === card.set && printing.collector_number === card.collector_number && printing.lang === card.language.code() && printing.finishes.includes(card.finish.sf_finish());
+      }
+    };
+  }
+});
+
+// ui/dragger.ts
+var Dragger;
+var init_dragger = __esm({
+  "ui/dragger.ts"() {
+    init_xml();
+    init_deck_view();
+    init_card_view();
+    init_card_panel();
+    init_deck_add_card();
+    init_card_set_printing();
+    Dragger = class _Dragger {
+      static LAYER = HTML.div({ id: "drag-layer" });
+      static card = null;
+      static card_view = null;
+      static card_views = null;
+      static origin_element = null;
+      static origin = null;
+      static destination = null;
+      static starting_position = null;
+      static dragging = null;
+      static grab(card, card_view, location, event) {
+        _Dragger.drop();
+        _Dragger.card = card;
+        _Dragger.card_view = card_view;
+        _Dragger.card_views = location === "deck" ? DeckView.card_views.get(_Dragger.card) : [card_view];
+        _Dragger.origin_element = card_view.parentElement;
+        _Dragger.origin = location;
+        _Dragger.starting_position = [event.x, event.y];
+        document.body.classList.add("dragging");
+      }
+      static drag(event) {
+        if (!_Dragger.card) return;
+        let { width, height } = (_Dragger.dragging ?? _Dragger.card_view).getBoundingClientRect();
+        if (!_Dragger.dragging) {
+          const [x, y] = _Dragger.starting_position;
+          if (Math.hypot(event.x - x, event.y - y) < 8) return;
+          _Dragger.dragging = _Dragger.render_card();
+          _Dragger.origin_element.style.setProperty("--stack-width", `${width}px`);
+          _Dragger.origin_element.style.setProperty("--stack-height", `${height}px`);
+          const { top, left } = _Dragger.card_view.getBoundingClientRect();
+          _Dragger.dragging.style.setProperty("margin-left", `${left + width / 2 - x}px`);
+          _Dragger.dragging.style.setProperty("margin-top", `${top + height / 2 - y}px`);
+          if (event.target.classList.contains("trigger")) {
+            _Dragger.dragging.classList.toggle("invert", !_Dragger.card_view.classList.contains("invert"));
+          }
+          _Dragger.LAYER.classList.toggle("show-quantity", _Dragger.card_views.length > 1);
+          if (_Dragger.origin === "deck") {
+            _Dragger.card_view.classList.add("dragged");
+            _Dragger.card_views.forEach((card_view) => card_view.classList.add("fade-out"));
+          }
+          _Dragger.LAYER.append(_Dragger.dragging);
+        } else {
+          _Dragger.dragging.style.removeProperty("margin-top");
+          _Dragger.dragging.style.removeProperty("margin-left");
+          _Dragger.dragging.classList.toggle("invert", _Dragger.card_view.classList.contains("invert"));
+        }
+        _Dragger.LAYER.style.setProperty("--drag-x", `${event.x - width / 2}px`);
+        _Dragger.LAYER.style.setProperty("--drag-y", `${event.y - height / 2}px`);
+        _Dragger.destination = _Dragger.destination_at(event.x, event.y);
+        if (_Dragger.destination === "deck") {
+          HTML.div({ id: "deck-cards", data_drop: _Dragger.origin });
+        } else {
+          HTML.div({ id: "deck-cards", data_drop: null });
+        }
+        if (_Dragger.destination === "panel") {
+          HTML.div({ id: CardPanel.id, data_drop: _Dragger.origin });
+        } else {
+          HTML.div({ id: CardPanel.id, data_drop: null });
+        }
+      }
+      static drop(event) {
+        if (_Dragger.dragging) {
+          _Dragger.LAYER.classList.remove("show-quantity");
+          _Dragger.dragging.classList.add("fade-out");
+          _Dragger.dragging = null;
+          _Dragger.card_views.forEach((card_view) => card_view.classList.remove("dragged", "fade-out"));
+          switch (_Dragger.origin) {
+            case "deck":
+              switch (_Dragger.destination) {
+                case "deck":
+                  break;
+                case "panel":
+                  CardPanel.open(_Dragger.card);
+                  break;
+              }
+              break;
+            case "search":
+              switch (_Dragger.destination) {
+                case "deck":
+                  DeckAddCard.do(
+                    _Dragger.card,
+                    null,
+                    (new_card, existing_card) => existing_card.card?.id === new_card.card?.id
+                  );
+                  break;
+                case "panel":
+                  if (CardPanel.SELECTED) {
+                    CardSetPrinting.do(CardPanel.SELECTED, _Dragger.card.card);
+                  }
+                  break;
+              }
+              break;
+          }
+        }
+        _Dragger.card = null;
+        document.body.classList.remove("dragging");
+        HTML.div({ id: "deck-cards", data_drop: null });
+        HTML.div({ id: CardPanel.id, data_drop: null });
+      }
+      static destination_at(x, y) {
+        if (y < HTML.div({ id: "search" }).getBoundingClientRect().height) {
+          return "search";
+        }
+        if (x >= CardPanel.element().getBoundingClientRect().left - 64) {
+          return "panel";
+        }
+        const { top, height } = DeckView.DECK_ELEMENT.getBoundingClientRect();
+        if (y < top + height) {
+          return "deck";
+        }
+        return null;
+      }
+      static render_card() {
+        return _Dragger.card ? CardView.render(_Dragger.card, "dragging-card", { location: "dragger" }) : null;
+      }
+    };
+    document.addEventListener("pointermove", Dragger.drag);
+    document.addEventListener("pointerup", Dragger.drop);
+    document.addEventListener("pointercancel", Dragger.drop);
+  }
+});
+
+// ui/panel.ts
+var Panel;
+var init_panel = __esm({
+  "ui/panel.ts"() {
+    init_xml();
+    Panel = class {
+      static id;
+      static element() {
+        return HTML.div({ id: this.id });
+      }
+      static toggle(...args) {
+        if (this.element().classList.contains("collapsed")) {
+          this.open(...args);
+        } else {
+          this.close(...args);
+        }
+      }
+      static open(...args) {
+        this.element().classList.remove("collapsed");
+      }
+      static close(...args) {
+        this.element().classList.add("collapsed");
+      }
+    };
+  }
+});
+
+// search/search-term/search-query.ts
+var SearchQuery;
+var init_search_query = __esm({
+  "search/search-term/search-query.ts"() {
+    SearchQuery = class {
+      can_filter() {
+        return true;
+      }
+      toString() {
+        return this.to_string();
+      }
+    };
+  }
+});
+
+// search/search-term/intersection.ts
+var Intersection;
+var init_intersection = __esm({
+  "search/search-term/intersection.ts"() {
+    init_search_query();
+    Intersection = class _Intersection extends SearchQuery {
+      constructor(terms = []) {
+        super();
+        this.terms = terms;
+        this.terms = this.terms.flatMap((term) => term instanceof _Intersection ? term.terms : [term]);
+      }
+      terms;
+      static of(terms) {
+        terms = terms.filter(Boolean);
+        return terms.length > 1 ? new _Intersection(terms) : terms[0] ?? null;
+      }
+      can_filter() {
+        return this.terms.every((term) => term.can_filter());
+      }
+      filter(card) {
+        return this.terms.every((term) => term.filter(card));
+      }
+      to_string() {
+        return this.terms.map((term) => term.to_string(true)).join(" ");
+      }
+    };
+  }
+});
+
+// search/search-term/union.ts
+var Union;
+var init_union = __esm({
+  "search/search-term/union.ts"() {
+    init_search_query();
+    Union = class _Union extends SearchQuery {
+      constructor(terms = []) {
+        super();
+        this.terms = terms;
+        this.terms = this.terms.flatMap((term) => term instanceof _Union ? term.terms : [term]);
+      }
+      terms;
+      static of(terms) {
+        terms = terms.filter(Boolean);
+        return terms.length > 1 ? new _Union(terms) : terms[0] ?? null;
+      }
+      can_filter() {
+        return this.terms.every((term) => term.can_filter());
+      }
+      filter(card) {
+        return this.terms.some((term) => term.filter(card));
+      }
+      to_string(bracket = false) {
+        const string = this.terms.map((term) => term.to_string()).join(" or ");
+        return bracket && this.terms.length > 1 ? `(${string})` : string;
+      }
+    };
+  }
+});
+
+// format.ts
+var Format;
+var init_format = __esm({
+  "format.ts"() {
+    init_designation();
+    Format = class _Format extends Designation {
+      static prefix = "format";
+      static standard = new _Format("Standard");
+      static future = new _Format("Future Standard", { codes: ["future"] });
+      static historic = new _Format("Historic");
+      static timeless = new _Format("Timeless");
+      static gladiator = new _Format("Gladiator", { cards: 100, sideboard_limit: 0, copy_limit: 1 });
+      static pioneer = new _Format("Pioneer");
+      static modern = new _Format("Modern");
+      static legacy = new _Format("Legacy");
+      static pauper = new _Format("Pauper");
+      static vintage = new _Format("Vintage");
+      static penny = new _Format("Penny Dreadful", { codes: ["penny"] });
+      static commander = new _Format("Commander (EDH)", { codes: ["commander"], cards: 100, sideboard_limit: 0, copy_limit: 1, has_commander: true });
+      static oathbreaker = new _Format("Oathbreaker", { cards: 60, sideboard_limit: 0, copy_limit: 1, has_oathbreaker: true, has_signature_spell: true });
+      static standard_brawl = new _Format("Standard Brawl", { cards: 60, sideboard_limit: 0, copy_limit: 1, has_brawler: true });
+      static brawl = new _Format("Brawl", { cards: 100, sideboard_limit: 0, copy_limit: 1, has_brawler: true });
+      static competitive_brawl = new _Format("Competitive Brawl", { cards: 100, sideboard_limit: 0, copy_limit: 1, has_brawler: true });
+      static alchemy = new _Format("Alchemy");
+      static pauper_commander = new _Format("Pauper Commander", { cards: 100, sideboard_limit: 0, copy_limit: 1, has_commander: true });
+      static duel = new _Format("Duel Commander", { codes: ["duel"] });
+      static oldschool = new _Format("Old School 93/94", { codes: ["oldschool"] });
+      static premodern = new _Format("Premodern");
+      static predh = new _Format("PreDH", { cards: 100, sideboard_limit: 0, copy_limit: 1, has_commander: true });
+      static tlr = new _Format("Tiny Leaders: Reborn", { codes: ["tlr"] });
+      cards = [60, Infinity];
+      sideboard_limit = 15;
+      copy_limit = 4;
+      has_commander = false;
+      has_brawler = false;
+      has_oathbreaker = false;
+      has_signature_spell = false;
+      constructor(name, format = {}) {
+        super(name, format.codes ?? [name.toLowerCase().replaceAll(/\s/g, "_")]);
+        Object.assign(this, format);
+      }
+      min_cards() {
+        return (Array.isArray(this.cards) ? this.cards[0] : this.cards) ?? 0;
+      }
+      max_cards() {
+        return (Array.isArray(this.cards) ? this.cards[1] : this.cards) ?? Infinity;
+      }
+      has_command_zone() {
+        return this.has_commander || this.has_brawler || this.has_oathbreaker;
+      }
+    };
+  }
+});
+
+// search/search-term/search-term.ts
+var SearchTerm;
+var init_search_term = __esm({
+  "search/search-term/search-term.ts"() {
+    init_search_query();
+    init_value();
+    SearchTerm = class extends SearchQuery {
+      constructor(value, operator = ":", parity = true, key) {
+        super();
+        this.value = value;
+        this.operator = operator;
+        this.parity = parity;
+        this.key = key;
+        this.key ??= this.constructor.keys[0];
+      }
+      value;
+      operator;
+      parity;
+      key;
+      static keys;
+      static operators = [":", "=", "!=", "<", ">", "<=", ">="];
+      static default_operator = "=";
+      current_operator() {
+        return this.operator === ":" ? this.constructor.default_operator : this.operator;
+      }
+      compare(card_value) {
+        switch (this.current_operator()) {
+          case "=":
+            return card_value === this.value;
+          case "!=":
+            return card_value !== this.value;
+          case "<":
+            return card_value < this.value;
+          case ">":
+            return card_value > this.value;
+          case "<=":
+            return card_value <= this.value;
+          case ">=":
+            return card_value >= this.value;
+        }
+      }
+      value_string() {
+        return `${this.value}`;
+      }
+      to_string() {
+        return [
+          this.parity ? "" : "-",
+          this.key,
+          this.operator,
+          this.value_string()
+        ].join("");
+      }
+      static parse(term) {
+        const regexp = new RegExp(
+          `^(?<negate>-)?(?<key>${this.keys.join("|")})(?<operator>${this.operators.join("|")})(?<value>.+)$`,
+          "i"
+        );
+        const match = term.match(regexp);
+        if (match) {
+          let { negate, key, operator, value } = match.groups;
+          return this.from_string(
+            value,
+            operator,
+            Boolean(negate),
+            key
+          );
+        }
+        return null;
+      }
+      static from_string(value, operator, negate = false, key) {
+        value = this.parse_value(value);
+        return !is_nullish(value) ? new this(
+          value,
+          operator,
+          !negate,
+          key
+        ) : null;
+      }
+      static parse_value(value) {
+        return null;
+      }
+      static strip_quotes(string) {
+        const string_match = string.match(/^"(.+)"$/g) ?? string.match(/^'(.+)'$/g) ?? string.match(/^`(.+)`$/g);
+        return string_match?.[1] ?? string;
+      }
+    };
+  }
+});
+
+// search/search-term/format-term.ts
+var FormatTerm;
+var init_format_term = __esm({
+  "search/search-term/format-term.ts"() {
+    init_format();
+    init_search_term();
+    FormatTerm = class extends SearchTerm {
+      static keys = ["f", "format"];
+      static operators = [":", "="];
+      static parse_value(value) {
+        return Format.match(value);
+      }
+      filter(card) {
+        return this.parity === card.is_legal(this.value);
+      }
+      value_string() {
+        return `${this.value.code().replaceAll(/_/g, "")}`;
+      }
+    };
+  }
+});
+
+// game.ts
+var Game;
+var init_game = __esm({
+  "game.ts"() {
+    init_designation();
+    Game = class _Game extends Designation {
+      static prefix = "game";
+      static paper = new _Game("Paper");
+      static mtgo = new _Game("Magic Online", ["mtgo"]);
+      static arena = new _Game("Arena");
+      constructor(name, codes = [name.toLowerCase().replaceAll(/\s/g, "")]) {
+        super(name, codes);
+      }
+    };
+  }
+});
+
+// search/search-term/game-term.ts
+var GameTerm;
+var init_game_term = __esm({
+  "search/search-term/game-term.ts"() {
+    init_game();
+    init_search_term();
+    GameTerm = class extends SearchTerm {
+      static keys = ["game"];
+      static operators = [":", "="];
+      static parse_value(value) {
+        return Game.match(value);
+      }
+      filter(card) {
+        return this.parity === card.is_available(this.value);
+      }
+    };
+  }
+});
+
+// search/search-term/color-term.ts
+var ColorTerm;
+var init_color_term = __esm({
+  "search/search-term/color-term.ts"() {
+    init_color_set();
+    init_search_term();
+    ColorTerm = class extends SearchTerm {
+      static keys = ["c", "color"];
+      static default_operator = ">=";
+      static parse_value(value) {
+        value = value.replaceAll(/[^0-9A-Z]/gi, "");
+        if (value.match(/^[0-5]$/)) {
+          return Number.parseInt(value);
+        } else {
+          return ColorSet.from_name(value);
+        }
+      }
+      color_sets(card) {
+        return card.all_faces().map((face) => face.colors());
+      }
+      filter(card) {
+        return this.color_sets(card).some((colors) => {
+          if (typeof this.value === "number") {
+            return this.parity === this.compare(colors.size);
+          } else {
+            return this.parity === {
+              "=": colors === this.value,
+              "!=": colors !== this.value,
+              "<": colors.within(this.value) && colors !== this.value,
+              ">": colors.contains(this.value) && colors !== this.value,
+              "<=": colors.within(this.value),
+              ">=": colors.contains(this.value)
+            }[this.current_operator()];
+          }
+        });
+      }
+    };
+  }
+});
+
+// search/search-term/color-identity-term.ts
+var ColorIdentityTerm;
+var init_color_identity_term = __esm({
+  "search/search-term/color-identity-term.ts"() {
+    init_color_term();
+    ColorIdentityTerm = class extends ColorTerm {
+      static keys = ["id", "identity"];
+      static default_operator = "<=";
+      color_sets(card) {
+        return [card.color_identity()];
+      }
+    };
+  }
+});
+
+// search/search-term/negated-term.ts
+var NegatedTerm;
+var init_negated_term = __esm({
+  "search/search-term/negated-term.ts"() {
+    init_search_query();
+    NegatedTerm = class extends SearchQuery {
+      constructor(term) {
+        super();
+        this.term = term;
+      }
+      term;
+      can_filter() {
+        return this.term.can_filter();
+      }
+      filter(card) {
+        return !this.term.filter(card);
+      }
+      to_string(bracket) {
+        return `-${this.term.to_string(bracket)}`;
+      }
+    };
+  }
+});
+
+// search/search-term/regexp-term.ts
+var RegexpTerm;
+var init_regexp_term = __esm({
+  "search/search-term/regexp-term.ts"() {
+    init_search_term();
+    RegexpTerm = class extends SearchTerm {
+      static operators = [":", "="];
+      static parse_value(value) {
+        const regexp_match = value.match(/^\/(.+)\/$/g);
+        if (regexp_match) {
+          return new RegExp(regexp_match[1], "gi");
+        }
+        return this.strip_quotes(value).toLowerCase();
+      }
+    };
+  }
+});
+
+// search/search-term/type-term.ts
+var TypeTerm;
+var init_type_term = __esm({
+  "search/search-term/type-term.ts"() {
+    init_regexp_term();
+    TypeTerm = class extends RegexpTerm {
+      static keys = ["t", "type"];
+      filter(card) {
+        return this.parity === (this.value instanceof RegExp ? this.value.test(card.card.type_line) : card.card.type_line.toLowerCase().includes(this.value));
+      }
+    };
+  }
+});
+
+// search/search-term/name-term.ts
+var NameTerm;
+var init_name_term = __esm({
+  "search/search-term/name-term.ts"() {
+    init_regexp_term();
+    NameTerm = class _NameTerm extends RegexpTerm {
+      constructor(value, operator = ":", parity = true, key, exact = false) {
+        super(value, operator, parity, key);
+        this.value = value;
+        this.operator = operator;
+        this.parity = parity;
+        this.key = key;
+        this.exact = exact;
+      }
+      value;
+      operator;
+      parity;
+      key;
+      exact;
+      static keys = ["name"];
+      value_string() {
+        return `"${this.value}"`;
+      }
+      to_string() {
+        if (this.exact) {
+          return (this.parity ? "!" : "-!") + this.value_string();
+        } else {
+          return [
+            this.parity ? "" : "-",
+            this.key,
+            this.key && this.operator,
+            this.value_string()
+          ].filter(Boolean).join("");
+        }
+      }
+      filter(card) {
+        return this.parity === Object.keys(card.name_face_map()).some((name) => this.value instanceof RegExp ? this.value.test(name) : this.exact ? name.toLowerCase() === this.value : name.toLowerCase().includes(this.value));
+      }
+      static parse_naked(term) {
+        const match = term.match(new RegExp(`^(?<negate>-)?(?<exact>!)?(?<value>.+)$`, "i"));
+        return new _NameTerm(
+          this.parse_value(match.groups.value),
+          void 0,
+          !match.groups.negate,
+          void 0,
+          Boolean(match.groups.exact)
+        );
+      }
+    };
+  }
+});
+
+// search/search-term/unknown-term.ts
+var UnknownTerm;
+var init_unknown_term = __esm({
+  "search/search-term/unknown-term.ts"() {
+    init_search_term();
+    UnknownTerm = class extends SearchTerm {
+      static keys = [".+"];
+      can_filter() {
+        return false;
+      }
+      filter(card) {
+        return false;
+      }
+      static parse_value(value) {
+        return value;
+      }
+    };
+  }
+});
+
+// search/search-term/set-term.ts
+var SetTerm;
+var init_set_term = __esm({
+  "search/search-term/set-term.ts"() {
+    init_search_term();
+    init_api();
+    SetTerm = class extends SearchTerm {
+      static keys = ["s", "set", "e", "edition"];
+      static operators = [":", "="];
+      static parse_value(value) {
+        return this.strip_quotes(value).split(",").map((set) => API.SETS.normalise(set));
+      }
+      filter(card) {
+        return this.parity === this.value.includes(card.card.set);
+      }
+    };
+  }
+});
+
+// search/search-term/numeric-term.ts
+var NumericTerm;
+var init_numeric_term = __esm({
+  "search/search-term/numeric-term.ts"() {
+    init_search_term();
+    NumericTerm = class extends SearchTerm {
+      static parse_value(value) {
+        return Number.parseFloat(value) || 0;
+      }
+    };
+  }
+});
+
+// search/search-term/power-term.ts
+var PowerTerm;
+var init_power_term = __esm({
+  "search/search-term/power-term.ts"() {
+    init_numeric_term();
+    PowerTerm = class extends NumericTerm {
+      static keys = ["pow", "power"];
+      filter(card) {
+        return this.parity === card.all_faces().some((face) => this.compare(NumericTerm.parse_value(face.power())));
+      }
+    };
+  }
+});
+
+// search/search-term/toughness-term.ts
+var ToughnessTerm;
+var init_toughness_term = __esm({
+  "search/search-term/toughness-term.ts"() {
+    init_numeric_term();
+    ToughnessTerm = class extends NumericTerm {
+      static keys = ["tou", "toughness"];
+      filter(card) {
+        return this.parity === card.all_faces().some((face) => this.compare(NumericTerm.parse_value(face.toughness())));
+      }
+    };
+  }
+});
+
+// search/search-term/language-term.ts
+var LanguageTerm;
+var init_language_term = __esm({
+  "search/search-term/language-term.ts"() {
+    init_search_term();
+    init_language();
+    LanguageTerm = class extends SearchTerm {
+      static keys = ["lang", "language"];
+      static operators = [":", "="];
+      static parse_value(value) {
+        return Language.match(value);
+      }
+      filter(card) {
+        return this.parity === (this.value.code() === card.card.lang);
+      }
+    };
+  }
+});
+
+// search/search-term/oracle-term.ts
+var OracleTerm;
+var init_oracle_term = __esm({
+  "search/search-term/oracle-term.ts"() {
+    init_regexp_term();
+    OracleTerm = class extends RegexpTerm {
+      static keys = ["o", "oracle"];
+      filter(card) {
+        return this.parity === (this.value instanceof RegExp ? this.value.test(card.card.oracle_text) : card.card.oracle_text.toLowerCase().includes(this.value));
+      }
+    };
+  }
+});
+
+// search/search-parser.ts
+var SearchParser;
+var init_search_parser = __esm({
+  "search/search-parser.ts"() {
+    init_intersection();
+    init_union();
+    init_format_term();
+    init_game_term();
+    init_color_identity_term();
+    init_negated_term();
+    init_color_term();
+    init_type_term();
+    init_name_term();
+    init_unknown_term();
+    init_set_term();
+    init_power_term();
+    init_toughness_term();
+    init_language_term();
+    init_oracle_term();
+    SearchParser = class _SearchParser {
+      static parse(query) {
+        const tokens = _SearchParser.tokenise(query);
+        return _SearchParser.parse_tokens(tokens);
+      }
+      static tokenise(query) {
+        return [...query.matchAll(new RegExp([
+          "-?\\(",
+          "\\)",
+          "(-?[a-z]+(!=|<=|>=|[:=<>]))?(\"[^\"]*\"|'[^']*'|`[^`]*`|\\\\/([^\\\\\\\\/]|\\\\\\\\.)*\\\\/)",
+          "\\S*[^\\s()]"
+        ].join("|"), "gi"))].map((match) => match[0]);
+      }
+      static parse_tokens(tokens) {
+        let query = [];
+        let token;
+        parsing:
+          while (token = tokens.shift()) {
+            switch (token.toLowerCase()) {
+              case "(":
+                query.push(_SearchParser.parse_tokens(tokens));
+                break;
+              case "-(":
+                query.push(new NegatedTerm(_SearchParser.parse_tokens(tokens)));
+                break;
+              case ")":
+                break parsing;
+              case "and":
+                break;
+              case "or":
+                return Union.of([
+                  Intersection.of(query),
+                  _SearchParser.parse_tokens(tokens)
+                ]);
+              default:
+                query.push(_SearchParser.parse_term(token));
+            }
+          }
+        return Intersection.of(query);
+      }
+      static parse_term(term) {
+        for (const Term of [
+          ColorTerm,
+          ColorIdentityTerm,
+          FormatTerm,
+          GameTerm,
+          NameTerm,
+          SetTerm,
+          LanguageTerm,
+          TypeTerm,
+          OracleTerm,
+          PowerTerm,
+          ToughnessTerm,
+          UnknownTerm
+        ]) {
+          const search_term = Term.parse(term);
+          if (search_term) return search_term;
+        }
+        return NameTerm.parse_naked(term);
+      }
+    };
+  }
+});
+
+// ui/search/search.ts
+var Search;
+var init_search = __esm({
+  "ui/search/search.ts"() {
+    init_xml();
+    init_api();
+    init_deck_card();
+    init_card_view();
+    init_text();
+    init_panel();
+    init_deck();
+    init_deck_add_card();
+    init_search_parser();
+    init_deck_view();
+    init_intersection();
+    init_format_term();
+    init_game_term();
+    init_color_identity_term();
+    Search = class _Search extends Panel {
+      static id = "search-results";
+      static HISTORY = /* @__PURE__ */ new Set();
+      static HISTORY_INDEX = 0;
+      static CURRENT_VALUE = "";
+      static RUNNING_QUERY = null;
+      static CURRENT_QUERY = null;
+      static initialise() {
+        HTML.button({
+          id: "search-collapse",
+          onclick: () => this.toggle()
+        });
+        HTML.form({
+          id: "search-form",
+          onsubmit: (_, event) => {
+            event.preventDefault();
+            this.run(HTML.input({ id: "search-query" }).value);
+          }
+        });
+        HTML.button({
+          id: "search-reset",
+          onclick: () => this.reset()
+        });
+        HTML.button({
+          id: "search-clear",
+          onclick: () => this.clear()
+        });
+        HTML.input({
+          id: "search-results",
+          onwheel: (input, event) => {
+            if (event.deltaX === 0) {
+              input.scrollLeft += event.deltaY;
+              event.preventDefault();
+            }
+          }
+        });
+      }
+      static reset() {
+        HTML.input({ id: "search-query", value: this.default_query() + " " });
+        this.update_current_query(null);
+      }
+      static clear() {
+        HTML.input({ id: "search-query", value: "" });
+        this.update_current_query(null);
+      }
+      static open() {
+        HTML.button({ id: "search-collapse" }, "-");
+        super.open();
+      }
+      static close() {
+        HTML.button({ id: "search-collapse" }, "+");
+        super.close();
+      }
+      static default_query() {
+        const query = new Intersection();
+        if (Deck.CURRENT.format) {
+          query.terms.push(new FormatTerm(Deck.CURRENT.format));
+        }
+        if (Deck.CURRENT.game) {
+          query.terms.push(new GameTerm(Deck.CURRENT.game));
+        }
+        const color_id = Deck.CURRENT.color_identity();
+        if (color_id) {
+          query.terms.push(new ColorIdentityTerm(color_id));
+        }
+        return query.to_string();
+      }
+      static async run(query) {
+        query = query.replaceAll(/^\s+|\s+$/g, "").replaceAll(/\s+/g, " ");
+        HTML.input({ id: "search-query", value: query });
+        if (!query) {
+          this.clear();
+          return;
+        }
+        this.HISTORY.delete(query);
+        this.HISTORY.add(query);
+        this.HISTORY_INDEX = 1;
+        HTML.input({
+          id: "search-query",
+          oninput: (input) => {
+            this.HISTORY_INDEX = 0;
+            this.CURRENT_VALUE = input.value;
+          },
+          onkeydown: (input, event) => {
+            switch (event.key) {
+              case "ArrowUp":
+                if (this.HISTORY_INDEX < this.HISTORY.size) {
+                  this.HISTORY_INDEX++;
+                  input.value = [...this.HISTORY][this.HISTORY.size - this.HISTORY_INDEX];
+                }
+                event.preventDefault();
+                return;
+              case "ArrowDown":
+                if (this.HISTORY_INDEX > 0) {
+                  this.HISTORY_INDEX--;
+                  input.value = [...this.HISTORY][this.HISTORY.size - this.HISTORY_INDEX] ?? this.CURRENT_VALUE;
+                }
+                event.preventDefault();
+                return;
+            }
+          }
+        });
+        this.open();
+        this.element().scrollTo({ left: 0, behavior: "smooth" });
+        HTML.div({ id: "search-status" }, "Searching...");
+        HTML.div({ id: "search-results", class: "searching" }, HTML.div(
+          { class: "groups" },
+          [...Array(Math.max(Math.ceil(window.innerWidth / 208), 3))].map(
+            (_, i) => HTML.div({
+              id: `search-stack-${i}`,
+              class: "stack",
+              style: { "animation_delay": `${i * 0.2}s` }
+            }, [])
+          )
+        ));
+        this.update_current_query(SearchParser.parse(query));
+        _Search.RUNNING_QUERY = query;
+        const card_list = await API.card_search(query);
+        if (_Search.RUNNING_QUERY !== query) return;
+        if (card_list) {
+          HTML.div({ id: "search-status" }, `Found ${count_plural(card_list.total_cards, "card")}`);
+          HTML.div({ id: "search-results", class: [] }, HTML.div(
+            { class: "groups" },
+            card_list.data.map((card) => DeckCard.from_card(card)).map((card, i) => HTML.div(
+              { id: `search-stack-${i}`, class: "stack" },
+              CardView.render(card, `search-result-${i}`, {
+                location: "search",
+                on_click: () => DeckAddCard.do(
+                  DeckCard.from_card(card.card),
+                  null,
+                  (new_card, existing_card) => existing_card.card?.id === new_card.card?.id
+                ),
+                on_drag: () => {
+                }
+              })
+            ))
+          ));
+        } else {
+          this.close();
+          HTML.div({ id: "search-status" }, "No cards found");
+          HTML.div({ id: "search-results", class: [] }, []);
+        }
+      }
+      static update_current_query(query) {
+        console.log(query);
+        console.log(query?.to_string());
+        this.CURRENT_QUERY = query?.can_filter() ? query : null;
+        Deck.CURRENT.forEach((card) => {
+          DeckView.toggle_card_class(
+            card,
+            "search-match",
+            this.CURRENT_QUERY?.filter(card) ?? false
+          );
+        });
+      }
+    };
+  }
+});
+
+// ui/card-view.ts
+var CardView;
+var init_card_view = __esm({
+  "ui/card-view.ts"() {
+    init_xml();
+    init_skeleton();
+    init_deck_view();
+    init_card_panel();
+    init_language();
+    init_dragger();
+    init_search();
+    CardView = class {
+      static render(card, id = null, options = {}) {
+        const {
+          location,
+          face_id = card.display_face_id,
+          is_duplicate = false,
+          on_click = null,
+          on_drag = null
+        } = options;
+        const card_class = /* @__PURE__ */ new Set(["card"]);
+        if (location !== "dragger") {
+          card_class.add("fade-in");
+        }
+        if (location === "deck") {
+          if (is_duplicate) {
+            card_class.add("duplicate");
+          }
+          if (card.quantity < 1) {
+            card_class.add("ghost");
+          }
+          if (DeckView.errors.some((error) => error.cards?.includes(card))) {
+            card_class.add("error");
+          }
+          if (card === CardPanel.SELECTED) {
+            card_class.add("select");
+          }
+          if (Dragger.dragging && Dragger.card === card) {
+            card_class.add("dragged");
+          }
+          if (Search.CURRENT_QUERY?.filter(card)) {
+            card_class.add("search-match");
+          }
+        }
+        const faces = [];
+        const face_shadows = [];
+        switch (card.layout()) {
+          case "transform":
+          case "modal_dfc":
+          case "double_faced_token":
+          case "reversible_card":
+          case "art_series":
+            card_class.add("transform");
+            if (face_id === 1) card_class.add("invert");
+            break;
+          case "split":
+            if (card.has_keyword("Aftermath")) {
+              card_class.add("aftermath");
+              if (face_id === 1) card_class.add("invert");
+              face_shadows[0] = HTML.div({
+                id: `${id}-face-0-shadow`,
+                class: ["face-shadow", "aftermath", `face-${face_id ?? "all"}`],
+                style: null
+              });
+            } else {
+              card_class.add("landscape");
+              if (card.card.card_faces.length === 2) {
+                face_shadows[0] = HTML.div({
+                  id: `${id}-face-0-shadow`,
+                  class: ["face-shadow", "split", `face-${face_id ?? "all"}`],
+                  style: null
+                });
+              }
+            }
+            break;
+          case "flip":
+            card_class.add("flip");
+            if (face_id === 1) card_class.add("invert");
+            const is_token = card.is_type("Token");
+            face_shadows[0] = HTML.div({
+              id: `${id}-face-0-shadow`,
+              class: ["face-shadow", is_token ? "flip-token" : "flip", `face-${face_id ?? "all"}`],
+              style: null
+            });
+            break;
+          case "adventure":
+            face_shadows[0] = HTML.div({
+              id: `${id}-face-0-shadow`,
+              class: ["face-shadow", "adventure", `face-${face_id ?? "all"}`],
+              style: null
+            });
+            break;
+          case "prepare":
+            face_shadows[0] = HTML.div({
+              id: `${id}-face-0-shadow`,
+              class: ["face-shadow", "prepare", `face-${face_id ?? "all"}`],
+              style: null
+            });
+            break;
+          case "meld":
+            const parts = card.card.all_parts;
+            const my_part = parts.find((part) => part.name === card.card.name);
+            if (my_part?.component === "meld_result") {
+              card_class.add("double");
+            }
+            break;
+          case "scheme":
+          case "vanguard":
+            card_class.add("double");
+            break;
+          case "planar":
+            card_class.add("double");
+            card_class.add("landscape");
+            break;
+        }
+        if (card.is_type("Battle")) {
+          card_class.add("landscape-front");
+        }
+        let faces_style = {};
+        let face_style = [];
+        switch (card.card?.id) {
+          // Hawkins National Laboratory // The Upside Down
+          case "83a86763-c3fe-4cff-8b65-22cb329d112c":
+            faces_style["--transform-initial"] = "rotateX(0deg)";
+            faces_style["--transform-final"] = "rotateX(180deg)";
+            face_style[1] = {
+              "--specular-x": "calc(50% - var(--cursor-x) * 1px)",
+              "--specular-y": "calc(50% - var(--cursor-y) * 1px)"
+            };
+            break;
+          // Mind Flayer, the Shadow
+          case "0fbaa2f0-9ad0-4ce2-8ce6-359d01bd524c":
+            card_class.add("flip");
+            card_class.add("invert");
+            break;
+        }
+        switch (card.card?.oracle_id) {
+          // Topsy Turvy
+          case "4516f30c-fb21-4371-818f-7dd211612a72":
+            card_class.add("flip");
+            card_class.add("invert");
+            break;
+          // Curse of the Fire Penguin // Curse of the Fire Penguin Creature
+          case "8d8b9933-d7a2-4adc-85ee-ac62b23e784f":
+            face_shadows[0] = HTML.div({
+              id: `${id}-face-0-shadow`,
+              class: ["face-shadow", `face-${face_id ?? "all"}`],
+              style: {
+                background_image: `linear-gradient(
+                            to bottom,
+                            white calc(23 * var(--card-scale)),
+                            black calc(24 * var(--card-scale))
+                        )`
+              }
+            });
+            break;
+          // Burning Cinder Fury of Crimson Chaos Fire
+          case "9716976e-1b52-4351-932e-b99fe206afbd":
+            card_class.add("landscape");
+            break;
+          // Who // What // When // Where // Why
+          case "adfe1b07-dd82-4c39-a7a6-ded0b1c39761":
+            card_class.delete("landscape");
+            card_class.add("landscape-front");
+            if ([2, 3, 4].includes(face_id)) card_class.add("invert");
+            faces_style["transform-origin"] = "calc(var(--card-width) / 2) 50%";
+            faces_style["--transform-initial"] = "rotateZ(90deg)";
+            faces_style["--transform-final"] = "rotateZ(0deg)";
+            break;
+        }
+        if (card.card?.oversized) {
+          card_class.add("double");
+        }
+        [0, 1].forEach((face_id2) => {
+          if (face_id2 > 0 && !(card.is_double_faced() || card.has_alternative_back())) {
+            return;
+          }
+          const urls = [];
+          const face_class = /* @__PURE__ */ new Set();
+          if (face_id2 === 0 || card.is_double_faced()) {
+            const face = card.faces()[face_id2];
+            urls.push(...face.image_urls());
+            let name = card.is_double_faced() && face.card_name() || card.card_name();
+            if (card.set && card.collector_number) {
+              name ||= `[${card.set.toUpperCase()}:${card.collector_number}]`;
+            }
+            if (Language.detect_font(name)) {
+              name = null;
+            }
+            urls.push(data_url(skeleton(name)));
+            if (!card.finish.is_default()) {
+              face_class.add(card.finish.name.toLowerCase());
+            }
+          } else if (card.has_alternative_back()) {
+            const back_url = card.back_image_url();
+            if (back_url) {
+              card_class.add("transform");
+              urls.push(card.back_image_url());
+              urls.push(data_url(skeleton_back()));
+            }
+          }
+          faces.push(HTML.div({
+            id: `${id}-face-${face_id2}`,
+            class: [
+              "card-face",
+              ["front", "back"][face_id2],
+              ...face_class
+            ],
+            style: {
+              background_image: urls.map((url) => `url(${url})`).join(", "),
+              ...face_style[face_id2] ?? {}
+            }
+          }, face_shadows[face_id2]));
+        });
+        let tilt = null;
+        return HTML.div(
+          {
+            id,
+            class: [...card_class],
+            onpointerdown: on_drag && ((card_view, event) => Dragger.grab(card, card_view, location, event)),
+            onpointermove: (card_view, { x, y }) => {
+              const { top, left, width, height } = card_view.getBoundingClientRect();
+              const effective_height = height + Number.parseFloat(getComputedStyle(card_view).marginBottom);
+              const dx = x - left - width / 2;
+              const dy = y - top - effective_height / 2;
+              tilt.style.setProperty("--cursor-x", `${dx}`);
+              tilt.style.setProperty("--cursor-y", `${dy}`);
+            },
+            onpointerenter: location === "deck" && (() => DeckView.add_card_class(card, "focus")),
+            onpointerleave: location === "deck" && (() => DeckView.remove_card_class(card, "focus")),
+            onclick: on_click && ((_, event) => {
+              event.stopPropagation();
+              on_click();
+            }),
+            ...fade_out_class("fade-out", 200)
+          },
+          HTML.div({ class: "trigger" }),
+          HTML.div(
+            {
+              id: id && `${id}-shift`,
+              class: "card-shift"
+            },
+            ["deck", "dragger"].includes(location) && !is_duplicate && HTML.div({ class: "count" }, `${card.quantity}\xD7`),
+            tilt = HTML.div(
+              {
+                id: id && `${id}-tilt`,
+                class: "card-tilt"
+              },
+              HTML.div({
+                id: id && `${id}-faces`,
+                class: "card-faces",
+                style: faces_style
+              }, faces)
+            )
+          )
+        );
+      }
+    };
+  }
+});
+
 // ui/dropdown-option.ts
 var DropdownOption;
 var init_dropdown_option = __esm({
@@ -8059,7 +8288,7 @@ var init_card_edit_name = __esm({
       }
       execute() {
         const { card, name, face_id, name_key } = this;
-        this.reset_card = !card.name_face_map()[name];
+        this.reset_card = !(name in card.name_face_map());
         this.old_values = {
           name: card.name,
           set: card.set,
@@ -8479,7 +8708,7 @@ var init_card_panel = __esm({
           }
         }
         if (card.set) {
-          query.terms.push(new SetTerm(card.set));
+          query.terms.push(SetTerm.from_string(card.set));
         }
         return query.to_string();
       }
@@ -8503,6 +8732,18 @@ var init_deck_card = __esm({
     init_face();
     init_deck_view();
     init_card_panel();
+    init_catalog();
+    init_intersection();
+    init_power_term();
+    init_toughness_term();
+    init_set_term();
+    init_language_term();
+    init_type_term();
+    init_color_set();
+    init_unknown_term();
+    init_name_term();
+    init_oracle_term();
+    init_union();
     DeckCard = class _DeckCard extends Face {
       static CACHE = new Cache();
       static BASIC_LAND_REGEXP = /^(snow(.?cover(ed)?).?)?(plains?|island|swamp|mountain|forest|wastes?)$/i;
@@ -8717,6 +8958,9 @@ var init_deck_card = __esm({
           card ??= await API.card(set, collector_number);
         }
         if (name) {
+          if (/\btoken\b|[\dx*+-]+\/[\dx*+-]+/i.test(name)) {
+            card ??= await this.load_token();
+          }
           if (!/[A-Z]/i.test(name)) {
             let query = `name:'${name}' include:extras`;
             if (!language.is_default()) query += ` lang:${language}`;
@@ -8734,17 +8978,110 @@ var init_deck_card = __esm({
             if (set && !is_alchemy_set) query += ` set:${set}`;
             card = await API.first_card(query) ?? card;
           }
-          if (card && game && !card.games.includes(game.code())) {
-            let query = `oracle_id:${card.oracle_id} game:${game}`;
-            if (set) query += ` set:${set}`;
-            if (!language.is_default()) query += ` lang:${language}`;
-            card = await API.first_card(query) ?? card;
-          }
+        }
+        if (card && game && !card.games.includes(game.code())) {
+          let query = `oracle_id:${card.oracle_id} game:${game}`;
+          if (set) query += ` set:${set}`;
+          if (!language.is_default()) query += ` lang:${language}`;
+          card = await API.first_card(query) ?? card;
         }
         if (Object.entries({ name, set, collector_number, language }).some(([key, field]) => this[key] !== field)) {
           return;
         }
         return this.hydrate(card, void 0, keep_display).cache();
+      }
+      async load_token() {
+        const { name, set, language } = this;
+        const query = new Intersection();
+        const [qualifiers, abilities] = name.split(/with|w\//g);
+        [
+          ...qualifiers.matchAll(/"[^"]+"|\S+/g).map(([word]) => word),
+          ...abilities?.split(/,/g) ?? []
+        ].forEach((word) => {
+          word = word.replace(/^\s+|[\s,]+$/g, "");
+          if (["a", "an", "and", "with"].includes(word)) return;
+          const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
+          if (token_match) {
+            const { power, toughness } = token_match.groups;
+            query.terms.push(PowerTerm.from_string(power));
+            query.terms.push(ToughnessTerm.from_string(toughness));
+            return;
+          }
+          if ([
+            Catalog.supertypes,
+            Catalog.card_types
+          ].some((catalog) => catalog.has(word)) && !/^hero$/i.test(word)) {
+            query.terms.push(new TypeTerm(word));
+            return;
+          }
+          if ([
+            Catalog.artifact_types,
+            Catalog.battle_types,
+            Catalog.creature_types,
+            Catalog.enchantment_types,
+            Catalog.land_types,
+            Catalog.planeswalker_types
+          ].some((catalog) => catalog.has(word))) {
+            query.terms.push(new Union([
+              new TypeTerm(word),
+              new NameTerm(word)
+            ]));
+            return;
+          }
+          const color = ColorSet.from_name(word);
+          if (color) {
+            query.terms.push(new UnknownTerm(
+              color.code(),
+              ":",
+              true,
+              "c"
+            ));
+            return;
+          }
+          if (Catalog.keyword_abilities.has(word) || /".+"/.test(word)) {
+            query.terms.push(new OracleTerm(word));
+            return;
+          }
+          if (/[a-z]/i.test(word)) {
+            query.terms.push(new NameTerm(word));
+          }
+        });
+        if (!/\btoken\b/i.test(name)) {
+          query.terms.push(new TypeTerm("Token"));
+        }
+        if (set) {
+          query.terms.push(new SetTerm([set]));
+        }
+        if (!language.ignore_for_search) {
+          query.terms.push(new LanguageTerm(language));
+        }
+        const cards = await API.card_search(query.to_string());
+        console.log(query.to_string(), "=>", cards?.total_cards ?? 0);
+        if (cards?.total_cards > 0) {
+          if (cards.data.length === 1) {
+            return cards.data[0];
+          }
+          let closest_card = null;
+          let max_similarity = 0;
+          for (const card of cards.data) {
+            const deck_card = _DeckCard.from_card(card);
+            deck_card.name_face_map();
+            Object.entries(deck_card.name_face_map()).forEach(([card_name, { face_id }]) => {
+              const target = face_id === null ? name : name.split(/\s+\/+\s+/g)[0];
+              const similarity = card_name === target ? 1 : trigram(
+                normalise(card_name),
+                normalise(target)
+              );
+              if (similarity > max_similarity) {
+                closest_card = card;
+                max_similarity = similarity;
+                return max_similarity === 1;
+              }
+            });
+          }
+          return closest_card;
+        }
+        return null;
       }
       async reload(game, keep_display = false) {
         return this.flush().load(game, keep_display);
@@ -8755,7 +9092,7 @@ var init_deck_card = __esm({
         return super.flush();
       }
       hydrate_printing(card) {
-        this.card = card;
+        this.card = this.face = card;
         this.name = this.display_name();
         this.set = card.set;
         this.collector_number = card.collector_number;
@@ -8858,7 +9195,9 @@ var init_deck_card = __esm({
         [
           "name",
           "printed_name",
-          "flavor_name"
+          "flavor_name",
+          "token_name",
+          "flavor_token_name"
         ].forEach((key) => {
           const name = this.card_name(key);
           if (name) names[name] ??= {
@@ -10106,7 +10445,7 @@ var init_color_names = __esm({
     };
     NAME = Object.fromEntries(Object.entries(ColorSet.colors).map(([code, color]) => [
       code,
-      { l10n: `color.${color.colors.join("").toLowerCase()}` }
+      { l10n: color.l10n() }
     ]));
     ALLY = {
       ravnica_guild: {

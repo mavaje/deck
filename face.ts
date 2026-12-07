@@ -4,8 +4,9 @@ import {Catalog} from "./scryfall/catalog";
 import {Format} from "./format";
 import {ColorSet} from "./color-set";
 import {Game} from "./game";
+import {title_case} from "./text";
 
-export type NameKey = 'name' | 'printed_name' | 'flavor_name';
+export type NameKey = 'name' | 'printed_name' | 'flavor_name' | 'token_name' | 'flavor_token_name';
 
 export class Face<T extends Card | CardFace = Card | CardFace> {
 
@@ -151,15 +152,42 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
         return colors;
     }
 
-    modified_type_line() {
-        return (this.off_battlefield_overrides()?.type_line ?? '')
-                .replaceAll(/, (and )?/g, ' ')
-            + ' ' + this.face?.type_line;
+    printed_type_line(): string {
+        let type_line = this.face?.type_line;
+
+        if (this.is_card() && this.card.card_faces) {
+            type_line ??= this.faces().map(face => face.modified_type_line()).join(' // ');
+        }
+
+        return type_line;
+    }
+
+    modified_type_line(): string {
+        let type_line = this.printed_type_line();
+
+        if (!type_line.includes(' // ')) {
+            const types = this.off_battlefield_overrides()?.type_line?.split(/, | and |, and /gi) ?? [];
+            types.forEach(type => {
+                if (Catalog.supertypes.has(type) || Catalog.card_types.has(type)) {
+                    type_line = `${type} ${type_line}`;
+                } else {
+                    type_line = `${type_line} ${type}`;
+                }
+            });
+        }
+
+        return type_line;
     }
 
     card_types(): string[] {
         Catalog.card_types.load();
         return Catalog.card_types.filter(type => this.is_card_type(type));
+    }
+
+    is_supertype(supertype: string): boolean {
+        if (!this.card) return null;
+
+        return new RegExp(`^[a-z ]*\\b${supertype}\\b`, 'i').test(this.modified_type_line());
     }
 
     is_card_type(card_type: string): boolean {
@@ -183,6 +211,16 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
             creature: /(^|\n)Changeling\b/i,
             land: /(^|\n)Rangeling\b/i,
         }[card_type.toLowerCase()]?.test(this.oracle()) ?? false);
+    }
+
+    is_printed_type(type: string): boolean;
+    is_printed_type(...types: string[]): boolean;
+    is_printed_type(...types: string[]): boolean {
+        if (!this.card) return null;
+
+        return types.every(type =>
+            new RegExp(`\\b${type}\\b`, 'i').test(this.printed_type_line())
+        );
     }
 
     is_specified_type(type: string): boolean;
@@ -308,13 +346,18 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
         return this.face?.defense;
     }
 
-    oracle(): string {
-        const name = this.card_name('name');
-        return (this.is_card() && !this.has_main_face()
+    oracle(raw: boolean = false): string {
+        const oracle = this.is_card() && !this.has_main_face()
             ? (this.card.card_faces?.map(face => face.oracle_text).join('\n') ?? this.card.oracle_text)
-            : this.face?.oracle_text)
+            : this.face?.oracle_text;
+        if (raw) {
+            return oracle;
+        } else {
+            const name = this.card_name('name');
+            return oracle
                 ?.replaceAll(name, '~')
                 .replaceAll(name.split(',')[0], '~');
+        }
     }
 
     has_ability(ability: string | RegExp): boolean {
@@ -408,12 +451,116 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
         return `https://backs.scryfall.io/large/${id[0]}/${id[1]}/${id}.jpg`;
     }
 
+    token_name(flavor: boolean = false): string {
+        if (!this.is_printed_type('Token')) return null;
+
+        return this.faces()
+            .map(face => {
+                const parts: string[] = [];
+
+                const name = face.card_name('name')
+                    .replace(/ Token$/, '');
+
+                const [types, subtypes] = face.face.type_line.split(/ — /g);
+                const supertypes = [];
+                const card_types = [];
+                types.split(' ').forEach(type => {
+                    if (Catalog.supertypes.has(type)) {
+                        supertypes.push(type);
+                    } else {
+                        card_types.push(type);
+                    }
+                });
+
+                if (supertypes.includes('Legendary')) parts.push('Legendary');
+
+                if (face.power() && face.toughness()) {
+                    parts.push(`${face.power()}/${face.toughness()}`);
+                }
+
+                const colors = face.colors();
+                if (colors.size > 0 || !face.is_type('Land')) {
+                    parts.push(face.colors().name().replace(' & ', colors.size > 2 ? ', and ' : ' and '));
+                }
+
+                supertypes.forEach(supertype => {
+                    if (![
+                        'Legendary',
+                        'Token',
+                    ].includes(supertype)) parts.push(supertype);
+                });
+
+                parts.push(subtypes);
+                parts.push(...card_types);
+
+                parts.push('Token');
+
+                const abilities: string[] = [];
+                const keyword_abilities = face.card.keywords.filter(kw => Catalog.keyword_abilities.has(kw));
+                const keyword_ability_regexp = new RegExp(`^(${keyword_abilities.join('|')})\\b`, 'i');
+                face.oracle(true)?.split('\n').forEach(ability => {
+                    ability = ability.replace(/\s*\(.+\)$/, '');
+
+                    if (ability.match(new RegExp(`^(This [a-z]+|${name}) is all colors\.$`))) return;
+
+                    if (ability.match(new RegExp(`^(This [a-z]+|${name}) is legendary\.$`))) {
+                        if (!parts.includes('Legendary')) parts.splice(0, 0, 'Legendary');
+                        return;
+                    }
+
+                    const keywords = ability.split(', ');
+                    let is_keyword_line = keyword_abilities.length > 0 && keywords.every(keyword => keyword_ability_regexp.test(keyword));
+                    if (is_keyword_line) {
+                        abilities.push(...keywords.map(title_case));
+                    } else if (ability) {
+                        abilities.push(`"${ability}"`);
+                    }
+                });
+
+                if (abilities.length > 0) {
+                    let ability_string = 'with ';
+
+                    abilities.forEach((ability, i) => {
+                        if (i > 0) {
+                            ability_string += i < abilities.length - 1
+                                ? ', '
+                                : abilities.length > 2 ? ', and ' : ' and ';
+                        }
+                        ability_string += ability;
+                    });
+
+                    parts.push(ability_string);
+                }
+
+                const token_name = flavor
+                    ? face.card_name('flavor_name').replace(/ Token$/, '')
+                    : name;
+                const qualified_name = parts.filter(Boolean).join(' ');
+
+                if (token_name === subtypes) {
+                    return qualified_name;
+                } else {
+                    const article = /^([aeiou8∞]|18\b)/i.test(qualified_name) ? 'an' : 'a';
+                    return `${token_name}, ${article} ${qualified_name}`;
+                }
+            })
+            .join(' // ');
+    }
+
     card_name(key: NameKey = 'name'): string {
-        const keys = {
-            'flavor_name': ['flavor_name', 'printed_name', 'name'] as NameKey[],
-            'printed_name': ['printed_name', 'flavor_name', 'name'] as NameKey[],
-            'name': ['name'] as NameKey[],
-        }[key];
+        if (this.is_printed_type('Token')) {
+            switch (key) {
+                case 'token_name':
+                    return this.token_name(false);
+                case 'flavor_token_name':
+                    return this.token_name(true);
+            }
+        }
+
+        const keys: NameKey[] = {
+            'flavor_name': ['flavor_name', 'printed_name', 'name'],
+            'printed_name': ['printed_name', 'flavor_name', 'name'],
+        }[key] ?? ['name'];
 
         for (const key of keys) {
             if (this.face?.[key]) {

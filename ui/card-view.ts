@@ -14,7 +14,7 @@ export type CardViewOptions = {
     face_id?: number;
     is_duplicate?: boolean;
     on_click?: () => any;
-    on_drag?: () => any;
+    can_drag?: boolean;
     in_deck_view?: boolean;
 };
 
@@ -30,7 +30,7 @@ export class CardView {
             face_id = card.display_face_id,
             is_duplicate = false,
             on_click = null,
-            on_drag = null,
+            can_drag = false,
         } = options;
 
         const card_class: Set<string> = new Set(['card']);
@@ -266,7 +266,7 @@ export class CardView {
             {
                 id,
                 class: [...card_class],
-                onpointerdown: on_drag && ((card_view, event) => Dragger.grab(card, card_view, location, event)),
+                onpointerdown: can_drag && ((card_view, event) => Dragger.grab(card, card_view, location, event)),
                 onpointermove: (card_view, {x, y}) => {
                     const {top, left, width, height} = card_view.getBoundingClientRect();
                     const effective_height = height

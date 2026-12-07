@@ -3,7 +3,7 @@ import {is_nullish} from "../../value";
 
 export type SearchTermOperator = ':' | '=' | '!=' | '<' | '>' | '<=' | '>=';
 
-export abstract class SearchTerm<T = any> extends SearchQuery {
+export abstract class SearchTerm<T = unknown> extends SearchQuery {
     static keys: string[];
     static operators: SearchTermOperator[] = [':', '=', '!=', '<', '>', '<=', '>='];
     static default_operator: SearchTermOperator = '=';
@@ -68,14 +68,33 @@ export abstract class SearchTerm<T = any> extends SearchQuery {
         if (match) {
             let {negate, key, operator, value} = match.groups;
 
-            value = this.parse_value(value);
-
-            if (!is_nullish(value)) {
-                 return new (this as any)(value, operator as SearchTermOperator, !negate, key);
-            }
+            return this.from_string(
+                value,
+                operator as SearchTermOperator,
+                Boolean(negate),
+                key,
+            );
         }
 
         return null;
+    }
+
+    static from_string(
+        value: string,
+        operator?: SearchTermOperator,
+        negate: boolean = false,
+        key?: string,
+    ) {
+        value = this.parse_value(value);
+
+        return !is_nullish(value)
+            ? new (this as any)(
+                value,
+                operator,
+                !negate,
+                key,
+            )
+            : null;
     }
 
     static parse_value(value: string): any {

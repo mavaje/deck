@@ -84,7 +84,7 @@ export function fraction(number: number): string {
 export function normalise(
     text: string,
     uppercase: boolean = false,
-    strip: RegExp = /[^\s\d\p{L}]/giu,
+    strip: RegExp = /[^\s\d\p{L}]/gu,
     separator: string = ' ',
 ): string {
     if (!text) return text;
@@ -104,7 +104,7 @@ export function preserve_case(target: string, template: string) {
     if (!target) return '';
     if (!template) return target;
 
-    const first = template[0];
+    const first = template.charAt(0);
     const last = template.slice(-1);
 
     if (first === first.toLowerCase()) {
@@ -114,6 +114,10 @@ export function preserve_case(target: string, template: string) {
     } else {
         return target;
     }
+}
+
+export function title_case(text: string): string {
+    return text.replaceAll(/\b\p{L}/gu, c => c.toUpperCase());
 }
 
 export function levenshtein(

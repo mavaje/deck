@@ -173,7 +173,7 @@ export class DeckView {
                                     is_duplicate: !last_of_card,
                                     in_deck_view: true,
                                     on_click: () => CardPanel.open(card),
-                                    on_drag: () => {},
+                                    can_drag: true,
                                 },
                             ));
                         }
