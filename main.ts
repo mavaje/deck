@@ -2,6 +2,7 @@ import {run_tests} from "./test/test-runner";
 import {initialise_ui} from "./ui/initialise-ui";
 import {Deck} from "./deck";
 import {Storage} from "./storage";
+import {Catalog} from "./scryfall/catalog";
 
 // run_tests();
 
@@ -16,3 +17,5 @@ if (Deck.CURRENT.length === 0) {
         Etali, Primal Conqueror *ET*
     `);
 }
+
+Catalog.load();

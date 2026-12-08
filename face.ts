@@ -156,7 +156,7 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
         let type_line = this.face?.type_line;
 
         if (this.is_card() && this.card.card_faces) {
-            type_line ??= this.faces().map(face => face.modified_type_line()).join(' // ');
+            type_line ??= this.faces().map(face => face.printed_type_line()).join(' // ');
         }
 
         return type_line;
@@ -180,7 +180,6 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
     }
 
     card_types(): string[] {
-        Catalog.card_types.load();
         return Catalog.card_types.filter(type => this.is_card_type(type));
     }
 
@@ -451,6 +450,11 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
         return `https://backs.scryfall.io/large/${id[0]}/${id[1]}/${id}.jpg`;
     }
 
+    has_unique_name(): boolean {
+        return !this.is_type('Token')
+            || !this.is_printed_type(this.card_name('name'));
+    }
+
     token_name(flavor: boolean = false): string {
         if (!this.is_printed_type('Token')) return null;
 
@@ -557,10 +561,14 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
             }
         }
 
-        const keys: NameKey[] = {
-            'flavor_name': ['flavor_name', 'printed_name', 'name'],
-            'printed_name': ['printed_name', 'flavor_name', 'name'],
-        }[key] ?? ['name'];
+        const keys: NameKey[] = [];
+
+        if ([
+            'flavor_name',
+            'printed_name',
+        ].includes(key)) keys.push(key);
+
+        keys.push('name');
 
         for (const key of keys) {
             if (this.face?.[key]) {

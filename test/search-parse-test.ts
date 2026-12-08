@@ -8,11 +8,11 @@ export class SearchParseTest extends Test {
 
     async test(): Promise<void> {
         [
-            'c:blue',
-            'c:blue or c:red',
-            '"Name" or c:red',
-            '"Name" or c:red t:creature',
-            '("Name" or c:red t:creature) o:Token',
+            'c:u',
+            'c:u or c:r',
+            '"name" or c:r',
+            '"name" or c:r t:"creature"',
+            '("name" or c:r t:"creature") o:"token"',
             'c:w or c:u or c:b',
             'o:"~ enters tapped"',
         ].forEach((query) => {

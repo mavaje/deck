@@ -521,9 +521,20 @@ var init_cache = __esm({
         key = this.normalise_key(key);
         delete this.data[key];
       }
-      dump() {
+      dump(transform = (value) => value) {
         const sorted_data = {};
-        Object.keys(this.data).sort().forEach((key) => sorted_data[key] = this.data[key]);
+        Object.keys(this.data).sort().forEach((key) => {
+          if (this.data[key] instanceof Promise) {
+            this.data[key].then((value) => sorted_data[key] = transform(value));
+          } else {
+            sorted_data[key] = transform(this.data[key]);
+          }
+        });
+        console.log(sorted_data);
+      }
+      dump_by(key, transform = (value) => value) {
+        const sorted_data = {};
+        Object.values(this.data).map((value) => [key(value), transform(value)]).filter(([key2]) => key2).sort(([a], [b]) => a < b ? -1 : 1).forEach(([key2, value]) => sorted_data[key2] = value);
         console.log(sorted_data);
       }
     };
@@ -966,6 +977,10 @@ var init_types = __esm({
 });
 
 // scryfall/catalog.ts
+var catalog_exports = {};
+__export(catalog_exports, {
+  Catalog: () => Catalog
+});
 var Catalog;
 var init_catalog = __esm({
   "scryfall/catalog.ts"() {
@@ -6061,7 +6076,7 @@ var init_face = __esm({
       printed_type_line() {
         let type_line = this.face?.type_line;
         if (this.is_card() && this.card.card_faces) {
-          type_line ??= this.faces().map((face) => face.modified_type_line()).join(" // ");
+          type_line ??= this.faces().map((face) => face.printed_type_line()).join(" // ");
         }
         return type_line;
       }
@@ -6080,7 +6095,6 @@ var init_face = __esm({
         return type_line;
       }
       card_types() {
-        Catalog.card_types.load();
         return Catalog.card_types.filter((type) => this.is_card_type(type));
       }
       is_supertype(supertype) {
@@ -6291,6 +6305,9 @@ var init_face = __esm({
         if (!id) return null;
         return `https://backs.scryfall.io/large/${id[0]}/${id[1]}/${id}.jpg`;
       }
+      has_unique_name() {
+        return !this.is_type("Token") || !this.is_printed_type(this.card_name("name"));
+      }
       token_name(flavor = false) {
         if (!this.is_printed_type("Token")) return null;
         return this.faces().map((face) => {
@@ -6370,10 +6387,12 @@ var init_face = __esm({
               return this.token_name(true);
           }
         }
-        const keys = {
-          "flavor_name": ["flavor_name", "printed_name", "name"],
-          "printed_name": ["printed_name", "flavor_name", "name"]
-        }[key] ?? ["name"];
+        const keys = [];
+        if ([
+          "flavor_name",
+          "printed_name"
+        ].includes(key)) keys.push(key);
+        keys.push("name");
         for (const key2 of keys) {
           if (this.face?.[key2]) {
             const name = this.face[key2];
@@ -7143,7 +7162,7 @@ var init_search_term = __esm({
         return null;
       }
       static strip_quotes(string) {
-        const string_match = string.match(/^"(.+)"$/g) ?? string.match(/^'(.+)'$/g) ?? string.match(/^`(.+)`$/g);
+        const string_match = string.match(/^"(.+)"$/) ?? string.match(/^'(.+)'$/) ?? string.match(/^`(.+)`$/);
         return string_match?.[1] ?? string;
       }
     };
@@ -7294,8 +7313,11 @@ var init_regexp_term = __esm({
     init_search_term();
     RegexpTerm = class extends SearchTerm {
       static operators = [":", "="];
+      value_string() {
+        return this.value instanceof RegExp ? `/${this.value}/` : `"${this.value}"`;
+      }
       static parse_value(value) {
-        const regexp_match = value.match(/^\/(.+)\/$/g);
+        const regexp_match = value.match(/^\/(.+)\/$/);
         if (regexp_match) {
           return new RegExp(regexp_match[1], "gi");
         }
@@ -7717,8 +7739,7 @@ var init_search = __esm({
                   null,
                   (new_card, existing_card) => existing_card.card?.id === new_card.card?.id
                 ),
-                on_drag: () => {
-                }
+                can_drag: true
               })
             ))
           ));
@@ -7762,7 +7783,7 @@ var init_card_view = __esm({
           face_id = card.display_face_id,
           is_duplicate = false,
           on_click = null,
-          on_drag = null
+          can_drag = false
         } = options;
         const card_class = /* @__PURE__ */ new Set(["card"]);
         if (location !== "dragger") {
@@ -7963,7 +7984,7 @@ var init_card_view = __esm({
           {
             id,
             class: [...card_class],
-            onpointerdown: on_drag && ((card_view, event) => Dragger.grab(card, card_view, location, event)),
+            onpointerdown: can_drag && ((card_view, event) => Dragger.grab(card, card_view, location, event)),
             onpointermove: (card_view, { x, y }) => {
               const { top, left, width, height } = card_view.getBoundingClientRect();
               const effective_height = height + Number.parseFloat(getComputedStyle(card_view).marginBottom);
@@ -8901,8 +8922,8 @@ var init_deck_card = __esm({
         if (this.card) {
           const { set, collector_number, lang } = this.card;
           keys.add(`(${set}:${collector_number}:${lang})`);
-          const names = Object.keys(this.name_face_map());
-          if (!(this.set && this.collector_number)) names.push(this.raw_name);
+          const names = Object.keys(this.name_face_map(this.has_unique_name() ? void 0 : ["token_name", "flavor_token_name"]));
+          if (!this.is_type("Token") && !(this.set && this.collector_number)) names.push(this.raw_name);
           names.map((name) => normalise(name)).forEach((name) => {
             if (name) ["", ...this.card.games].forEach((game2) => {
               ["", set].forEach((set2) => {
@@ -8972,12 +8993,12 @@ var init_deck_card = __esm({
             card ??= await API.card_named(name, set);
           }
           card ??= await API.card_named(name);
-          if (card && card.lang !== language.code() && !language.is_default()) {
-            let query = new Face(card).oracle_ids().map((id) => `oracle_id:${id}`).join(" ");
-            query += ` lang:${language}`;
-            if (set && !is_alchemy_set) query += ` set:${set}`;
-            card = await API.first_card(query) ?? card;
-          }
+        }
+        if (card && card.lang !== language.code() && !language.is_default()) {
+          let query = new Face(card).oracle_ids().map((id) => `oracle_id:${id}`).join(" ");
+          query += ` lang:${language}`;
+          if (set && !is_alchemy_set) query += ` set:${set}`;
+          card = await API.first_card(query) ?? card;
         }
         if (card && game && !card.games.includes(game.code())) {
           let query = `oracle_id:${card.oracle_id} game:${game}`;
@@ -8993,13 +9014,13 @@ var init_deck_card = __esm({
       async load_token() {
         const { name, set, language } = this;
         const query = new Intersection();
-        const [qualifiers, abilities] = name.split(/with|w\//g);
+        const [qualifiers, abilities] = name.split(/\bwith\b|\bw\/\b/);
         [
           ...qualifiers.matchAll(/"[^"]+"|\S+/g).map(([word]) => word),
-          ...abilities?.split(/,/g) ?? []
+          ...abilities?.matchAll(/"[^"]+"|[^\s,]+/g).flatMap(([word]) => word.split(/\band\b/g)) ?? []
         ].forEach((word) => {
-          word = word.replace(/^\s+|[\s,]+$/g, "");
-          if (["a", "an", "and", "with"].includes(word)) return;
+          word = word.replace(/^\s+|[\s,]+$/gi, "");
+          if (!word || ["a", "an", "and", "&", "with", "named"].includes(word.toLowerCase())) return;
           const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
           if (token_match) {
             const { power, toughness } = token_match.groups;
@@ -9056,7 +9077,6 @@ var init_deck_card = __esm({
           query.terms.push(new LanguageTerm(language));
         }
         const cards = await API.card_search(query.to_string());
-        console.log(query.to_string(), "=>", cards?.total_cards ?? 0);
         if (cards?.total_cards > 0) {
           if (cards.data.length === 1) {
             return cards.data[0];
@@ -9065,19 +9085,25 @@ var init_deck_card = __esm({
           let max_similarity = 0;
           for (const card of cards.data) {
             const deck_card = _DeckCard.from_card(card);
-            deck_card.name_face_map();
-            Object.entries(deck_card.name_face_map()).forEach(([card_name, { face_id }]) => {
+            const name_keys = deck_card.has_unique_name() ? void 0 : ["token_name", "flavor_token_name"];
+            let card_similarity = 0;
+            let closest_name = null;
+            Object.entries(deck_card.name_face_map(name_keys)).forEach(([card_name, { face_id }]) => {
               const target = face_id === null ? name : name.split(/\s+\/+\s+/g)[0];
               const similarity = card_name === target ? 1 : trigram(
                 normalise(card_name),
                 normalise(target)
               );
-              if (similarity > max_similarity) {
-                closest_card = card;
-                max_similarity = similarity;
-                return max_similarity === 1;
+              if (similarity > card_similarity) {
+                card_similarity = similarity;
+                closest_name = card_name;
+                return card_similarity === 1;
               }
             });
+            if (card_similarity > max_similarity) {
+              max_similarity = card_similarity;
+              closest_card = card;
+            }
           }
           return closest_card;
         }
@@ -9184,21 +9210,24 @@ var init_deck_card = __esm({
       in_zone(...zones) {
         return zones.length === 0 || zones.includes(this.zone);
       }
+      token_name(flavor = this.display_name_key.startsWith("flavor_")) {
+        return super.token_name(flavor) ?? this.name;
+      }
       card_name(key = this.display_name_key) {
         return super.card_name(key) ?? this.name;
       }
       all_names(key = this.display_name_key) {
         return this.card_name(key)?.split(/\s+\/+\s+/g) ?? [];
       }
-      name_face_map() {
+      name_face_map(keys = [
+        "name",
+        "printed_name",
+        "flavor_name",
+        "token_name",
+        "flavor_token_name"
+      ]) {
         const names = {};
-        [
-          "name",
-          "printed_name",
-          "flavor_name",
-          "token_name",
-          "flavor_token_name"
-        ].forEach((key) => {
+        keys.forEach((key) => {
           const name = this.card_name(key);
           if (name) names[name] ??= {
             face_id: null,
@@ -10292,8 +10321,7 @@ var init_deck_view = __esm({
                     is_duplicate: !last_of_card,
                     in_deck_view: true,
                     on_click: () => CardPanel.open(card),
-                    on_drag: () => {
-                    }
+                    can_drag: true
                   }
                 ));
               }
@@ -10833,9 +10861,6 @@ var init_subtype = __esm({
         "Mountain": { icon: "public/icon/red.svg", color: [MTG_COLORS.red] },
         "Forest": { icon: "public/icon/green.svg", color: [MTG_COLORS.green] }
       };
-      static {
-        Catalog.load();
-      }
       split_by_face = true;
       groups() {
         return Type.CARD_TYPE_ORDER.map((type) => {
@@ -11275,6 +11300,7 @@ var require_main = __commonJS({
     var initialise_ui_1 = (init_initialise_ui(), __toCommonJS(initialise_ui_exports));
     var deck_1 = (init_deck(), __toCommonJS(deck_exports));
     var storage_1 = (init_storage(), __toCommonJS(storage_exports));
+    var catalog_1 = (init_catalog(), __toCommonJS(catalog_exports));
     (0, initialise_ui_1.initialise_ui)();
     storage_1.Storage.load_deck();
     if (deck_1.Deck.CURRENT.length === 0) {
@@ -11284,6 +11310,7 @@ var require_main = __commonJS({
         Etali, Primal Conqueror *ET*
     `);
     }
+    catalog_1.Catalog.load();
   }
 });
 export default require_main();

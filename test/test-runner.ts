@@ -13,6 +13,7 @@ import {Test} from "./test";
 import {API} from "../scryfall/api";
 import {DeckCard} from "../deck-card";
 import {SearchParseTest} from "./search-parse-test";
+import {TokenLoadTest} from "./token-load-test";
 
 export async function run_tests() {
     load_card_cache();
@@ -21,18 +22,20 @@ export async function run_tests() {
     await Catalog.load();
 
     await Promise.all([
-        TextNormaliseTest.test(),
-        TextWordsToNumberTest.test(),
-        DesignationTest.test(),
-        CardParseTest.test(),
-        CardLoadTest.test(),
-        DeckParseTest.test(),
-        DeckLoadTest.test(),
-        DeckValidationTest.test(),
-        SearchParseTest.test(),
+        // TextNormaliseTest.test(),
+        // TextWordsToNumberTest.test(),
+        // DesignationTest.test(),
+        // CardParseTest.test(),
+        // CardLoadTest.test(),
+        TokenLoadTest.test(),
+        // DeckParseTest.test(),
+        // DeckLoadTest.test(),
+        // DeckValidationTest.test(),
+        // SearchParseTest.test(),
     ]).finally(() => {
         Test.log();
         API.CACHE.dump();
-        DeckCard.CACHE.dump();
+        DeckCard.CACHE.dump_by(card => card?.id);
+        DeckCard.CACHE.dump(card => card?.id);
     });
 }

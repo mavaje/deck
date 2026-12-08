@@ -102,9 +102,9 @@ export abstract class SearchTerm<T = unknown> extends SearchQuery {
     }
 
     static strip_quotes(string: string): string {
-        const string_match = string.match(/^"(.+)"$/g)
-            ?? string.match(/^'(.+)'$/g)
-            ?? string.match(/^`(.+)`$/g);
+        const string_match = string.match(/^"(.+)"$/)
+            ?? string.match(/^'(.+)'$/)
+            ?? string.match(/^`(.+)`$/);
 
         return string_match?.[1] ?? string;
     }

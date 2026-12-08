@@ -26,10 +26,6 @@ export class Subtype extends CardClassifier {
         'Forest': {icon: 'public/icon/green.svg', color: [MTG_COLORS.green]},
     };
 
-    static {
-        Catalog.load();
-    }
-
     split_by_face: boolean = true;
 
     groups(): Group[] {

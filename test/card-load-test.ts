@@ -14,7 +14,7 @@ export class CardLoadTest extends Test {
                 collector_number: null,
                 card: {name: 'Forest'},
             },
-            'forest *FR*': {card: {name: 'Forest', lang: 'fr'},},
+            'forest *FR*': {card: {name: 'Forest', lang: 'fr'}},
             'forest (KTK)': {card: {name: 'Forest', set: 'ktk'}},
             'forest (KTK) *FR*': {card: {name: 'Forest', set: 'ktk', lang: 'fr'}},
             'forest (KTK:267)': {card: {name: 'Forest', set: 'ktk', collector_number: '267'}},
@@ -37,14 +37,13 @@ export class CardLoadTest extends Test {
                 );
 
                 if (card.card) {
-                    const id = card.card.id;
                     await card.reload();
 
                     this.assert_match(
-                        id,
-                        card.card.id,
+                        expected,
+                        card,
                         `Reloading card "${input}" did not change it`,
-                        `Reloading card "${input}" changed it from {expected} to {actual}`,
+                        `Reloading card "${input}" invalidated it`,
                     );
                 }
             }

@@ -50,11 +50,27 @@ export class Cache<T> {
         delete this.data[key];
     }
 
-    public dump() {
+    public dump(transform: (value: T) => any = value => value) {
         const sorted_data = {};
         Object.keys(this.data)
             .sort()
-            .forEach(key => sorted_data[key] = this.data[key]);
+            .forEach(key => {
+                if (this.data[key] instanceof Promise) {
+                    this.data[key].then(value => sorted_data[key] = transform(value));
+                } else {
+                    sorted_data[key] = transform(this.data[key]);
+                }
+            });
+        console.log(sorted_data);
+    }
+
+    public dump_by(key: (value: T) => string, transform: (value: T) => any = value => value) {
+        const sorted_data = {};
+        Object.values(this.data)
+            .map(value => [key(value), transform(value)])
+            .filter(([key]) => key)
+            .sort(([a], [b]) => a < b ? -1 : 1)
+            .forEach(([key, value]) => sorted_data[key] = value);
         console.log(sorted_data);
     }
 }

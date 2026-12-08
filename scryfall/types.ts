@@ -46,7 +46,7 @@ export interface Set extends SFObject<'set'> {
     code: string;
     mtgo_code?: string;
     arena_code?: string;
-    tcgplayer_id?: string;
+    tcgplayer_id?: number;
     name: string;
     set_type: string;
     released_at?: string;

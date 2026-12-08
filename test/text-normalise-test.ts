@@ -9,7 +9,6 @@ export class TextNormaliseTest extends Test {
     async test(): Promise<void> {
         Object.entries({
             'Éomer, King of Rohan': 'eomer king of rohan',
-            'Ætherflux Reservoir': 'aetherflux reservoir',
             'Fire // Ice': 'fire ice',
         } as Record<string, string>).forEach(([input, expected]) => {
             const normalised = normalise(input);

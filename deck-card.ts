@@ -242,13 +242,17 @@ export class DeckCard extends Face {
         if (this.card) {
             const {set, collector_number, lang} = this.card;
             keys.add(`(${set}:${collector_number}:${lang})`);
-            const names = Object.keys(this.name_face_map());
-            if (!(this.set && this.collector_number)) names.push(this.raw_name);
+
+            const names = Object.keys(this.name_face_map(this.has_unique_name()
+                ? undefined
+                : ['token_name', 'flavor_token_name']));
+
+            if (!this.is_type('Token') && !(this.set && this.collector_number)) names.push(this.raw_name);
 
             names
                 .map(name => normalise(name))
                 .forEach(name => {
-                if (name) ['', ...this.card.games].forEach(game => {
+                    if (name) ['', ...this.card.games].forEach(game => {
                         ['', set].forEach(set => {
                             keys.add(`${name} (${game}:${set}:${lang})`);
                         });
@@ -333,16 +337,16 @@ export class DeckCard extends Face {
             }
 
             card ??= await API.card_named(name);
+        }
 
-            if (card && card.lang !== language.code() && !language.is_default()) {
-                let query = new Face(card)
-                    .oracle_ids()
-                    .map(id => `oracle_id:${id}`)
-                    .join(' ');
-                query += ` lang:${language}`;
-                if (set && !is_alchemy_set) query += ` set:${set}`;
-                card = await API.first_card(query) ?? card;
-            }
+        if (card && card.lang !== language.code() && !language.is_default()) {
+            let query = new Face(card)
+                .oracle_ids()
+                .map(id => `oracle_id:${id}`)
+                .join(' ');
+            query += ` lang:${language}`;
+            if (set && !is_alchemy_set) query += ` set:${set}`;
+            card = await API.first_card(query) ?? card;
         }
 
         if (card
@@ -368,15 +372,15 @@ export class DeckCard extends Face {
         const {name, set, language} = this;
         const query = new Intersection();
 
-        const [qualifiers, abilities] = name.split(/with|w\//g);
+        const [qualifiers, abilities] = name.split(/\bwith\b|\bw\/\b/);
 
         [
             ...qualifiers.matchAll(/"[^"]+"|\S+/g).map(([word]) => word),
-            ...abilities?.split(/,/g) ?? [],
+            ...abilities?.matchAll(/"[^"]+"|[^\s,]+/g).flatMap(([word]) => word.split(/\band\b/g)) ?? [],
         ].forEach(word => {
-            word = word.replace(/^\s+|[\s,]+$/g, '');
+            word = word.replace(/^\s+|[\s,]+$/gi, '');
 
-            if (['a', 'an', 'and', 'with'].includes(word)) return;
+            if (!word || ['a', 'an', 'and', '&', 'with', 'named'].includes(word.toLowerCase())) return;
 
             const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
             if (token_match) {
@@ -444,7 +448,7 @@ export class DeckCard extends Face {
 
         const cards = await API.card_search(query.to_string());
 
-        console.log(query.to_string(), '=>', cards?.total_cards ?? 0);
+        // console.log(query.to_string(), '=>', cards?.total_cards ?? 0);
 
         if (cards?.total_cards > 0) {
             if (cards.data.length === 1) {
@@ -456,9 +460,12 @@ export class DeckCard extends Face {
 
             for (const card of cards.data) {
                 const deck_card = DeckCard.from_card(card);
-                deck_card.name_face_map();
 
-                Object.entries(deck_card.name_face_map())
+                const name_keys: NameKey[] = deck_card.has_unique_name() ? undefined : ['token_name', 'flavor_token_name'];
+
+                let card_similarity: number = 0;
+                let closest_name: string = null;
+                Object.entries(deck_card.name_face_map(name_keys))
                     .forEach(([card_name, {face_id}]) => {
                         const target = face_id === null
                             ? name
@@ -469,12 +476,19 @@ export class DeckCard extends Face {
                                 normalise(card_name),
                                 normalise(target),
                             );
-                        if (similarity > max_similarity) {
-                            closest_card = card;
-                            max_similarity = similarity;
-                            return max_similarity === 1;
+                        if (similarity > card_similarity) {
+                            card_similarity = similarity;
+                            closest_name = card_name;
+                            return card_similarity === 1;
                         }
                     });
+
+                // console.log(closest_name, card_similarity);
+
+                if (card_similarity > max_similarity) {
+                    max_similarity = card_similarity;
+                    closest_card = card;
+                }
             }
 
             return closest_card;
@@ -619,6 +633,10 @@ export class DeckCard extends Face {
         return zones.length === 0 || zones.includes(this.zone);
     }
 
+    token_name(flavor: boolean = this.display_name_key.startsWith('flavor_')): string {
+        return super.token_name(flavor) ?? this.name;
+    }
+
     card_name(key: NameKey = this.display_name_key): string {
         return super.card_name(key) ?? this.name;
     }
@@ -627,7 +645,13 @@ export class DeckCard extends Face {
         return this.card_name(key)?.split(/\s+\/+\s+/g) ?? [];
     }
 
-    name_face_map(): Record<string, {
+    name_face_map(keys: NameKey[] = [
+        'name',
+        'printed_name',
+        'flavor_name',
+        'token_name',
+        'flavor_token_name',
+    ]): Record<string, {
         face_id: number;
         name_key: NameKey;
     }> {
@@ -636,13 +660,7 @@ export class DeckCard extends Face {
             name_key: NameKey;
         }> = {};
 
-        ([
-            'name',
-            'printed_name',
-            'flavor_name',
-            'token_name',
-            'flavor_token_name',
-        ] as NameKey[]).forEach(key => {
+        keys.forEach(key => {
             const name = this.card_name(key);
             if (name) names[name] ??= {
                 face_id: null,
