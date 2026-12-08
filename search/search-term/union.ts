@@ -4,13 +4,12 @@ import {DeckCard} from "../../deck-card";
 export class Union extends SearchQuery {
     constructor(public terms: SearchQuery[] = []) {
         super();
-        this.terms = this.terms.flatMap(term => term instanceof Union ? term.terms : [term]);
     }
 
     static of(terms: SearchQuery[]): SearchQuery {
         terms = terms.filter(Boolean);
         return terms.length > 1
-            ? new Union(terms)
+            ? new Union(terms.flatMap(term => term instanceof Union ? term.terms : [term]))
             : terms[0] ?? null;
     }
 

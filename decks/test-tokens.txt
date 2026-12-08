@@ -7,6 +7,7 @@ Agate Instigator, a 1/1 Red Lizard Rogue Creature Token with "Whenever another c
 2/2 Black Alien Angel Artifact Creature Token
 8/8 Red, Green & White Beast Creature Token
 2/2 Five-Color Citizen Creature Token
+2/2 Citizen Creature Token that's all colors
 Royal, a Colorless Aura Role Enchantment Token // Young Hero, a Colorless Aura Role Enchantment Token
 Everywhere, a Colorless Land Token with "This land is a Plains, Island, Swamp, Mountain, and Forest."
 Nalaar Aetherjet, a X/X Colorless Vehicle Artifact Token

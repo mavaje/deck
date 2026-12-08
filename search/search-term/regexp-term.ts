@@ -4,9 +4,13 @@ export abstract class RegexpTerm extends SearchTerm<string | RegExp> {
     static operators: SearchTermOperator[] = [':', '='];
 
     value_string(): string {
-        return this.value instanceof RegExp
-            ? `/${this.value}/`
-            : `"${this.value}"`;
+        if (this.value instanceof RegExp) {
+            return `/${this.value}/`;
+        } else {
+            return /\s/.test(this.value)
+                ? `"${this.value}"`
+                : `${this.value}`;
+        }
     }
 
     static parse_value(value: string): string | RegExp {

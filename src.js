@@ -5899,21 +5899,90 @@ var init_color_set = __esm({
         return this.colors[key];
       }
       static from_name(name) {
+        name = name.toLowerCase().replaceAll(/[^a-z]/g, "");
         const named_color = {
           "c": this.colors.c,
           "colorless": this.colors.c,
+          "colourless": this.colors.c,
           "white": this.colors.w,
           "blue": this.colors.u,
           "black": this.colors.b,
           "red": this.colors.r,
           "green": this.colors.g,
+          "azorius": this.colors.uw,
+          "dimir": this.colors.bu,
+          "rakdos": this.colors.br,
+          "gruul": this.colors.gr,
+          "selesnya": this.colors.gw,
+          "orzhov": this.colors.bw,
+          "izzet": this.colors.ru,
+          "golgari": this.colors.bg,
+          "boros": this.colors.rw,
+          "simic": this.colors.gu,
+          "fatehold": this.colors.uw,
+          "theorix": this.colors.bu,
+          "stingerquill": this.colors.br,
+          "konstrari": this.colors.gr,
+          "vigorbloom": this.colors.gw,
+          "silverquill": this.colors.bw,
+          "prismari": this.colors.ru,
+          "witherbloom": this.colors.bg,
+          "lorehold": this.colors.rw,
+          "quandrix": this.colors.gu,
           "esper": this.colors.buw,
-          "abzan": this.colors.bgw
+          "grixis": this.colors.bru,
+          "jund": this.colors.bgr,
+          "naya": this.colors.grw,
+          "bant": this.colors.guw,
+          "obscura": this.colors.buw,
+          "maestros": this.colors.bru,
+          "riveteers": this.colors.bgr,
+          "cabaretti": this.colors.grw,
+          "brokers": this.colors.guw,
+          "abzan": this.colors.bgw,
+          "jeskai": this.colors.ruw,
+          "sultai": this.colors.bgu,
+          "mardu": this.colors.brw,
+          "temur": this.colors.gru,
+          "indatha": this.colors.bgw,
+          "raugrin": this.colors.ruw,
+          "zagoth": this.colors.bgu,
+          "savai": this.colors.brw,
+          "ketria": this.colors.gru,
+          "necra": this.colors.bgw,
+          "raka": this.colors.ruw,
+          "ana": this.colors.bgu,
+          "dega": this.colors.brw,
+          "ceta": this.colors.gru,
+          "artifice": this.colors.bruw,
+          "aggression": this.colors.bgru,
+          "chaos": this.colors.bgrw,
+          "altruism": this.colors.gruw,
+          "growth": this.colors.bguw,
+          "yoretiller": this.colors.bruw,
+          "glinteye": this.colors.bgru,
+          "dunebrood": this.colors.bgrw,
+          "inktreader": this.colors.gruw,
+          "witchmaw": this.colors.bguw,
+          "nonwhite": this.colors.bgru,
+          "nonblue": this.colors.bgrw,
+          "nonblack": this.colors.gruw,
+          "nonred": this.colors.bguw,
+          "nongreen": this.colors.bruw,
+          "allcolor": this.colors.bgruw,
+          "allcolour": this.colors.bgruw,
+          "allcolors": this.colors.bgruw,
+          "allcolours": this.colors.bgruw,
+          "fivecolor": this.colors.bgruw,
+          "fivecolour": this.colors.bgruw,
+          "fivecolors": this.colors.bgruw,
+          "fivecolours": this.colors.bgruw,
+          "rainbow": this.colors.bgruw
         }[name.toLowerCase()];
         if (named_color) return named_color;
-        const colors = [...name.toUpperCase()];
-        if (colors.every((c) => COLORS.includes(c))) {
-          return _ColorSet.from(colors);
+        const colors = name.toUpperCase();
+        if (/^[WUBRG]+$/.test(colors)) {
+          return _ColorSet.from([...colors]);
         }
         return null;
       }
@@ -6976,12 +7045,11 @@ var init_intersection = __esm({
       constructor(terms = []) {
         super();
         this.terms = terms;
-        this.terms = this.terms.flatMap((term) => term instanceof _Intersection ? term.terms : [term]);
       }
       terms;
       static of(terms) {
         terms = terms.filter(Boolean);
-        return terms.length > 1 ? new _Intersection(terms) : terms[0] ?? null;
+        return terms.length > 1 ? new _Intersection(terms.flatMap((term) => term instanceof _Intersection ? term.terms : [term])) : terms[0] ?? null;
       }
       can_filter() {
         return this.terms.every((term) => term.can_filter());
@@ -7005,12 +7073,11 @@ var init_union = __esm({
       constructor(terms = []) {
         super();
         this.terms = terms;
-        this.terms = this.terms.flatMap((term) => term instanceof _Union ? term.terms : [term]);
       }
       terms;
       static of(terms) {
         terms = terms.filter(Boolean);
-        return terms.length > 1 ? new _Union(terms) : terms[0] ?? null;
+        return terms.length > 1 ? new _Union(terms.flatMap((term) => term instanceof _Union ? term.terms : [term])) : terms[0] ?? null;
       }
       can_filter() {
         return this.terms.every((term) => term.can_filter());
@@ -7314,7 +7381,11 @@ var init_regexp_term = __esm({
     RegexpTerm = class extends SearchTerm {
       static operators = [":", "="];
       value_string() {
-        return this.value instanceof RegExp ? `/${this.value}/` : `"${this.value}"`;
+        if (this.value instanceof RegExp) {
+          return `/${this.value}/`;
+        } else {
+          return /\s/.test(this.value) ? `"${this.value}"` : `${this.value}`;
+        }
       }
       static parse_value(value) {
         const regexp_match = value.match(/^\/(.+)\/$/);
@@ -8761,10 +8832,10 @@ var init_deck_card = __esm({
     init_language_term();
     init_type_term();
     init_color_set();
-    init_unknown_term();
     init_name_term();
     init_oracle_term();
     init_union();
+    init_color_term();
     DeckCard = class _DeckCard extends Face {
       static CACHE = new Cache();
       static BASIC_LAND_REGEXP = /^(snow(.?cover(ed)?).?)?(plains?|island|swamp|mountain|forest|wastes?)$/i;
@@ -8947,7 +9018,8 @@ var init_deck_card = __esm({
         return [
           !this.card,
           this.identifier(),
-          !/^y\d\d$/i.test(this.set)
+          !/^y\d\d$/i.test(this.set),
+          !/\btoken\b|[\dx*+-]+\/[\dx*+-]+/i.test(this.name)
         ].every(Boolean);
       }
       identifier() {
@@ -9012,60 +9084,60 @@ var init_deck_card = __esm({
         return this.hydrate(card, void 0, keep_display).cache();
       }
       async load_token() {
+        await Catalog.load();
         const { name, set, language } = this;
         const query = new Intersection();
-        const [qualifiers, abilities] = name.split(/\bwith\b|\bw\/\b/);
+        const [qualifiers, abilities] = name.split(/\s+\/\s+/)[0].split(/\bwith\b|\bw\/\b/i);
         [
-          ...qualifiers.matchAll(/"[^"]+"|\S+/g).map(([word]) => word),
-          ...abilities?.matchAll(/"[^"]+"|[^\s,]+/g).flatMap(([word]) => word.split(/\band\b/g)) ?? []
-        ].forEach((word) => {
-          word = word.replace(/^\s+|[\s,]+$/gi, "");
-          if (!word || ["a", "an", "and", "&", "with", "named"].includes(word.toLowerCase())) return;
-          const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
-          if (token_match) {
-            const { power, toughness } = token_match.groups;
-            query.terms.push(PowerTerm.from_string(power));
-            query.terms.push(ToughnessTerm.from_string(toughness));
-            return;
-          }
-          if ([
-            Catalog.supertypes,
-            Catalog.card_types
-          ].some((catalog) => catalog.has(word)) && !/^hero$/i.test(word)) {
-            query.terms.push(new TypeTerm(word));
-            return;
-          }
-          if ([
-            Catalog.artifact_types,
-            Catalog.battle_types,
-            Catalog.creature_types,
-            Catalog.enchantment_types,
-            Catalog.land_types,
-            Catalog.planeswalker_types
-          ].some((catalog) => catalog.has(word))) {
-            query.terms.push(new Union([
-              new TypeTerm(word),
-              new NameTerm(word)
-            ]));
-            return;
-          }
-          const color = ColorSet.from_name(word);
-          if (color) {
-            query.terms.push(new UnknownTerm(
-              color.code(),
-              ":",
-              true,
-              "c"
-            ));
-            return;
-          }
-          if (Catalog.keyword_abilities.has(word) || /".+"/.test(word)) {
-            query.terms.push(new OracleTerm(word));
-            return;
-          }
-          if (/[a-z]/i.test(word)) {
-            query.terms.push(new NameTerm(word));
-          }
+          qualifiers.matchAll(/\S+/g).map(([word]) => word),
+          abilities?.matchAll(/"[^"]+"|[^,"&]+/g).flatMap(([word]) => word.includes('"') ? [word] : word.split(/\band\b/g)) ?? []
+        ].forEach((word_set, i) => {
+          word_set.forEach((word) => {
+            word = word.replace(/^\s+|[\s,]+$/gi, "");
+            if (!word || ["a", "an", "and", "&", "with", "w/", "named"].includes(word.toLowerCase())) return;
+            const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
+            if (token_match) {
+              const { power, toughness } = token_match.groups;
+              query.terms.push(PowerTerm.from_string(power));
+              query.terms.push(ToughnessTerm.from_string(toughness));
+              return;
+            }
+            if ([
+              Catalog.supertypes,
+              Catalog.card_types
+            ].some((catalog) => catalog.has(word.toLowerCase())) && !/^hero$/i.test(word)) {
+              query.terms.push(new TypeTerm(word));
+              return;
+            }
+            if ([
+              Catalog.artifact_types,
+              Catalog.battle_types,
+              Catalog.creature_types,
+              Catalog.enchantment_types,
+              Catalog.land_types,
+              Catalog.planeswalker_types
+            ].some((catalog) => catalog.has(word.toLowerCase()))) {
+              query.terms.push(new Union([
+                new TypeTerm(word),
+                NameTerm.from_string(word)
+              ]));
+              return;
+            }
+            const color = ColorSet.from_name(word);
+            if (color) {
+              query.terms.push(new ColorTerm(color));
+              return;
+            }
+            if (i > 0) {
+              if (!/".+"/.test(word)) {
+                query.terms.push(OracleTerm.from_string(word));
+              }
+              return;
+            }
+            if (/[a-z]/i.test(word)) {
+              query.terms.push(NameTerm.from_string(word));
+            }
+          });
         });
         if (!/\btoken\b/i.test(name)) {
           query.terms.push(new TypeTerm("Token"));
@@ -9076,7 +9148,7 @@ var init_deck_card = __esm({
         if (!language.ignore_for_search) {
           query.terms.push(new LanguageTerm(language));
         }
-        const cards = await API.card_search(query.to_string());
+        let cards = await API.card_search(query.to_string());
         if (cards?.total_cards > 0) {
           if (cards.data.length === 1) {
             return cards.data[0];

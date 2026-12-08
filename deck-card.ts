@@ -22,10 +22,10 @@ import {SetTerm} from "./search/search-term/set-term";
 import {LanguageTerm} from "./search/search-term/language-term";
 import {TypeTerm} from "./search/search-term/type-term";
 import {ColorSet} from "./color-set";
-import {UnknownTerm} from "./search/search-term/unknown-term";
 import {NameTerm} from "./search/search-term/name-term";
 import {OracleTerm} from "./search/search-term/oracle-term";
 import {Union} from "./search/search-term/union";
+import {ColorTerm} from "./search/search-term/color-term";
 
 export type JSONCard = {
     qty: number;
@@ -277,6 +277,7 @@ export class DeckCard extends Face {
             !this.card,
             this.identifier(),
             !/^y\d\d$/i.test(this.set),
+            !/\btoken\b|[\dx*+-]+\/[\dx*+-]+/i.test(this.name),
         ].every(Boolean);
     }
 
@@ -369,69 +370,76 @@ export class DeckCard extends Face {
     }
 
     async load_token(): Promise<Card> {
+        await Catalog.load();
+
         const {name, set, language} = this;
         const query = new Intersection();
 
-        const [qualifiers, abilities] = name.split(/\bwith\b|\bw\/\b/);
+        const [qualifiers, abilities] = name
+            .split(/\s+\/\s+/)[0]
+            .split(/\bwith\b|\bw\/\b/i);
 
         [
-            ...qualifiers.matchAll(/"[^"]+"|\S+/g).map(([word]) => word),
-            ...abilities?.matchAll(/"[^"]+"|[^\s,]+/g).flatMap(([word]) => word.split(/\band\b/g)) ?? [],
-        ].forEach(word => {
-            word = word.replace(/^\s+|[\s,]+$/gi, '');
+            qualifiers.matchAll(/\S+/g)
+                .map(([word]) => word),
+            abilities?.matchAll(/"[^"]+"|[^,"&]+/g)
+                .flatMap(([word]) => word.includes('"')
+                    ? [word]
+                    : word.split(/\band\b/g)) ?? [],
+        ].forEach((word_set, i) => {
+            word_set.forEach(word => {
+                word = word.replace(/^\s+|[\s,]+$/gi, '');
 
-            if (!word || ['a', 'an', 'and', '&', 'with', 'named'].includes(word.toLowerCase())) return;
+                if (!word || ['a', 'an', 'and', '&', 'with', 'w/', 'named'].includes(word.toLowerCase())) return;
 
-            const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
-            if (token_match) {
-                const {power, toughness} = token_match.groups;
-                query.terms.push(PowerTerm.from_string(power));
-                query.terms.push(ToughnessTerm.from_string(toughness));
-                return;
-            }
+                const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
+                if (token_match) {
+                    const {power, toughness} = token_match.groups;
+                    query.terms.push(PowerTerm.from_string(power));
+                    query.terms.push(ToughnessTerm.from_string(toughness));
+                    return;
+                }
 
-            if ([
-                Catalog.supertypes,
-                Catalog.card_types,
-            ].some(catalog => catalog.has(word)) && !/^hero$/i.test(word)) {
-                query.terms.push(new TypeTerm(word));
-                return;
-            }
+                if ([
+                    Catalog.supertypes,
+                    Catalog.card_types,
+                ].some(catalog => catalog.has(word.toLowerCase())) && !/^hero$/i.test(word)) {
+                    query.terms.push(new TypeTerm(word));
+                    return;
+                }
 
-            if ([
-                Catalog.artifact_types,
-                Catalog.battle_types,
-                Catalog.creature_types,
-                Catalog.enchantment_types,
-                Catalog.land_types,
-                Catalog.planeswalker_types,
-            ].some(catalog => catalog.has(word))) {
-                query.terms.push(new Union([
-                    new TypeTerm(word),
-                    new NameTerm(word),
-                ]));
-                return;
-            }
+                if ([
+                    Catalog.artifact_types,
+                    Catalog.battle_types,
+                    Catalog.creature_types,
+                    Catalog.enchantment_types,
+                    Catalog.land_types,
+                    Catalog.planeswalker_types,
+                ].some(catalog => catalog.has(word.toLowerCase()))) {
+                    query.terms.push(new Union([
+                        new TypeTerm(word),
+                        NameTerm.from_string(word),
+                    ]));
+                    return;
+                }
 
-            const color = ColorSet.from_name(word);
-            if (color) {
-                query.terms.push(new UnknownTerm(
-                    color.code(),
-                    ':',
-                    true,
-                    'c',
-                ));
-                return;
-            }
+                const color = ColorSet.from_name(word);
+                if (color) {
+                    query.terms.push(new ColorTerm(color));
+                    return;
+                }
 
-            if (Catalog.keyword_abilities.has(word) || /".+"/.test(word)) {
-                query.terms.push(new OracleTerm(word));
-                return;
-            }
+                if (i > 0) {
+                    if (!/".+"/.test(word)) {
+                        query.terms.push(OracleTerm.from_string(word));
+                    }
+                    return;
+                }
 
-            if (/[a-z]/i.test(word)) {
-                query.terms.push(new NameTerm(word));
-            }
+                if (/[a-z]/i.test(word)) {
+                    query.terms.push(NameTerm.from_string(word));
+                }
+            });
         });
 
         if (!/\btoken\b/i.test(name)) {
@@ -446,8 +454,9 @@ export class DeckCard extends Face {
             query.terms.push(new LanguageTerm(language));
         }
 
-        const cards = await API.card_search(query.to_string());
+        let cards = await API.card_search(query.to_string());
 
+        // console.log(query);
         // console.log(query.to_string(), '=>', cards?.total_cards ?? 0);
 
         if (cards?.total_cards > 0) {

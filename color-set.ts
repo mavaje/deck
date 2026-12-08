@@ -56,22 +56,105 @@ export class ColorSet extends Set<Color> {
     }
 
     static from_name(name: string): ColorSet {
+        name = name.toLowerCase()
+            .replaceAll(/[^a-z]/g, '');
+
         const named_color = {
             'c': this.colors.c,
             'colorless': this.colors.c,
+            'colourless': this.colors.c,
+
             'white': this.colors.w,
             'blue': this.colors.u,
             'black': this.colors.b,
             'red': this.colors.r,
             'green': this.colors.g,
+
+            'azorius': this.colors.uw,
+            'dimir': this.colors.bu,
+            'rakdos': this.colors.br,
+            'gruul': this.colors.gr,
+            'selesnya': this.colors.gw,
+            'orzhov': this.colors.bw,
+            'izzet': this.colors.ru,
+            'golgari': this.colors.bg,
+            'boros': this.colors.rw,
+            'simic': this.colors.gu,
+
+            'fatehold': this.colors.uw,
+            'theorix': this.colors.bu,
+            'stingerquill': this.colors.br,
+            'konstrari': this.colors.gr,
+            'vigorbloom': this.colors.gw,
+            'silverquill': this.colors.bw,
+            'prismari': this.colors.ru,
+            'witherbloom': this.colors.bg,
+            'lorehold': this.colors.rw,
+            'quandrix': this.colors.gu,
+
             'esper': this.colors.buw,
+            'grixis': this.colors.bru,
+            'jund': this.colors.bgr,
+            'naya': this.colors.grw,
+            'bant': this.colors.guw,
+
+            'obscura': this.colors.buw,
+            'maestros': this.colors.bru,
+            'riveteers': this.colors.bgr,
+            'cabaretti': this.colors.grw,
+            'brokers': this.colors.guw,
+
             'abzan': this.colors.bgw,
+            'jeskai': this.colors.ruw,
+            'sultai': this.colors.bgu,
+            'mardu': this.colors.brw,
+            'temur': this.colors.gru,
+
+            'indatha': this.colors.bgw,
+            'raugrin': this.colors.ruw,
+            'zagoth': this.colors.bgu,
+            'savai': this.colors.brw,
+            'ketria': this.colors.gru,
+
+            'necra': this.colors.bgw,
+            'raka': this.colors.ruw,
+            'ana': this.colors.bgu,
+            'dega': this.colors.brw,
+            'ceta': this.colors.gru,
+
+            'artifice': this.colors.bruw,
+            'aggression': this.colors.bgru,
+            'chaos': this.colors.bgrw,
+            'altruism': this.colors.gruw,
+            'growth': this.colors.bguw,
+
+            'yoretiller': this.colors.bruw,
+            'glinteye': this.colors.bgru,
+            'dunebrood': this.colors.bgrw,
+            'inktreader': this.colors.gruw,
+            'witchmaw': this.colors.bguw,
+
+            'nonwhite': this.colors.bgru,
+            'nonblue': this.colors.bgrw,
+            'nonblack': this.colors.gruw,
+            'nonred': this.colors.bguw,
+            'nongreen': this.colors.bruw,
+
+            'allcolor': this.colors.bgruw,
+            'allcolour': this.colors.bgruw,
+            'allcolors': this.colors.bgruw,
+            'allcolours': this.colors.bgruw,
+            'fivecolor': this.colors.bgruw,
+            'fivecolour': this.colors.bgruw,
+            'fivecolors': this.colors.bgruw,
+            'fivecolours': this.colors.bgruw,
+            'rainbow': this.colors.bgruw,
         }[name.toLowerCase()];
         if (named_color) return named_color;
 
-        const colors = [...name.toUpperCase()];
-        if (colors.every(c => COLORS.includes(c as Color))) {
-            return ColorSet.from(colors as Color[]);
+        const colors = name.toUpperCase();
+        if (/^[WUBRG]+$/.test(colors)) {
+            return ColorSet.from([...colors] as Color[]);
         }
 
         return null;
