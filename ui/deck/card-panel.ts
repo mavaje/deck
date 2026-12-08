@@ -101,13 +101,13 @@ export class CardPanel extends Panel {
                 id: 'name-input',
                 value: card.name || '',
                 ontextsubmit: input => CardEditName.do(card, input.value || null),
-                onoptionfocus: ({label, value}) => CardEditName.replace(card, label, value.face_id, value.name_key),
-                onoptionselect: ({label, value}) => CardEditName.do(card, label, value.face_id, value.name_key),
+                onoptionfocus: ({label, value}) => CardEditName.replace(card, label, value),
+                onoptionselect: ({label, value}) => CardEditName.do(card, label, value),
                 lang: Language.detect_font(card.name)?.code(),
                 splitby: ' // ',
                 synconfocus: true,
             },
-            Object.entries(card.name_face_map()).map(([name, face]) => ({
+            Object.entries(card.name_map()).map(([name, face]) => ({
                 label: name,
                 value: face,
             })),
@@ -138,7 +138,7 @@ export class CardPanel extends Panel {
             disabled: !card.name,
             onclick: () => {
                 if (!card.name) return;
-                const name = card.card_name('name')
+                const name = card.card_name({name_key: 'name'})
                     .replace(/^(.+) \/\/ \1$/, '$1');
                 let query = card.card
                     ? `!"${name}"`
@@ -303,7 +303,7 @@ export class CardPanel extends Panel {
         let query: string = '';
 
         if (card.name && !card.collector_number) {
-            const name = card.card_name('name').replace(/^(.+) \/\/ \1$/, '$1');
+            const name = card.card_name({name_key: 'name'}).replace(/^(.+) \/\/ \1$/, '$1');
             query += card.card
                 ? `!"${name}"`
                 : name;
@@ -332,7 +332,7 @@ export class CardPanel extends Panel {
         const query = new Intersection();
 
         if (card.name && !card.collector_number) {
-            const name = card.card_name('name');
+            const name = card.card_name({name_key: 'name'});
             if (card.card) {
                 query.terms.push(new NameTerm(
                     name.replace(/^(.+) \/\/ \1$/, '$1'),

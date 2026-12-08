@@ -4,9 +4,15 @@ import {Catalog} from "./scryfall/catalog";
 import {Format} from "./format";
 import {ColorSet} from "./color-set";
 import {Game} from "./game";
-import {title_case} from "./text";
+import {ligate, title_case} from "./text";
 
 export type NameKey = 'name' | 'printed_name' | 'flavor_name' | 'token_name' | 'flavor_token_name';
+
+export type FaceConfig = {
+    name_key: NameKey;
+    token_name: boolean;
+    ligatures: boolean;
+};
 
 export class Face<T extends Card | CardFace = Card | CardFace> {
 
@@ -352,7 +358,7 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
         if (raw) {
             return oracle;
         } else {
-            const name = this.card_name('name');
+            const name = this.card_name({name_key: 'name'});
             return oracle
                 ?.replaceAll(name, '~')
                 .replaceAll(name.split(',')[0], '~');
@@ -452,17 +458,17 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
 
     has_unique_name(): boolean {
         return !this.is_type('Token')
-            || !this.is_printed_type(this.card_name('name'));
+            || !this.is_printed_type(this.card_name({name_key: 'name'}));
     }
 
-    token_name(flavor: boolean = false): string {
-        if (!this.is_printed_type('Token')) return null;
+    token_name(config: Partial<FaceConfig> = {name_key: 'name'}): string {
+        if (!this.card) return null;
 
         return this.faces()
             .map(face => {
                 const parts: string[] = [];
 
-                const name = face.card_name('name')
+                const name = face.card_name({name_key: 'name'})
                     .replace(/ Token$/, '');
 
                 const [types, subtypes] = face.face.type_line.split(/ — /g);
@@ -497,7 +503,7 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
                 parts.push(subtypes);
                 parts.push(...card_types);
 
-                parts.push('Token');
+                if (supertypes.includes('Token')) parts.push('Token');
 
                 const abilities: string[] = [];
                 const keyword_abilities = face.card.keywords.filter(kw => Catalog.keyword_abilities.has(kw));
@@ -536,29 +542,25 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
                     parts.push(ability_string);
                 }
 
-                const token_name = flavor
-                    ? face.card_name('flavor_name').replace(/ Token$/, '')
-                    : name;
+                const token_name = face.card_name({
+                    ...config,
+                    token_name: false,
+                }).replace(/ Token$/, '');
                 const qualified_name = parts.filter(Boolean).join(' ');
 
                 if (token_name === subtypes) {
                     return qualified_name;
                 } else {
-                    const article = /^([aeiou8∞]|18\b)/i.test(qualified_name) ? 'an' : 'a';
+                    const article = /^([aeiou8∞]|18\D)/i.test(qualified_name) ? 'an' : 'a';
                     return `${token_name}, ${article} ${qualified_name}`;
                 }
             })
             .join(' // ');
     }
 
-    card_name(key: NameKey = 'name'): string {
-        if (this.is_printed_type('Token')) {
-            switch (key) {
-                case 'token_name':
-                    return this.token_name(false);
-                case 'flavor_token_name':
-                    return this.token_name(true);
-            }
+    card_name(config: Partial<FaceConfig> = {name_key: 'name'}): string {
+        if (config.token_name) {
+            return this.token_name(config);
         }
 
         const keys: NameKey[] = [];
@@ -566,21 +568,28 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
         if ([
             'flavor_name',
             'printed_name',
-        ].includes(key)) keys.push(key);
+        ].includes(config.name_key)) keys.push(config.name_key);
 
         keys.push('name');
 
-        for (const key of keys) {
-            if (this.face?.[key]) {
-                const name = this.face[key];
-                if (!name.includes(' // ') || this.is_card()) return name;
+        for (const name_key of keys) {
+            if (this.face?.[name_key]) {
+                const name = this.face[name_key];
+                if (!name.includes(' // ') || this.is_card()) {
+                    return config.ligatures ? ligate(name) : name;
+                }
             } else if (this.is_card() && this.card.card_faces) {
                 const names = this.faces()
-                    .map(face => face.card_name(key))
+                    .map(face => face.card_name({
+                        ...config,
+                        name_key,
+                    }))
                     .filter(Boolean);
                 if (names.length === this.card.card_faces.length) {
                     const name = names.join(' // ');
-                    if (!name.includes(' // ') || this.is_card()) return name;
+                    if (!name.includes(' // ') || this.is_card()) {
+                        return config.ligatures ? ligate(name) : name;
+                    }
                 }
             }
         }

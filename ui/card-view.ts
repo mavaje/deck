@@ -27,7 +27,7 @@ export class CardView {
     ): HTMLDivElement {
         const {
             location,
-            face_id = card.display_face_id,
+            face_id = card.display.face_id,
             is_duplicate = false,
             on_click = null,
             can_drag = false,

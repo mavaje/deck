@@ -1,8 +1,7 @@
 import {Action} from "./action";
-import {DeckCard} from "../deck-card";
+import {DeckCard, DisplayConfig} from "../deck-card";
 import {Language} from "../designation/language";
 import {Deck} from "../deck";
-import {NameKey} from "../face";
 
 export class CardEditName extends Action {
 
@@ -12,8 +11,7 @@ export class CardEditName extends Action {
     constructor(
         private card: DeckCard,
         private name: string,
-        private face_id: number = card.display_face_id,
-        private name_key: NameKey = card.display_name_key,
+        private display: DisplayConfig = {...card.display},
     ) {
         super();
     }
@@ -28,25 +26,27 @@ export class CardEditName extends Action {
     }
 
     execute(): void {
-        const {card, name, face_id, name_key} = this;
-        this.reset_card = !(name in card.name_face_map());
+        const {card, name, display} = this;
+        this.reset_card = !(name in card.name_map());
         this.old_values = {
             name: card.name,
             set: card.set,
             collector_number: card.collector_number,
             language: card.language,
-            display_face_id: card.display_face_id,
-            display_name_key: card.display_name_key,
+            display: card.display,
         };
         card.name = name;
-        card.display_face_id = face_id;
-        card.display_name_key = name_key;
+        Object.assign(card.display, display);
         if (this.reset_card) {
             card.set = null;
             card.collector_number = null;
             card.language = Language.DEFAULT;
-            card.display_face_id = null;
-            card.display_name_key = 'flavor_name';
+            card.display = {
+                face_id: null,
+                name_key: 'name',
+                token_name: false,
+                ligatures: false,
+            };
             card.reload(Deck.CURRENT.game)
                 .then(() => card.render_hooks());
         }
@@ -59,15 +59,13 @@ export class CardEditName extends Action {
             this.old_values,
             this.reset_card,
             this.name,
-            this.face_id,
-            this.name_key,
+            this.display,
         );
     }
 
     is_noop(): boolean {
         return this.name === this.card.name
-            && this.face_id === this.card.display_face_id
-            && this.name_key === this.card.display_name_key;
+            && JSON.stringify(this.display) === JSON.stringify(this.card.display);
     }
 }
 
@@ -78,8 +76,7 @@ class RevertCardName extends Action {
         private values: Partial<DeckCard>,
         private was_reset: boolean,
         private old_name: string,
-        private old_face_id: number,
-        private old_name_key: NameKey,
+        private old_display: DisplayConfig,
     ) {
         super();
     }
@@ -102,8 +99,7 @@ class RevertCardName extends Action {
         return new CardEditName(
             this.card,
             this.old_name,
-            this.old_face_id,
-            this.old_name_key,
+            this.old_display,
         );
     }
 }

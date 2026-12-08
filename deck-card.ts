@@ -1,6 +1,6 @@
 import {Card, Identifier} from "./scryfall/types";
 import {API} from "./scryfall/api";
-import {normalise, preserve_case, trigram, words_to_number} from "./text";
+import {ligate, normalise, preserve_case, trigram, words_to_number} from "./text";
 import {Format} from "./format";
 import {Cache} from "./scryfall/cache";
 import {RuleBreak} from "./rule-break";
@@ -10,7 +10,7 @@ import {Condition} from "./designation/condition";
 import {Finish} from "./designation/finish";
 import {Deck} from "./deck";
 import {Tag} from "./designation/tag";
-import {Face, NameKey} from "./face";
+import {Face, FaceConfig, NameKey} from "./face";
 import {DeckView} from "./ui/deck/deck-view";
 import {CardPanel} from "./ui/deck/card-panel";
 import {Game} from "./game";
@@ -26,6 +26,7 @@ import {NameTerm} from "./search/search-term/name-term";
 import {OracleTerm} from "./search/search-term/oracle-term";
 import {Union} from "./search/search-term/union";
 import {ColorTerm} from "./search/search-term/color-term";
+import {is_nullish} from "./value";
 
 export type JSONCard = {
     qty: number;
@@ -37,6 +38,10 @@ export type JSONCard = {
     cond: string;
     zone: string;
     tags: string[];
+};
+
+export type DisplayConfig = FaceConfig & {
+    face_id: number;
 };
 
 export class DeckCard extends Face {
@@ -71,8 +76,12 @@ export class DeckCard extends Face {
 
     tags: Set<Tag> = new Set();
 
-    display_face_id: number = null;
-    display_name_key: NameKey = 'flavor_name';
+    display: DisplayConfig = {
+        face_id: null,
+        name_key: 'name',
+        token_name: false,
+        ligatures: false,
+    };
 
     constructor(card: Partial<DeckCard> = {}) {
         super(card.card);
@@ -243,9 +252,11 @@ export class DeckCard extends Face {
             const {set, collector_number, lang} = this.card;
             keys.add(`(${set}:${collector_number}:${lang})`);
 
-            const names = Object.keys(this.name_face_map(this.has_unique_name()
-                ? undefined
-                : ['token_name', 'flavor_token_name']));
+            const names = Object.keys(this.name_map({
+                token_name: this.is_printed_type('Token')
+                    ? this.has_unique_name() ? null : true
+                    : false,
+            }));
 
             if (!this.is_type('Token') && !(this.set && this.collector_number)) names.push(this.raw_name);
 
@@ -376,7 +387,7 @@ export class DeckCard extends Face {
         const query = new Intersection();
 
         const [qualifiers, abilities] = name
-            .split(/\s+\/\s+/)[0]
+            .split(/\s+\/+\s+/)[0]
             .split(/\bwith\b|\bw\/\b/i);
 
         [
@@ -470,11 +481,9 @@ export class DeckCard extends Face {
             for (const card of cards.data) {
                 const deck_card = DeckCard.from_card(card);
 
-                const name_keys: NameKey[] = deck_card.has_unique_name() ? undefined : ['token_name', 'flavor_token_name'];
-
                 let card_similarity: number = 0;
                 let closest_name: string = null;
-                Object.entries(deck_card.name_face_map(name_keys))
+                Object.entries(deck_card.name_map({token_name: true}))
                     .forEach(([card_name, {face_id}]) => {
                         const target = face_id === null
                             ? name
@@ -537,9 +546,9 @@ export class DeckCard extends Face {
             if (this.name && !keep_display) {
                 let max_similarity = 0;
 
-                Object.entries(this.name_face_map())
-                    .forEach(([name, {face_id, name_key}]) => {
-                        const target = face_id === null
+                Object.entries(this.name_map())
+                    .forEach(([name, display]) => {
+                        const target = display.face_id === null
                             ? this.name
                             : this.name.split(/\s+\/+\s+/g)[0];
                         const similarity = name === target
@@ -550,8 +559,7 @@ export class DeckCard extends Face {
                             );
                         if (similarity > max_similarity) {
                             max_similarity = similarity;
-                            this.display_face_id = face_id;
-                            this.display_name_key = name_key;
+                            this.display = display;
                             return max_similarity === 1;
                         }
                     });
@@ -611,8 +619,8 @@ export class DeckCard extends Face {
     }
 
     display_face(): Face {
-        return this.display_face_id !== null
-            && this.faces()[this.display_face_id]
+        return this.display.face_id !== null
+            && this.faces()[this.display.face_id]
             || this;
     }
 
@@ -642,46 +650,66 @@ export class DeckCard extends Face {
         return zones.length === 0 || zones.includes(this.zone);
     }
 
-    token_name(flavor: boolean = this.display_name_key.startsWith('flavor_')): string {
-        return super.token_name(flavor) ?? this.name;
+    token_name(config: DisplayConfig = this.display): string {
+        return super.token_name(config) ?? this.name;
     }
 
-    card_name(key: NameKey = this.display_name_key): string {
-        return super.card_name(key) ?? this.name;
+    card_name(config: Partial<FaceConfig> = this.display): string {
+        return super.card_name(config) ?? (config.ligatures ? ligate(this.name) : this.name);
     }
 
-    all_names(key: NameKey = this.display_name_key): string[] {
-        return this.card_name(key)?.split(/\s+\/+\s+/g) ?? [];
+    all_names(config: Partial<FaceConfig> = this.display): string[] {
+        return this.card_name(config)?.split(/\s+\/+\s+/g) ?? [];
     }
 
-    name_face_map(keys: NameKey[] = [
-        'name',
-        'printed_name',
-        'flavor_name',
-        'token_name',
-        'flavor_token_name',
-    ]): Record<string, {
-        face_id: number;
-        name_key: NameKey;
-    }> {
-        const names: Record<string, {
-            face_id: number;
-            name_key: NameKey;
-        }> = {};
+    name_map(restrict: Partial<DisplayConfig> = {}): Record<string, DisplayConfig> {
+        const {
+            name_key = null,
+            token_name = this.is_printed_type('Token') ? null : false,
+            ligatures = null,
+        } = restrict;
 
-        keys.forEach(key => {
-            const name = this.card_name(key);
-            if (name) names[name] ??= {
-                face_id: null,
-                name_key: key,
-            };
+        const name_keys: NameKey[] = name_key
+            ? [name_key]
+            : [
+                'name',
+                'printed_name',
+                'flavor_name',
+            ];
 
-            this.all_names(key).forEach((name, id) => {
-                if (!name || this.is_layout('prepare') && id > 0) return;
-                names[name] ??= {
-                    face_id: id,
-                    name_key: key,
-                };
+        const token_names = is_nullish(token_name)
+            ? [false, true]
+            : [token_name];
+
+        const ligatures_values = is_nullish(ligatures)
+            ? [false, true]
+            : [ligatures];
+
+        const names: Record<string, DisplayConfig> = {};
+
+        name_keys.forEach(name_key => {
+            token_names.forEach(token_name => {
+                ligatures_values.forEach(ligatures => {
+                    const face_config = {
+                        name_key,
+                        token_name,
+                        ligatures,
+                    };
+
+                    const name = this.card_name(face_config);
+                    if (name) names[name] ??= {
+                        ...face_config,
+                        face_id: null,
+                    };
+
+                    this.all_names(face_config).forEach((name, id) => {
+                        if (!name || this.is_layout('prepare') && id > 0) return;
+                        names[name] ??= {
+                            ...face_config,
+                            face_id: id,
+                        };
+                    });
+                })
             });
         });
 
@@ -689,7 +717,7 @@ export class DeckCard extends Face {
     }
 
     display_name(): string {
-        return this.display_face().card_name(this.display_name_key) || this.name;
+        return this.display_face().card_name(this.display) || this.name;
     }
 
     is_basic_land(): boolean {
@@ -766,7 +794,7 @@ export class DeckCard extends Face {
                     .match(/Partner with (?<name>[^(]+) (\(|$)/);
                 const {name} = name_match.groups;
 
-                if (name === second.card_name('name')) {
+                if (name === second.card_name({name_key: 'name'})) {
                     return true;
                 }
             }
@@ -895,9 +923,9 @@ export class DeckCard extends Face {
                 .replace(/^(name)\??$/i, (_, name) =>
                     preserve_case(this.display_name(), name))
                 .replace(/^(\/+\s+)(back)$/i, (_, slash, back) =>
-                    this.display_face_id === null ? ''
+                    is_nullish(this.display.face_id) ? ''
                         : this.all_names()
-                            .filter((_, i) => i !== this.display_face_id)
+                            .filter((_, i) => i !== this.display.face_id)
                             .map(face => slash + preserve_case(face, back))
                             .join(''))
                 .replace(/^(set)(\?)?$/i, (_, set, opt) =>

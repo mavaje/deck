@@ -33,7 +33,7 @@ export class NameTerm extends RegexpTerm {
     }
 
     filter(card: DeckCard): boolean {
-        return this.parity === Object.keys(card.name_face_map())
+        return this.parity === Object.keys(card.name_map())
             .some(name => this.value instanceof RegExp
                 ? this.value.test(name)
                 : this.exact

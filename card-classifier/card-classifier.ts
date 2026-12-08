@@ -30,7 +30,7 @@ export abstract class CardClassifier<T extends string | number = string | number
         if (this.split_by_face && DeckView.FACE_SELECTOR === FaceSelector.front) {
             return card.has_main_face() ? 0 : null;
         } else if (this.match_face(card.display_face(), value)) {
-            return card.display_face_id;
+            return card.display.face_id;
         } else {
             if (this.match_face(card, value)) {
                 return null;

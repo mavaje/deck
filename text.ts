@@ -117,7 +117,11 @@ export function preserve_case(target: string, template: string) {
 }
 
 export function title_case(text: string): string {
-    return text.replaceAll(/\b\p{L}/gu, c => c.toUpperCase());
+    return text.replaceAll(/(?<!\p{L})\p{L}/gu, c => c.toUpperCase());
+}
+
+export function match_case(target: string, template: string): string {
+    return preserve_case(title_case(target), template);
 }
 
 export function levenshtein(
@@ -210,4 +214,45 @@ export function count_plural(count: number, noun: string, plural_noun: string = 
 const COMPARATOR = new Intl.Collator('en', {numeric: true});
 export function compare(a: string, b: string): number {
     return COMPARATOR.compare(a, b);
+}
+
+export function ligate(text: string): string {
+    if (!text) return text;
+
+    const replacements = {
+        'æg': /aeg/gi,
+        'æo': /aeo/gi,
+        'æt': /aet/gi,
+        'æs': /\baes/gi,
+        'æv': /\baev/gi,
+        'bæ': /\bbae/gi,
+        'bæn': /baen/gi,
+        'cæ': /cae/gi,
+        'dæ': /dae/gi,
+        'gæ': /gae\b/gi,
+        'gæa': /gaea/gi,
+        'fæ': /fae/gi,
+        'hæn': /haen/gi,
+        'hræ': /hrae/gi,
+        'kæ': /kae/gi,
+        'læ': /lae/gi,
+        'mæl': /mael/gi,
+        'mæn': /maen/gi,
+        'mœb': /moeb/gi,
+        'næ': /nae\b/gi,
+        'œu': /oeu/gi,
+        'phœ': /phoe/gi,
+        'præ': /prae/gi,
+        'ræ': /rae\b/gi,
+        'ræn': /raen/gi,
+        'shæ': /shae/gi,
+        'tæ': /tae\b/gi,
+        'væ': /vae/gi,
+    };
+
+    Object.entries(replacements).forEach(([term, regex]) => {
+        text = text.replaceAll(regex, match => match_case(term, match));
+    });
+
+    return text;
 }

@@ -243,7 +243,10 @@ function preserve_case(target, template) {
   }
 }
 function title_case(text) {
-  return text.replaceAll(/\b\p{L}/gu, (c) => c.toUpperCase());
+  return text.replaceAll(/(?<!\p{L})\p{L}/gu, (c) => c.toUpperCase());
+}
+function match_case(target, template) {
+  return preserve_case(title_case(target), template);
 }
 function trigram(a, b) {
   if (!a || !b) return 0;
@@ -270,6 +273,43 @@ function count_plural(count, noun, plural_noun = `${noun}s`) {
 }
 function compare(a, b) {
   return COMPARATOR.compare(a, b);
+}
+function ligate(text) {
+  if (!text) return text;
+  const replacements = {
+    "\xE6g": /aeg/gi,
+    "\xE6o": /aeo/gi,
+    "\xE6t": /aet/gi,
+    "\xE6s": /\baes/gi,
+    "\xE6v": /\baev/gi,
+    "b\xE6": /\bbae/gi,
+    "b\xE6n": /baen/gi,
+    "c\xE6": /cae/gi,
+    "d\xE6": /dae/gi,
+    "g\xE6": /gae\b/gi,
+    "g\xE6a": /gaea/gi,
+    "f\xE6": /fae/gi,
+    "h\xE6n": /haen/gi,
+    "hr\xE6": /hrae/gi,
+    "k\xE6": /kae/gi,
+    "l\xE6": /lae/gi,
+    "m\xE6l": /mael/gi,
+    "m\xE6n": /maen/gi,
+    "m\u0153b": /moeb/gi,
+    "n\xE6": /nae\b/gi,
+    "\u0153u": /oeu/gi,
+    "ph\u0153": /phoe/gi,
+    "pr\xE6": /prae/gi,
+    "r\xE6": /rae\b/gi,
+    "r\xE6n": /raen/gi,
+    "sh\xE6": /shae/gi,
+    "t\xE6": /tae\b/gi,
+    "v\xE6": /vae/gi
+  };
+  Object.entries(replacements).forEach(([term, regex]) => {
+    text = text.replaceAll(regex, (match) => match_case(term, match));
+  });
+  return text;
 }
 var UNITS, TEENS, TENS, COMPARATOR;
 var init_text = __esm({
@@ -6295,7 +6335,7 @@ var init_face = __esm({
         if (raw) {
           return oracle;
         } else {
-          const name = this.card_name("name");
+          const name = this.card_name({ name_key: "name" });
           return oracle?.replaceAll(name, "~").replaceAll(name.split(",")[0], "~");
         }
       }
@@ -6375,13 +6415,13 @@ var init_face = __esm({
         return `https://backs.scryfall.io/large/${id[0]}/${id[1]}/${id}.jpg`;
       }
       has_unique_name() {
-        return !this.is_type("Token") || !this.is_printed_type(this.card_name("name"));
+        return !this.is_type("Token") || !this.is_printed_type(this.card_name({ name_key: "name" }));
       }
-      token_name(flavor = false) {
-        if (!this.is_printed_type("Token")) return null;
+      token_name(config = { name_key: "name" }) {
+        if (!this.card) return null;
         return this.faces().map((face) => {
           const parts = [];
-          const name = face.card_name("name").replace(/ Token$/, "");
+          const name = face.card_name({ name_key: "name" }).replace(/ Token$/, "");
           const [types, subtypes] = face.face.type_line.split(/ — /g);
           const supertypes = [];
           const card_types = [];
@@ -6408,7 +6448,7 @@ var init_face = __esm({
           });
           parts.push(subtypes);
           parts.push(...card_types);
-          parts.push("Token");
+          if (supertypes.includes("Token")) parts.push("Token");
           const abilities = [];
           const keyword_abilities = face.card.keywords.filter((kw) => Catalog.keyword_abilities.has(kw));
           const keyword_ability_regexp = new RegExp(`^(${keyword_abilities.join("|")})\\b`, "i");
@@ -6437,40 +6477,45 @@ var init_face = __esm({
             });
             parts.push(ability_string);
           }
-          const token_name = flavor ? face.card_name("flavor_name").replace(/ Token$/, "") : name;
+          const token_name = face.card_name({
+            ...config,
+            token_name: false
+          }).replace(/ Token$/, "");
           const qualified_name = parts.filter(Boolean).join(" ");
           if (token_name === subtypes) {
             return qualified_name;
           } else {
-            const article = /^([aeiou8∞]|18\b)/i.test(qualified_name) ? "an" : "a";
+            const article = /^([aeiou8∞]|18\D)/i.test(qualified_name) ? "an" : "a";
             return `${token_name}, ${article} ${qualified_name}`;
           }
         }).join(" // ");
       }
-      card_name(key = "name") {
-        if (this.is_printed_type("Token")) {
-          switch (key) {
-            case "token_name":
-              return this.token_name(false);
-            case "flavor_token_name":
-              return this.token_name(true);
-          }
+      card_name(config = { name_key: "name" }) {
+        if (config.token_name) {
+          return this.token_name(config);
         }
         const keys = [];
         if ([
           "flavor_name",
           "printed_name"
-        ].includes(key)) keys.push(key);
+        ].includes(config.name_key)) keys.push(config.name_key);
         keys.push("name");
-        for (const key2 of keys) {
-          if (this.face?.[key2]) {
-            const name = this.face[key2];
-            if (!name.includes(" // ") || this.is_card()) return name;
+        for (const name_key of keys) {
+          if (this.face?.[name_key]) {
+            const name = this.face[name_key];
+            if (!name.includes(" // ") || this.is_card()) {
+              return config.ligatures ? ligate(name) : name;
+            }
           } else if (this.is_card() && this.card.card_faces) {
-            const names = this.faces().map((face) => face.card_name(key2)).filter(Boolean);
+            const names = this.faces().map((face) => face.card_name({
+              ...config,
+              name_key
+            })).filter(Boolean);
             if (names.length === this.card.card_faces.length) {
               const name = names.join(" // ");
-              if (!name.includes(" // ") || this.is_card()) return name;
+              if (!name.includes(" // ") || this.is_card()) {
+                return config.ligatures ? ligate(name) : name;
+              }
             }
           }
         }
@@ -6732,7 +6777,7 @@ var init_card_edit_fields = __esm({
           "language"
         ].some((field) => field in fields)) {
           if ("language" in fields) {
-            card.name = card.front_face().card_name("name");
+            card.name = card.front_face().card_name({ name_key: "name" });
           }
           card.reload(Deck.CURRENT.game).then(() => card.render_hooks());
         }
@@ -7448,7 +7493,7 @@ var init_name_term = __esm({
         }
       }
       filter(card) {
-        return this.parity === Object.keys(card.name_face_map()).some((name) => this.value instanceof RegExp ? this.value.test(name) : this.exact ? name.toLowerCase() === this.value : name.toLowerCase().includes(this.value));
+        return this.parity === Object.keys(card.name_map()).some((name) => this.value instanceof RegExp ? this.value.test(name) : this.exact ? name.toLowerCase() === this.value : name.toLowerCase().includes(this.value));
       }
       static parse_naked(term) {
         const match = term.match(new RegExp(`^(?<negate>-)?(?<exact>!)?(?<value>.+)$`, "i"));
@@ -7851,7 +7896,7 @@ var init_card_view = __esm({
       static render(card, id = null, options = {}) {
         const {
           location,
-          face_id = card.display_face_id,
+          face_id = card.display.face_id,
           is_duplicate = false,
           on_click = null,
           can_drag = false
@@ -8359,17 +8404,15 @@ var init_card_edit_name = __esm({
     init_language();
     init_deck();
     CardEditName = class _CardEditName extends Action {
-      constructor(card, name, face_id = card.display_face_id, name_key = card.display_name_key) {
+      constructor(card, name, display = { ...card.display }) {
         super();
         this.card = card;
         this.name = name;
-        this.face_id = face_id;
-        this.name_key = name_key;
+        this.display = display;
       }
       card;
       name;
-      face_id;
-      name_key;
+      display;
       old_values;
       reset_card;
       can_replace(action) {
@@ -8379,25 +8422,27 @@ var init_card_edit_name = __esm({
         return `Setting card name to "${this.name}"`;
       }
       execute() {
-        const { card, name, face_id, name_key } = this;
-        this.reset_card = !(name in card.name_face_map());
+        const { card, name, display } = this;
+        this.reset_card = !(name in card.name_map());
         this.old_values = {
           name: card.name,
           set: card.set,
           collector_number: card.collector_number,
           language: card.language,
-          display_face_id: card.display_face_id,
-          display_name_key: card.display_name_key
+          display: card.display
         };
         card.name = name;
-        card.display_face_id = face_id;
-        card.display_name_key = name_key;
+        Object.assign(card.display, display);
         if (this.reset_card) {
           card.set = null;
           card.collector_number = null;
           card.language = Language.DEFAULT;
-          card.display_face_id = null;
-          card.display_name_key = "flavor_name";
+          card.display = {
+            face_id: null,
+            name_key: "name",
+            token_name: false,
+            ligatures: false
+          };
           card.reload(Deck.CURRENT.game).then(() => card.render_hooks());
         }
         card.render_hooks();
@@ -8408,30 +8453,27 @@ var init_card_edit_name = __esm({
           this.old_values,
           this.reset_card,
           this.name,
-          this.face_id,
-          this.name_key
+          this.display
         );
       }
       is_noop() {
-        return this.name === this.card.name && this.face_id === this.card.display_face_id && this.name_key === this.card.display_name_key;
+        return this.name === this.card.name && JSON.stringify(this.display) === JSON.stringify(this.card.display);
       }
     };
     RevertCardName = class extends Action {
-      constructor(card, values, was_reset, old_name, old_face_id, old_name_key) {
+      constructor(card, values, was_reset, old_name, old_display) {
         super();
         this.card = card;
         this.values = values;
         this.was_reset = was_reset;
         this.old_name = old_name;
-        this.old_face_id = old_face_id;
-        this.old_name_key = old_name_key;
+        this.old_display = old_display;
       }
       card;
       values;
       was_reset;
       old_name;
-      old_face_id;
-      old_name_key;
+      old_display;
       message() {
         return `Revert card name`;
       }
@@ -8447,8 +8489,7 @@ var init_card_edit_name = __esm({
         return new CardEditName(
           this.card,
           this.old_name,
-          this.old_face_id,
-          this.old_name_key
+          this.old_display
         );
       }
     };
@@ -8592,13 +8633,13 @@ var init_card_panel = __esm({
             id: "name-input",
             value: card.name || "",
             ontextsubmit: (input) => CardEditName.do(card, input.value || null),
-            onoptionfocus: ({ label, value }) => CardEditName.replace(card, label, value.face_id, value.name_key),
-            onoptionselect: ({ label, value }) => CardEditName.do(card, label, value.face_id, value.name_key),
+            onoptionfocus: ({ label, value }) => CardEditName.replace(card, label, value),
+            onoptionselect: ({ label, value }) => CardEditName.do(card, label, value),
             lang: Language.detect_font(card.name)?.code(),
             splitby: " // ",
             synconfocus: true
           },
-          Object.entries(card.name_face_map()).map(([name, face]) => ({
+          Object.entries(card.name_map()).map(([name, face]) => ({
             label: name,
             value: face
           }))
@@ -8626,7 +8667,7 @@ var init_card_panel = __esm({
           disabled: !card.name,
           onclick: () => {
             if (!card.name) return;
-            const name = card.card_name("name").replace(/^(.+) \/\/ \1$/, "$1");
+            const name = card.card_name({ name_key: "name" }).replace(/^(.+) \/\/ \1$/, "$1");
             let query = card.card ? `!"${name}"` : name;
             query += " unique:prints";
             if (!card.language.ignore_for_search) query += ` lang:${card.language}`;
@@ -8764,7 +8805,7 @@ var init_card_panel = __esm({
         if (!card.name) return null;
         let query = "";
         if (card.name && !card.collector_number) {
-          const name = card.card_name("name").replace(/^(.+) \/\/ \1$/, "$1");
+          const name = card.card_name({ name_key: "name" }).replace(/^(.+) \/\/ \1$/, "$1");
           query += card.card ? `!"${name}"` : name;
         }
         if (card.set) {
@@ -8784,7 +8825,7 @@ var init_card_panel = __esm({
       static language_query(card) {
         const query = new Intersection();
         if (card.name && !card.collector_number) {
-          const name = card.card_name("name");
+          const name = card.card_name({ name_key: "name" });
           if (card.card) {
             query.terms.push(new NameTerm(
               name.replace(/^(.+) \/\/ \1$/, "$1"),
@@ -8836,6 +8877,7 @@ var init_deck_card = __esm({
     init_oracle_term();
     init_union();
     init_color_term();
+    init_value();
     DeckCard = class _DeckCard extends Face {
       static CACHE = new Cache();
       static BASIC_LAND_REGEXP = /^(snow(.?cover(ed)?).?)?(plains?|island|swamp|mountain|forest|wastes?)$/i;
@@ -8859,8 +8901,12 @@ var init_deck_card = __esm({
       condition = null;
       zone = Zone.DEFAULT;
       tags = /* @__PURE__ */ new Set();
-      display_face_id = null;
-      display_name_key = "flavor_name";
+      display = {
+        face_id: null,
+        name_key: "name",
+        token_name: false,
+        ligatures: false
+      };
       constructor(card = {}) {
         super(card.card);
         Object.assign(this, card);
@@ -8993,7 +9039,9 @@ var init_deck_card = __esm({
         if (this.card) {
           const { set, collector_number, lang } = this.card;
           keys.add(`(${set}:${collector_number}:${lang})`);
-          const names = Object.keys(this.name_face_map(this.has_unique_name() ? void 0 : ["token_name", "flavor_token_name"]));
+          const names = Object.keys(this.name_map({
+            token_name: this.is_printed_type("Token") ? this.has_unique_name() ? null : true : false
+          }));
           if (!this.is_type("Token") && !(this.set && this.collector_number)) names.push(this.raw_name);
           names.map((name) => normalise(name)).forEach((name) => {
             if (name) ["", ...this.card.games].forEach((game2) => {
@@ -9087,7 +9135,7 @@ var init_deck_card = __esm({
         await Catalog.load();
         const { name, set, language } = this;
         const query = new Intersection();
-        const [qualifiers, abilities] = name.split(/\s+\/\s+/)[0].split(/\bwith\b|\bw\/\b/i);
+        const [qualifiers, abilities] = name.split(/\s+\/+\s+/)[0].split(/\bwith\b|\bw\/\b/i);
         [
           qualifiers.matchAll(/\S+/g).map(([word]) => word),
           abilities?.matchAll(/"[^"]+"|[^,"&]+/g).flatMap(([word]) => word.includes('"') ? [word] : word.split(/\band\b/g)) ?? []
@@ -9157,10 +9205,9 @@ var init_deck_card = __esm({
           let max_similarity = 0;
           for (const card of cards.data) {
             const deck_card = _DeckCard.from_card(card);
-            const name_keys = deck_card.has_unique_name() ? void 0 : ["token_name", "flavor_token_name"];
             let card_similarity = 0;
             let closest_name = null;
-            Object.entries(deck_card.name_face_map(name_keys)).forEach(([card_name, { face_id }]) => {
+            Object.entries(deck_card.name_map({ token_name: true })).forEach(([card_name, { face_id }]) => {
               const target = face_id === null ? name : name.split(/\s+\/+\s+/g)[0];
               const similarity = card_name === target ? 1 : trigram(
                 normalise(card_name),
@@ -9206,16 +9253,15 @@ var init_deck_card = __esm({
           }
           if (this.name && !keep_display) {
             let max_similarity = 0;
-            Object.entries(this.name_face_map()).forEach(([name, { face_id, name_key }]) => {
-              const target = face_id === null ? this.name : this.name.split(/\s+\/+\s+/g)[0];
+            Object.entries(this.name_map()).forEach(([name, display]) => {
+              const target = display.face_id === null ? this.name : this.name.split(/\s+\/+\s+/g)[0];
               const similarity = name === target ? 1 : trigram(
                 normalise(name),
                 normalise(target)
               );
               if (similarity > max_similarity) {
                 max_similarity = similarity;
-                this.display_face_id = face_id;
-                this.display_name_key = name_key;
+                this.display = display;
                 return max_similarity === 1;
               }
             });
@@ -9260,7 +9306,7 @@ var init_deck_card = __esm({
         return this.faces()[1];
       }
       display_face() {
-        return this.display_face_id !== null && this.faces()[this.display_face_id] || this;
+        return this.display.face_id !== null && this.faces()[this.display.face_id] || this;
       }
       matches(card) {
         if (card === this) {
@@ -9282,41 +9328,56 @@ var init_deck_card = __esm({
       in_zone(...zones) {
         return zones.length === 0 || zones.includes(this.zone);
       }
-      token_name(flavor = this.display_name_key.startsWith("flavor_")) {
-        return super.token_name(flavor) ?? this.name;
+      token_name(config = this.display) {
+        return super.token_name(config) ?? this.name;
       }
-      card_name(key = this.display_name_key) {
-        return super.card_name(key) ?? this.name;
+      card_name(config = this.display) {
+        return super.card_name(config) ?? (config.ligatures ? ligate(this.name) : this.name);
       }
-      all_names(key = this.display_name_key) {
-        return this.card_name(key)?.split(/\s+\/+\s+/g) ?? [];
+      all_names(config = this.display) {
+        return this.card_name(config)?.split(/\s+\/+\s+/g) ?? [];
       }
-      name_face_map(keys = [
-        "name",
-        "printed_name",
-        "flavor_name",
-        "token_name",
-        "flavor_token_name"
-      ]) {
+      name_map(restrict = {}) {
+        const {
+          name_key = null,
+          token_name = this.is_printed_type("Token") ? null : false,
+          ligatures = null
+        } = restrict;
+        const name_keys = name_key ? [name_key] : [
+          "name",
+          "printed_name",
+          "flavor_name"
+        ];
+        const token_names = is_nullish(token_name) ? [false, true] : [token_name];
+        const ligatures_values = is_nullish(ligatures) ? [false, true] : [ligatures];
         const names = {};
-        keys.forEach((key) => {
-          const name = this.card_name(key);
-          if (name) names[name] ??= {
-            face_id: null,
-            name_key: key
-          };
-          this.all_names(key).forEach((name2, id) => {
-            if (!name2 || this.is_layout("prepare") && id > 0) return;
-            names[name2] ??= {
-              face_id: id,
-              name_key: key
-            };
+        name_keys.forEach((name_key2) => {
+          token_names.forEach((token_name2) => {
+            ligatures_values.forEach((ligatures2) => {
+              const face_config = {
+                name_key: name_key2,
+                token_name: token_name2,
+                ligatures: ligatures2
+              };
+              const name = this.card_name(face_config);
+              if (name) names[name] ??= {
+                ...face_config,
+                face_id: null
+              };
+              this.all_names(face_config).forEach((name2, id) => {
+                if (!name2 || this.is_layout("prepare") && id > 0) return;
+                names[name2] ??= {
+                  ...face_config,
+                  face_id: id
+                };
+              });
+            });
           });
         });
         return names;
       }
       display_name() {
-        return this.display_face().card_name(this.display_name_key) || this.name;
+        return this.display_face().card_name(this.display) || this.name;
       }
       is_basic_land() {
         return super.is_basic_land() ?? (this.name && _DeckCard.BASIC_LAND_REGEXP.test(this.name));
@@ -9366,7 +9427,7 @@ var init_deck_card = __esm({
           if (this.has_keyword("Partner with")) {
             const name_match = this.oracle().match(/Partner with (?<name>[^(]+) (\(|$)/);
             const { name } = name_match.groups;
-            if (name === second.card_name("name")) {
+            if (name === second.card_name({ name_key: "name" })) {
               return true;
             }
           }
@@ -9448,7 +9509,7 @@ var init_deck_card = __esm({
             } else {
               return full;
             }
-          }).replace(/^(name)\??$/i, (_, name) => preserve_case(this.display_name(), name)).replace(/^(\/+\s+)(back)$/i, (_, slash, back) => this.display_face_id === null ? "" : this.all_names().filter((_2, i) => i !== this.display_face_id).map((face) => slash + preserve_case(face, back)).join("")).replace(/^(set)(\?)?$/i, (_, set, opt) => opt && !(this.card?.set ?? this.set) ? "" : preserve_case(this.card?.set ?? this.set, set))
+          }).replace(/^(name)\??$/i, (_, name) => preserve_case(this.display_name(), name)).replace(/^(\/+\s+)(back)$/i, (_, slash, back) => is_nullish(this.display.face_id) ? "" : this.all_names().filter((_2, i) => i !== this.display.face_id).map((face) => slash + preserve_case(face, back)).join("")).replace(/^(set)(\?)?$/i, (_, set, opt) => opt && !(this.card?.set ?? this.set) ? "" : preserve_case(this.card?.set ?? this.set, set))
         ).replaceAll(/\s+/g, " ").replaceAll(/^\s|\s$/g, "");
       }
       toString() {
@@ -10149,7 +10210,7 @@ var init_card_classifier = __esm({
         if (this.split_by_face && DeckView.FACE_SELECTOR === FaceSelector.front) {
           return card.has_main_face() ? 0 : null;
         } else if (this.match_face(card.display_face(), value)) {
-          return card.display_face_id;
+          return card.display.face_id;
         } else {
           if (this.match_face(card, value)) {
             return null;
