@@ -80,11 +80,21 @@ body {
     display: none;
 }
 
-.fade-in {
-    animation: fade-in calc(0.2s * var(--animation-scale)) ease;
+.label.fade-in {
+    animation: label-fade-in calc(0.2s * var(--animation-scale)) ease;
 }
 
-@keyframes fade-in {
+@keyframes label-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.card.fade-in {
+    animation: card-fade-in calc(0.2s * var(--animation-scale)) ease;
+}
+
+@keyframes card-fade-in {
     from {
         height: 0;
         margin: 0;
@@ -367,13 +377,13 @@ button:disabled {
     width: 100%;
     height: calc(35 * var(--card-scale) + 24px);
     transition-property: height, opacity;
-    padding-bottom: 100px;
-    margin-bottom: -100px;
+    padding-bottom: calc(25 * var(--card-scale));
+    margin-bottom: calc(-25 * var(--card-scale));
     z-index: 7;
     pointer-events: none;
 }
 
-#search-results:has(.card.double:not(.landscape)) {
+#search-results:has(.card.double:not(.landscape)):not(:has(.card:not(.double), .card.landscape)) {
     height: calc(49 * var(--card-scale) + 24px);
 }
 
@@ -524,9 +534,12 @@ button:disabled {
     flex: 1;
 }
 
-#set-input,
+#set-input {
+    width: 6ch;
+}
+
 #collector-number-input {
-    width: 8ch;
+    width: 9ch;
 }
 
 #print-search {
@@ -783,9 +796,14 @@ body.dragging * {
     --stack-height: calc(35 * var(--card-scale));
 
     position: relative;
-    padding-block: 12px;
+    padding-block: 20px 12px;
     margin-inline: 8px;
     min-width: var(--stack-width);
+}
+
+#search-results .stack,
+.group:has(.label) .stack {
+    padding-block-start: 12px;
 }
 
 .stack::before {
@@ -811,15 +829,28 @@ body.dragging * {
     --card-height: calc(35 * var(--card-scale));
     --card-title-height: calc(4 * var(--card-scale));
     --card-radius: calc(1.25 * var(--card-scale));
+    --collapse-margin: calc(var(--card-title-height) - var(--card-height));
 
     position: relative;
     width: var(--card-width);
     height: var(--card-height);
-    margin-bottom: calc(var(--card-title-height) - var(--card-height));
+    margin-bottom: 12px;
     transform: perspective(1024px);
     transform-origin: 50% calc(8 * var(--card-scale));
     transform-style: preserve-3d;
-    transition-property: width, height, margin;
+    z-index: 0;
+    transition-property: width, height, margin, z-index;
+    transition-timing-function: ease, ease, ease, step-end;
+}
+
+.stack:not(.collapsed) .card:not(.duplicate):hover {
+    z-index: 1;
+    transition-timing-function: ease, ease, ease, step-start;
+}
+
+.stack.collapsed .card,
+.stack .card.duplicate {
+    margin-bottom: var(--collapse-margin);
 }
 
 #search-results .card,
@@ -841,13 +872,13 @@ body.dragging * {
 .compact .card.landscape-front:not(.double) {
     width: var(--card-height);
     height: var(--card-width);
-    margin-bottom: calc(var(--card-title-height) - var(--card-width));
+    --collapse-margin: calc(var(--card-title-height) - var(--card-width));
 }
 
 .compact .card.aftermath.invert {
     width: var(--card-width);
     height: var(--card-height);
-    margin-bottom: calc(var(--card-title-height) - var(--card-height));
+    --collapse-margin: calc(var(--card-title-height) - var(--card-height));
 }
 
 .show-quantity .group .card {
@@ -1032,6 +1063,11 @@ body.dragging * {
 
 .card:hover ~ .card .card-shift {
     --shift: 35;
+    transform: translateY(calc(3 * var(--card-scale)));
+}
+
+.stack.collapsed .card:hover ~ .card .card-shift,
+.card.duplicate:hover ~ .card .card-shift {
     transform: translateY(calc(var(--shift) * var(--card-scale)));
 }
 
@@ -1223,6 +1259,7 @@ body.dragging * {
 
 #search-results .card:hover .card-faces,
 #deck-cards .card:hover .card-faces,
+.card.search-match .card-faces,
 .card.focus .card-faces,
 .card.error .card-faces {
     box-shadow: 0 0 2px 1px white, 0 0 8px 2px var(--theme);

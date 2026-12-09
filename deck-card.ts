@@ -1,6 +1,6 @@
 import {Card, Identifier} from "./scryfall/types";
 import {API} from "./scryfall/api";
-import {ligate, normalise, preserve_case, trigram, words_to_number} from "./text";
+import {format_collector_number, normalise, preserve_case, trigram, words_to_number} from "./text";
 import {Format} from "./format";
 import {Cache} from "./scryfall/cache";
 import {RuleBreak} from "./rule-break";
@@ -158,7 +158,7 @@ export class DeckCard extends Face {
             name,
             raw_name: name,
             set: API.SETS.normalise(set),
-            collector_number,
+            collector_number: format_collector_number(collector_number),
             language: Language.detect(name),
             zone: default_zone,
         });
@@ -224,6 +224,12 @@ export class DeckCard extends Face {
             language: Language.match(card.lang) ?? Language.DEFAULT,
             finish: Finish.first_for_card(card) ?? Finish.DEFAULT,
         }).hydrate();
+
+        if (/\baether|\baerathi/i.test(card.name)) {
+            deck_card.display.ligatures = true;
+        }
+
+        deck_card.name = deck_card.display_name();
 
         deck_card.zone = Zone.default_for(deck_card);
 
@@ -401,7 +407,7 @@ export class DeckCard extends Face {
             word_set.forEach(word => {
                 word = word.replace(/^\s+|[\s,]+$/gi, '');
 
-                if (!word || ['a', 'an', 'and', '&', 'with', 'w/', 'named'].includes(word.toLowerCase())) return;
+                if (!word || ['a', 'an', 'and', '&', 'the', 'with', 'w/', 'named'].includes(word.toLowerCase())) return;
 
                 const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
                 if (token_match) {
@@ -565,7 +571,7 @@ export class DeckCard extends Face {
                     });
             }
 
-            this.name = this.display_name();
+            // this.name = this.display_name();
         }
 
         return this;
@@ -655,7 +661,7 @@ export class DeckCard extends Face {
     }
 
     card_name(config: Partial<FaceConfig> = this.display): string {
-        return super.card_name(config) ?? (config.ligatures ? ligate(this.name) : this.name);
+        return super.card_name(config) ?? this.name;
     }
 
     all_names(config: Partial<FaceConfig> = this.display): string[] {

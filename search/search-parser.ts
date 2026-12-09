@@ -14,6 +14,9 @@ import {PowerTerm} from "./search-term/power-term";
 import {ToughnessTerm} from "./search-term/toughness-term";
 import {LanguageTerm} from "./search-term/language-term";
 import {OracleTerm} from "./search-term/oracle-term";
+import {CollectorNumberTerm} from "./search-term/collector-number-term";
+import {IncludeTerm} from "./search-term/include-term";
+import {UniqueTerm} from "./search-term/unique-term";
 
 export class SearchParser {
 
@@ -75,11 +78,14 @@ export class SearchParser {
             GameTerm,
             NameTerm,
             SetTerm,
+            CollectorNumberTerm,
             LanguageTerm,
             TypeTerm,
             OracleTerm,
             PowerTerm,
             ToughnessTerm,
+            IncludeTerm,
+            UniqueTerm,
             UnknownTerm,
         ]) {
             const search_term = Term.parse(term);

@@ -214,6 +214,7 @@ export const en = {
     'zone.conspiracy': 'Conspiracy',
     'zone.hero': 'Hero',
     'zone.cmdr': 'Commander',
+    'zone.oathbreaker': 'Oathbreaker',
     'zone.cmpn': 'Companion',
     'zone.main': 'Deck',
     'zone.sb': 'Sideboard',

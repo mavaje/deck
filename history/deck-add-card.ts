@@ -23,13 +23,13 @@ export class DeckAddCard extends Action {
     }
 
     execute(): void {
-        const {deck, card, index, match_existing} = this;
+        const {deck, index, match_existing} = this;
 
         if (match_existing) {
             for (const existing_card of deck) {
-                if (match_existing(card, existing_card)) {
+                if (match_existing(this.card, existing_card)) {
                     this.original_quantity = existing_card.quantity;
-                    existing_card.quantity += card.quantity;
+                    existing_card.quantity += this.card.quantity;
                     this.card = existing_card;
 
                     this.card.render_hooks();
@@ -42,10 +42,12 @@ export class DeckAddCard extends Action {
         }
 
         if (index === null) {
-            deck.push(card);
+            deck.push(this.card);
         } else {
-            deck.splice(index, 0, card);
+            deck.splice(index, 0, this.card);
         }
+
+        CardPanel.open(this.card);
 
         deck.render_hooks();
     }

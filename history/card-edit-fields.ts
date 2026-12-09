@@ -37,9 +37,6 @@ export class CardEditFields extends Action {
             'collector_number',
             'language',
         ] as (keyof DeckCard)[]).some(field => field in fields)) {
-            if ('language' in fields) {
-                card.name = card.front_face().card_name({name_key: 'name'});
-            }
             card.reload(Deck.CURRENT.game)
                 .then(() => card.render_hooks());
         }

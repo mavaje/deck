@@ -5,8 +5,9 @@ export class OracleTerm extends RegexpTerm {
     static keys = ['o', 'oracle'];
 
     filter(card: DeckCard): boolean {
-        return this.parity === (this.value instanceof RegExp
-            ? this.value.test(card.card.oracle_text)
-            : card.card.oracle_text.toLowerCase().includes(this.value));
+        const oracle = card.oracle();
+        return this.parity === (oracle && (this.value instanceof RegExp
+            ? this.value.test(oracle)
+            : oracle.toLowerCase().includes(this.value)));
     }
 }

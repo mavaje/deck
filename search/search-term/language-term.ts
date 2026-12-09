@@ -6,11 +6,19 @@ export class LanguageTerm extends SearchTerm<Language> {
     static keys = ['lang', 'language'];
     static operators: SearchTermOperator[] = [':', '='];
 
+    static any() {
+        return new LanguageTerm(null);
+    }
+
     static parse_value(value: string): Language {
         return Language.match(value);
     }
 
+    value_string(): string {
+        return `${this.value ?? 'any'}`;
+    }
+
     filter(card: DeckCard): boolean {
-        return this.parity === (this.value.code() === card.card.lang);
+        return this.parity === (!this.value || this.value.code() === card.card.lang);
     }
 }

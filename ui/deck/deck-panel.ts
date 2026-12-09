@@ -222,7 +222,8 @@ export class DeckPanel extends Panel {
 
     static update_background(): void {
         for (let i = 0; i < Deck.CURRENT.length; i++) {
-            const url = Deck.CURRENT[i].display_face().face?.image_uris?.art;
+            const url = Deck.CURRENT[i].display_face().face?.image_uris?.art
+            ;
             if (url) {
                 HTML.div({
                     id: 'background',

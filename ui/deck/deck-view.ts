@@ -26,11 +26,9 @@ export class DeckView {
     static DECK_ELEMENT = HTML.div({id: 'deck'});
 
     static render(deck: Deck = Deck.CURRENT): HTMLDivElement {
-        // console.log('rendering deck');
-
         this.errors = new DeckValidator(deck).validate();
 
-        // console.log(this.errors);
+        console.log(this.errors);
 
         DeckView.card_views = new WeakMap();
 
@@ -79,13 +77,18 @@ export class DeckView {
                 }, localise(zone.l10n_key())),
                 ` (${cards.count()})`,
             )),
-            this.render_groups(cards, `${id}-groups`),
+            this.render_groups(
+                cards,
+                `${id}-groups`,
+                !zone.expanded,
+            ),
         );
     }
 
     private static render_groups(
         cards: CardList,
         id: string,
+        collapsed: boolean = true,
     ) {
         const grouping = new (this.GROUPING as any)(cards.copy()) as CardClassifier;
         return HTML.div(
@@ -97,11 +100,20 @@ export class DeckView {
                 ...grouping.groups()
                     .filter(group =>
                         group?.cards?.length > 0 || group?.groups?.length > 0)
-                    .map((group, j) => this.render_group(group, `${id}-group-${j}`, grouping)),
-                this.render_group(new Group({
-                    l10n: this.GROUPING.rest_l10n,
-                    cards: cards.filter(card => !DeckView.card_views.has(card)),
-                }), `${id}-ungrouped`),
+                    .map((group, j) => this.render_group(
+                        group,
+                        `${id}-group-${j}`,
+                        collapsed,
+                        grouping,
+                    )),
+                this.render_group(
+                    new Group({
+                        l10n: this.GROUPING.rest_l10n,
+                        cards: cards.filter(card => !DeckView.card_views.has(card)),
+                    }),
+                    `${id}-ungrouped`,
+                    collapsed,
+                ),
             ]
         );
     }
@@ -109,6 +121,7 @@ export class DeckView {
     static render_group(
         group: Group,
         id: string | number = 0,
+        collapsed: boolean = true,
         grouping?: CardClassifier,
     ): HTMLDivElement {
         if (!group) return null;
@@ -149,12 +162,17 @@ export class DeckView {
                     id: `${id}-groups`,
                     class: 'groups',
                 },
-                groups.map((group, i) => this.render_group(group, `${id}-${i}`, grouping)) ?? [],
+                groups.map((group, i) => this.render_group(
+                    group,
+                    `${id}-${i}`,
+                    collapsed,
+                    grouping,
+                )) ?? [],
             ),
             cards && HTML.div(
                 {
                     id: `${id}-stack`,
-                    class: 'stack',
+                    class: ['stack', collapsed && 'collapsed'],
                 },
                 cards
                     .sort((a, b) => ordering.compare(a, b))

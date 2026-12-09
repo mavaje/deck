@@ -6,7 +6,7 @@ import {ColorSet} from "./color-set";
 import {Game} from "./game";
 import {ligate, title_case} from "./text";
 
-export type NameKey = 'name' | 'printed_name' | 'flavor_name' | 'token_name' | 'flavor_token_name';
+export type NameKey = 'name' | 'printed_name' | 'flavor_name';
 
 export type FaceConfig = {
     name_key: NameKey;
@@ -542,15 +542,16 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
                     parts.push(ability_string);
                 }
 
-                const token_name = face.card_name({
-                    ...config,
-                    token_name: false,
-                }).replace(/ Token$/, '');
-                const qualified_name = parts.filter(Boolean).join(' ');
+                let qualified_name = parts.filter(Boolean).join(' ');
+                if (config.ligatures) qualified_name = ligate(qualified_name);
 
-                if (token_name === subtypes) {
+                const subtype_name = face.card_name({...config, token_name: false, ligatures: false})
+                    .replace(/ Token$/, '');
+                if (subtype_name === subtypes) {
                     return qualified_name;
                 } else {
+                    const token_name = face.card_name({...config, token_name: false})
+                        .replace(/ Token$/, '');
                     const article = /^([aeiou8∞]|18\D)/i.test(qualified_name) ? 'an' : 'a';
                     return `${token_name}, ${article} ${qualified_name}`;
                 }

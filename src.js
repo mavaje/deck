@@ -276,40 +276,18 @@ function compare(a, b) {
 }
 function ligate(text) {
   if (!text) return text;
-  const replacements = {
-    "\xE6g": /aeg/gi,
-    "\xE6o": /aeo/gi,
-    "\xE6t": /aet/gi,
-    "\xE6s": /\baes/gi,
-    "\xE6v": /\baev/gi,
-    "b\xE6": /\bbae/gi,
-    "b\xE6n": /baen/gi,
-    "c\xE6": /cae/gi,
-    "d\xE6": /dae/gi,
-    "g\xE6": /gae\b/gi,
-    "g\xE6a": /gaea/gi,
-    "f\xE6": /fae/gi,
-    "h\xE6n": /haen/gi,
-    "hr\xE6": /hrae/gi,
-    "k\xE6": /kae/gi,
-    "l\xE6": /lae/gi,
-    "m\xE6l": /mael/gi,
-    "m\xE6n": /maen/gi,
-    "m\u0153b": /moeb/gi,
-    "n\xE6": /nae\b/gi,
-    "\u0153u": /oeu/gi,
-    "ph\u0153": /phoe/gi,
-    "pr\xE6": /prae/gi,
-    "r\xE6": /rae\b/gi,
-    "r\xE6n": /raen/gi,
-    "sh\xE6": /shae/gi,
-    "t\xE6": /tae\b/gi,
-    "v\xE6": /vae/gi
-  };
-  Object.entries(replacements).forEach(([term, regex]) => {
-    text = text.replaceAll(regex, (match) => match_case(term, match));
-  });
+  text = text.replaceAll(
+    /ae[gnotv]|aera|aeri[det]|\baes|[cdfklnv]ae|\bbae|hrae|prae|shae|[grt]ae\b|gaea|mael/gi,
+    (s) => s.replaceAll(/ae/gi, (ae) => match_case("\xE6", ae))
+  );
+  text = text.replaceAll(
+    /oeu|phoe|moeb/gi,
+    (s) => s.replaceAll(/oe/gi, (oe) => match_case("\u0153", oe))
+  );
   return text;
+}
+function format_collector_number(collector_number) {
+  return collector_number.replaceAll(/\*/g, "\u2605").replaceAll(/\+/g, "\u2020").replaceAll(/\|/g, "\u03A6");
 }
 var UNITS, TEENS, TENS, COMPARATOR;
 var init_text = __esm({
@@ -423,94 +401,6 @@ var init_designation = __esm({
       }
       static clear() {
         Object.keys(this.map()).forEach((key) => delete this[key]);
-      }
-    };
-  }
-});
-
-// designation/zone.ts
-var Zone;
-var init_zone = __esm({
-  "designation/zone.ts"() {
-    init_designation();
-    init_text();
-    Zone = class _Zone extends Designation {
-      constructor(name, codes, cards = [0], copy_limit = null, card_types = null) {
-        super(name, codes);
-        this.name = name;
-        this.codes = codes;
-        this.cards = cards;
-        this.copy_limit = copy_limit;
-        this.card_types = card_types;
-        if (this.card_types) {
-          this.filters.push((card) => !card.card || this.card_types.some((type) => {
-            const [card_type, subtype] = type.split(" - ");
-            return (card.is_supertype(card_type) || card.is_card_type(card_type)) && (!subtype || card.is_type(subtype));
-          }));
-        }
-      }
-      name;
-      codes;
-      cards;
-      copy_limit;
-      card_types;
-      static prefix = "zone";
-      static vanguard = new _Zone("Vanguard", ["vanguard"], 1, 1, ["Vanguard"]);
-      static conspiracy = new _Zone("Conspiracy", ["conspiracy"], [0], null, ["Conspiracy"]);
-      static hero = new _Zone("Hero", ["hero"], 1, 1, ["Hero"]);
-      static commander = new _Zone("Commander", ["cmdr", "commanders", "brawlers", "oathbreakers"]);
-      static companion = new _Zone("Companion", ["cmpn", "companions"]).with_filter((card) => card.has_keyword("Companion"));
-      static deck = new _Zone("Deck", ["main", "main board", "main deck"]);
-      static sideboard = new _Zone("Sideboard", ["sb", "side board", "side"]);
-      static stickers = new _Zone("Sticker Deck", ["stickers"], [10], 1, ["Stickers"]);
-      static attractions = new _Zone("Attraction Deck", ["attractions"], 10, 1, ["Artifact - Attraction"]);
-      static contraptions = new _Zone("Contraption Deck", ["contraptions"], [15], 1, ["Artifact - Contraption"]);
-      static planar = new _Zone("Planar Deck", ["planar", "planes"], [10], 1, ["Plane", "Phenomenon"]);
-      static schemes = new _Zone("Scheme Deck", ["schemes", "archenemy"], [20], 2, ["Scheme"]);
-      static tokens = new _Zone("Tokens", ["tokens", "emblems", "dungeons"], [20], 2, ["Token", "Emblem", "Dungeon", "Card"]);
-      static maybeboard = new _Zone("Maybeboard", ["mb", "maybe board", "maybe"]);
-      static acquireboard = new _Zone("Acquireboard", ["ab", "acquire", "acquire board"]);
-      static DEFAULT = this.deck;
-      static STARTING_DECK = [
-        this.commander,
-        this.deck
-      ];
-      static STANDARD = [
-        this.commander,
-        this.companion,
-        this.deck,
-        this.sideboard
-      ];
-      filters = [];
-      is_default() {
-        return this === _Zone.DEFAULT;
-      }
-      min_cards() {
-        return (Array.isArray(this.cards) ? this.cards[0] : this.cards) ?? 0;
-      }
-      max_cards() {
-        return (Array.isArray(this.cards) ? this.cards[1] : this.cards) ?? Infinity;
-      }
-      regexp(code) {
-        return new RegExp(`^(${normalise(code).replaceAll(" ", ".?").replaceAll(/s$/g, "s?")})({top})?$`, "i");
-      }
-      can_include(card) {
-        return this.filters.every((filter) => filter(card));
-      }
-      with_filter(filter) {
-        this.filters.push(filter);
-        return this;
-      }
-      has_filter() {
-        return this.filters.length > 0;
-      }
-      static default_for(card) {
-        for (const zone of this.all()) {
-          if (zone.has_filter() && zone.can_include(card)) {
-            return zone;
-          }
-        }
-        return _Zone.deck;
       }
     };
   }
@@ -1314,6 +1204,7 @@ var init_english = __esm({
       "zone.conspiracy": "Conspiracy",
       "zone.hero": "Hero",
       "zone.cmdr": "Commander",
+      "zone.oathbreaker": "Oathbreaker",
       "zone.cmpn": "Companion",
       "zone.main": "Deck",
       "zone.sb": "Sideboard",
@@ -6477,14 +6368,13 @@ var init_face = __esm({
             });
             parts.push(ability_string);
           }
-          const token_name = face.card_name({
-            ...config,
-            token_name: false
-          }).replace(/ Token$/, "");
-          const qualified_name = parts.filter(Boolean).join(" ");
-          if (token_name === subtypes) {
+          let qualified_name = parts.filter(Boolean).join(" ");
+          if (config.ligatures) qualified_name = ligate(qualified_name);
+          const subtype_name = face.card_name({ ...config, token_name: false, ligatures: false }).replace(/ Token$/, "");
+          if (subtype_name === subtypes) {
             return qualified_name;
           } else {
+            const token_name = face.card_name({ ...config, token_name: false }).replace(/ Token$/, "");
             const article = /^([aeiou8∞]|18\D)/i.test(qualified_name) ? "an" : "a";
             return `${token_name}, ${article} ${qualified_name}`;
           }
@@ -6776,9 +6666,6 @@ var init_card_edit_fields = __esm({
           "collector_number",
           "language"
         ].some((field) => field in fields)) {
-          if ("language" in fields) {
-            card.name = card.front_face().card_name({ name_key: "name" });
-          }
           card.reload(Deck.CURRENT.game).then(() => card.render_hooks());
         }
         card.render_hooks();
@@ -6821,12 +6708,12 @@ var init_deck_add_card = __esm({
         return `Add card "${this.card.name}"`;
       }
       execute() {
-        const { deck, card, index, match_existing } = this;
+        const { deck, index, match_existing } = this;
         if (match_existing) {
           for (const existing_card of deck) {
-            if (match_existing(card, existing_card)) {
+            if (match_existing(this.card, existing_card)) {
               this.original_quantity = existing_card.quantity;
-              existing_card.quantity += card.quantity;
+              existing_card.quantity += this.card.quantity;
               this.card = existing_card;
               this.card.render_hooks();
               CardPanel.open(this.card);
@@ -6835,10 +6722,11 @@ var init_deck_add_card = __esm({
           }
         }
         if (index === null) {
-          deck.push(card);
+          deck.push(this.card);
         } else {
-          deck.splice(index, 0, card);
+          deck.splice(index, 0, this.card);
         }
+        CardPanel.open(this.card);
         deck.render_hooks();
       }
       reverse() {
@@ -7451,7 +7339,9 @@ var init_type_term = __esm({
     TypeTerm = class extends RegexpTerm {
       static keys = ["t", "type"];
       filter(card) {
-        return this.parity === (this.value instanceof RegExp ? this.value.test(card.card.type_line) : card.card.type_line.toLowerCase().includes(this.value));
+        const type_line = card.printed_type_line();
+        if (!type_line) return false;
+        return this.parity === (this.value instanceof RegExp ? this.value.test(type_line) : type_line.toLowerCase().includes(this.value));
       }
     };
   }
@@ -7542,7 +7432,7 @@ var init_set_term = __esm({
         return this.strip_quotes(value).split(",").map((set) => API.SETS.normalise(set));
       }
       filter(card) {
-        return this.parity === this.value.includes(card.card.set);
+        return this.parity === this.value.includes(card.card?.set ?? card.set);
       }
     };
   }
@@ -7595,14 +7485,20 @@ var init_language_term = __esm({
   "search/search-term/language-term.ts"() {
     init_search_term();
     init_language();
-    LanguageTerm = class extends SearchTerm {
+    LanguageTerm = class _LanguageTerm extends SearchTerm {
       static keys = ["lang", "language"];
       static operators = [":", "="];
+      static any() {
+        return new _LanguageTerm(null);
+      }
       static parse_value(value) {
         return Language.match(value);
       }
+      value_string() {
+        return `${this.value ?? "any"}`;
+      }
       filter(card) {
-        return this.parity === (this.value.code() === card.card.lang);
+        return this.parity === (!this.value || this.value.code() === card.card.lang);
       }
     };
   }
@@ -7616,7 +7512,82 @@ var init_oracle_term = __esm({
     OracleTerm = class extends RegexpTerm {
       static keys = ["o", "oracle"];
       filter(card) {
-        return this.parity === (this.value instanceof RegExp ? this.value.test(card.card.oracle_text) : card.card.oracle_text.toLowerCase().includes(this.value));
+        const oracle = card.oracle();
+        return this.parity === (oracle && (this.value instanceof RegExp ? this.value.test(oracle) : oracle.toLowerCase().includes(this.value)));
+      }
+    };
+  }
+});
+
+// search/search-term/collector-number-term.ts
+var CollectorNumberTerm;
+var init_collector_number_term = __esm({
+  "search/search-term/collector-number-term.ts"() {
+    init_numeric_term();
+    init_search_term();
+    CollectorNumberTerm = class extends SearchTerm {
+      static keys = ["cn", "number"];
+      filter(card) {
+        let collector_number = card.card?.collector_number ?? card.collector_number;
+        if (this.current_operator() !== "=") {
+          collector_number = NumericTerm.parse_value(collector_number);
+        }
+        return this.parity === this.compare(collector_number);
+      }
+      value_string() {
+        const { value } = this;
+        return typeof value === "number" ? `${value}` : `"${value}"`;
+      }
+      static parse_value(value) {
+        return /\D/.test(value) ? value : NumericTerm.parse_value(value);
+      }
+    };
+  }
+});
+
+// search/search-term/include-term.ts
+var IncludeTerm;
+var init_include_term = __esm({
+  "search/search-term/include-term.ts"() {
+    init_search_term();
+    IncludeTerm = class _IncludeTerm extends SearchTerm {
+      static keys = ["include"];
+      static operators = [":"];
+      static extras() {
+        return new _IncludeTerm("extras");
+      }
+      static parse_value(value) {
+        return "extras";
+      }
+      filter(card) {
+        return true;
+      }
+    };
+  }
+});
+
+// search/search-term/unique-term.ts
+var UniqueTerm;
+var init_unique_term = __esm({
+  "search/search-term/unique-term.ts"() {
+    init_search_term();
+    UniqueTerm = class _UniqueTerm extends SearchTerm {
+      static keys = ["unique"];
+      static operators = [":"];
+      static cards() {
+        return new _UniqueTerm("cards");
+      }
+      static prints() {
+        return new _UniqueTerm("prints");
+      }
+      static art() {
+        return new _UniqueTerm("art");
+      }
+      static parse_value(value) {
+        return value;
+      }
+      filter(card) {
+        return true;
       }
     };
   }
@@ -7641,6 +7612,9 @@ var init_search_parser = __esm({
     init_toughness_term();
     init_language_term();
     init_oracle_term();
+    init_collector_number_term();
+    init_include_term();
+    init_unique_term();
     SearchParser = class _SearchParser {
       static parse(query) {
         const tokens = _SearchParser.tokenise(query);
@@ -7689,11 +7663,14 @@ var init_search_parser = __esm({
           GameTerm,
           NameTerm,
           SetTerm,
+          CollectorNumberTerm,
           LanguageTerm,
           TypeTerm,
           OracleTerm,
           PowerTerm,
           ToughnessTerm,
+          IncludeTerm,
+          UniqueTerm,
           UnknownTerm
         ]) {
           const search_term = Term.parse(term);
@@ -8063,7 +8040,7 @@ var init_card_view = __esm({
           if (face_id2 === 0 || card.is_double_faced()) {
             const face = card.faces()[face_id2];
             urls.push(...face.image_urls());
-            let name = card.is_double_faced() && face.card_name() || card.card_name();
+            let name = card.is_double_faced() && (card.name.split(/\s+\/+\s+/)[face_id2] ?? face.card_name()) || card.name;
             if (card.set && card.collector_number) {
               name ||= `[${card.set.toUpperCase()}:${card.collector_number}]`;
             }
@@ -8397,14 +8374,13 @@ var init_dropdown = __esm({
 });
 
 // history/card-edit-name.ts
-var CardEditName, RevertCardName;
+var CardEditName;
 var init_card_edit_name = __esm({
   "history/card-edit-name.ts"() {
     init_action();
-    init_language();
     init_deck();
     CardEditName = class _CardEditName extends Action {
-      constructor(card, name, display = { ...card.display }) {
+      constructor(card, name, display = card.display) {
         super();
         this.card = card;
         this.name = name;
@@ -8413,7 +8389,8 @@ var init_card_edit_name = __esm({
       card;
       name;
       display;
-      old_values;
+      old_name;
+      old_display;
       reset_card;
       can_replace(action) {
         return action instanceof _CardEditName && action.card === this.card;
@@ -8424,73 +8401,25 @@ var init_card_edit_name = __esm({
       execute() {
         const { card, name, display } = this;
         this.reset_card = !(name in card.name_map());
-        this.old_values = {
-          name: card.name,
-          set: card.set,
-          collector_number: card.collector_number,
-          language: card.language,
-          display: card.display
-        };
+        this.old_name = card.name;
+        this.old_display = card.display;
         card.name = name;
-        Object.assign(card.display, display);
+        card.display = display;
         if (this.reset_card) {
-          card.set = null;
-          card.collector_number = null;
-          card.language = Language.DEFAULT;
-          card.display = {
-            face_id: null,
-            name_key: "name",
-            token_name: false,
-            ligatures: false
-          };
+          console.log("reloading");
           card.reload(Deck.CURRENT.game).then(() => card.render_hooks());
         }
         card.render_hooks();
       }
       reverse() {
-        return new RevertCardName(
-          this.card,
-          this.old_values,
-          this.reset_card,
-          this.name,
-          this.display
-        );
-      }
-      is_noop() {
-        return this.name === this.card.name && JSON.stringify(this.display) === JSON.stringify(this.card.display);
-      }
-    };
-    RevertCardName = class extends Action {
-      constructor(card, values, was_reset, old_name, old_display) {
-        super();
-        this.card = card;
-        this.values = values;
-        this.was_reset = was_reset;
-        this.old_name = old_name;
-        this.old_display = old_display;
-      }
-      card;
-      values;
-      was_reset;
-      old_name;
-      old_display;
-      message() {
-        return `Revert card name`;
-      }
-      execute() {
-        const { card, values, was_reset } = this;
-        Object.assign(card, values);
-        if (was_reset) {
-          card.reload(Deck.CURRENT.game).then(() => card.render_hooks());
-        }
-        card.render_hooks();
-      }
-      reverse() {
-        return new CardEditName(
+        return new _CardEditName(
           this.card,
           this.old_name,
           this.old_display
         );
+      }
+      is_noop() {
+        return this.name === this.card.name;
       }
     };
   }
@@ -8569,6 +8498,11 @@ var init_card_panel = __esm({
     init_tag();
     init_card_edit_tags();
     init_localisation();
+    init_collector_number_term();
+    init_language_term();
+    init_include_term();
+    init_unique_term();
+    init_text();
     CardPanel = class _CardPanel extends Panel {
       static id = "card-panel";
       static SELECTED = null;
@@ -8586,18 +8520,20 @@ var init_card_panel = __esm({
             }
           }
         });
+        _CardPanel.element().addEventListener("scroll", () => Dropdown.close_any());
       }
       static open(card = this.SELECTED) {
         if (!card) return;
         DeckView.remove_card_class(this.SELECTED, "select");
         DeckView.add_card_class(card, "select");
-        this.SELECTED = card;
         if (window.innerWidth < 848) {
           DeckPanel.close();
         }
         super.open();
-        _CardPanel.element().scrollTo({ top: 0, behavior: "smooth" });
-        _CardPanel.element().addEventListener("scroll", () => Dropdown.close_any());
+        if (card !== this.SELECTED) {
+          this.SELECTED = card;
+          _CardPanel.element().scrollTo({ top: 0, behavior: "smooth" });
+        }
         HTML.div(
           { id: "card-panel-card-container" },
           CardView.render(card, `card-panel-card`, { location: "panel" })
@@ -8659,7 +8595,10 @@ var init_card_panel = __esm({
           id: "collector-number-input",
           class: card.invalid_collector_number() && "error",
           value: card.collector_number ?? "",
-          onchange: (input) => CardEditFields.do(card, { collector_number: input.value || null }),
+          onchange: (input) => {
+            input.value = format_collector_number(input.value);
+            CardEditFields.do(card, { collector_number: input.value || null });
+          },
           onkeydown
         });
         HTML.button({
@@ -8692,7 +8631,8 @@ var init_card_panel = __esm({
           },
           Language.all().map((language) => ({
             l10n: language.l10n_key(),
-            value: language
+            value: language,
+            discouraged: false
           }))
         );
         this.language_search(card).then((languages) => {
@@ -8803,28 +8743,8 @@ var init_card_panel = __esm({
       }
       static async language_search(card) {
         if (!card.name) return null;
-        let query = "";
-        if (card.name && !card.collector_number) {
-          const name = card.card_name({ name_key: "name" }).replace(/^(.+) \/\/ \1$/, "$1");
-          query += card.card ? `!"${name}"` : name;
-        }
-        if (card.set) {
-          query += ` s:${card.set}`;
-          if (card.collector_number) {
-            query += ` cn:"${card.collector_number}"`;
-          }
-        }
-        query += ` lang:any`;
-        query += ` include:extras`;
-        const card_list = await API.card_search(query);
-        if (!card_list) return null;
-        const languages = {};
-        card_list.data.forEach((card2) => languages[card2.lang] = true);
-        return languages;
-      }
-      static language_query(card) {
         const query = new Intersection();
-        if (card.name && !card.collector_number) {
+        if (card.name && !(card.set && card.collector_number)) {
           const name = card.card_name({ name_key: "name" });
           if (card.card) {
             query.terms.push(new NameTerm(
@@ -8842,8 +8762,18 @@ var init_card_panel = __esm({
         }
         if (card.set) {
           query.terms.push(SetTerm.from_string(card.set));
+          if (card.collector_number) {
+            query.terms.push(CollectorNumberTerm.from_string(card.collector_number));
+          }
         }
-        return query.to_string();
+        query.terms.push(LanguageTerm.any());
+        query.terms.push(IncludeTerm.extras());
+        query.terms.push(UniqueTerm.prints());
+        const card_list = await API.card_search(query.to_string());
+        if (!card_list) return null;
+        const languages = {};
+        card_list.data.forEach((card2) => languages[card2.lang] = true);
+        return languages;
       }
     };
   }
@@ -8966,7 +8896,7 @@ var init_deck_card = __esm({
           name,
           raw_name: name,
           set: API.SETS.normalise(set),
-          collector_number,
+          collector_number: format_collector_number(collector_number),
           language: Language.detect(name),
           zone: default_zone
         });
@@ -9017,6 +8947,10 @@ var init_deck_card = __esm({
           language: Language.match(card.lang) ?? Language.DEFAULT,
           finish: Finish.first_for_card(card) ?? Finish.DEFAULT
         }).hydrate();
+        if (/\baether|\baerathi/i.test(card.name)) {
+          deck_card.display.ligatures = true;
+        }
+        deck_card.name = deck_card.display_name();
         deck_card.zone = Zone.default_for(deck_card);
         return deck_card.cache();
       }
@@ -9142,7 +9076,7 @@ var init_deck_card = __esm({
         ].forEach((word_set, i) => {
           word_set.forEach((word) => {
             word = word.replace(/^\s+|[\s,]+$/gi, "");
-            if (!word || ["a", "an", "and", "&", "with", "w/", "named"].includes(word.toLowerCase())) return;
+            if (!word || ["a", "an", "and", "&", "the", "with", "w/", "named"].includes(word.toLowerCase())) return;
             const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
             if (token_match) {
               const { power, toughness } = token_match.groups;
@@ -9266,7 +9200,6 @@ var init_deck_card = __esm({
               }
             });
           }
-          this.name = this.display_name();
         }
         return this;
       }
@@ -9332,7 +9265,7 @@ var init_deck_card = __esm({
         return super.token_name(config) ?? this.name;
       }
       card_name(config = this.display) {
-        return super.card_name(config) ?? (config.ligatures ? ligate(this.name) : this.name);
+        return super.card_name(config) ?? this.name;
       }
       all_names(config = this.display) {
         return this.card_name(config)?.split(/\s+\/+\s+/g) ?? [];
@@ -10130,6 +10063,98 @@ var init_deck = __esm({
   }
 });
 
+// designation/zone.ts
+var Zone;
+var init_zone = __esm({
+  "designation/zone.ts"() {
+    init_designation();
+    init_text();
+    init_deck();
+    Zone = class _Zone extends Designation {
+      constructor(name, codes, config = {}) {
+        super(name, codes);
+        this.name = name;
+        this.codes = codes;
+        this.config = config;
+        Object.assign(this, config);
+        if (this.card_types) {
+          this.filters.push((card) => !card.card || this.card_types.some((type) => {
+            const [card_type, subtype] = type.split(" - ");
+            return (card.is_supertype(card_type) || card.is_card_type(card_type)) && (!subtype || card.is_type(subtype));
+          }));
+        }
+      }
+      name;
+      codes;
+      config;
+      static prefix = "zone";
+      static vanguard = new _Zone("Vanguard", ["vanguard"], { cards: 1, copy_limit: 1, card_types: ["Vanguard"], expanded: true });
+      static conspiracy = new _Zone("Conspiracy", ["conspiracy"], { card_types: ["Conspiracy"], expanded: true });
+      static hero = new _Zone("Hero", ["hero"], { cards: 1, copy_limit: 1, card_types: ["Hero"], expanded: true });
+      static commander = new _Zone("Commander", ["cmdr", "commanders", "brawlers", "oathbreakers", "signature spells"], { expanded: true });
+      static companion = new _Zone("Companion", ["cmpn", "companions"], { expanded: true, filters: [(card) => card.has_keyword("Companion")] });
+      static deck = new _Zone("Deck", ["main", "main board", "main deck"]);
+      static sideboard = new _Zone("Sideboard", ["sb", "side board", "side"]);
+      static stickers = new _Zone("Sticker Deck", ["stickers"], { cards: [10], copy_limit: 1, card_types: ["Stickers"] });
+      static attractions = new _Zone("Attraction Deck", ["attractions"], { cards: 10, copy_limit: 1, card_types: ["Artifact - Attraction"] });
+      static contraptions = new _Zone("Contraption Deck", ["contraptions"], { cards: [15], copy_limit: 1, card_types: ["Artifact - Contraption"] });
+      static planar = new _Zone("Planar Deck", ["planar", "planes"], { cards: [15], copy_limit: 1, card_types: ["Plane", "Phenomenon"] });
+      static schemes = new _Zone("Scheme Deck", ["schemes", "archenemy"], { cards: [20], copy_limit: 2, card_types: ["Scheme"] });
+      static tokens = new _Zone("Tokens", ["tokens", "emblems", "dungeons"], { card_types: ["Token", "Emblem", "Dungeon", "Card"] });
+      static maybeboard = new _Zone("Maybeboard", ["mb", "maybe board", "maybe"]);
+      static acquireboard = new _Zone("Acquireboard", ["ab", "acquire", "acquire board"]);
+      static DEFAULT = this.deck;
+      static STARTING_DECK = [
+        this.commander,
+        this.deck
+      ];
+      static STANDARD = [
+        this.commander,
+        this.companion,
+        this.deck,
+        this.sideboard
+      ];
+      cards = [0];
+      copy_limit = null;
+      card_types = null;
+      expanded = false;
+      filters = [];
+      l10n_key() {
+        if (this === _Zone.commander && Deck.CURRENT?.format?.has_oathbreaker) {
+          return "zone.oathbreaker";
+        }
+        return super.l10n_key();
+      }
+      is_default() {
+        return this === _Zone.DEFAULT;
+      }
+      min_cards() {
+        return (Array.isArray(this.cards) ? this.cards[0] : this.cards) ?? 0;
+      }
+      max_cards() {
+        return (Array.isArray(this.cards) ? this.cards[1] : this.cards) ?? Infinity;
+      }
+      regexp(code) {
+        return new RegExp(`^(${normalise(code).replaceAll(" ", ".?").replaceAll(/s$/g, "s?")})({top})?$`, "i");
+      }
+      can_include(card) {
+        return this.filters.every((filter) => filter(card));
+      }
+      has_filter() {
+        return this.filters.length > 0;
+      }
+      static default_for(card) {
+        for (const zone of this.all()) {
+          if (zone.has_filter() && zone.can_include(card)) {
+            return zone;
+          }
+        }
+        return _Zone.deck;
+      }
+    };
+  }
+});
+
 // card-classifier/face-selector.ts
 var FaceSelector;
 var init_face_selector = __esm({
@@ -10340,6 +10365,7 @@ var init_deck_view = __esm({
       static DECK_ELEMENT = HTML.div({ id: "deck" });
       static render(deck = Deck.CURRENT) {
         this.errors = new DeckValidator(deck).validate();
+        console.log(this.errors);
         _DeckView.card_views = /* @__PURE__ */ new WeakMap();
         const show_zones = this.BY_ZONE && deck.some((card) => !card.zone.is_default());
         return HTML.div(
@@ -10377,10 +10403,14 @@ var init_deck_view = __esm({
             }, localise(zone.l10n_key())),
             ` (${cards.count()})`
           )),
-          this.render_groups(cards, `${id}-groups`)
+          this.render_groups(
+            cards,
+            `${id}-groups`,
+            !zone.expanded
+          )
         );
       }
-      static render_groups(cards, id) {
+      static render_groups(cards, id, collapsed = true) {
         const grouping = new this.GROUPING(cards.copy());
         return HTML.div(
           {
@@ -10388,15 +10418,24 @@ var init_deck_view = __esm({
             class: "groups"
           },
           [
-            ...grouping.groups().filter((group) => group?.cards?.length > 0 || group?.groups?.length > 0).map((group, j) => this.render_group(group, `${id}-group-${j}`, grouping)),
-            this.render_group(new Group({
-              l10n: this.GROUPING.rest_l10n,
-              cards: cards.filter((card) => !_DeckView.card_views.has(card))
-            }), `${id}-ungrouped`)
+            ...grouping.groups().filter((group) => group?.cards?.length > 0 || group?.groups?.length > 0).map((group, j) => this.render_group(
+              group,
+              `${id}-group-${j}`,
+              collapsed,
+              grouping
+            )),
+            this.render_group(
+              new Group({
+                l10n: this.GROUPING.rest_l10n,
+                cards: cards.filter((card) => !_DeckView.card_views.has(card))
+              }),
+              `${id}-ungrouped`,
+              collapsed
+            )
           ]
         );
       }
-      static render_group(group, id = 0, grouping) {
+      static render_group(group, id = 0, collapsed = true, grouping) {
         if (!group) return null;
         const { cards, groups } = group;
         if (!cards?.length && !groups?.length) return null;
@@ -10433,12 +10472,17 @@ var init_deck_view = __esm({
               id: `${id}-groups`,
               class: "groups"
             },
-            groups.map((group2, i) => this.render_group(group2, `${id}-${i}`, grouping)) ?? []
+            groups.map((group2, i) => this.render_group(
+              group2,
+              `${id}-${i}`,
+              collapsed,
+              grouping
+            )) ?? []
           ),
           cards && HTML.div(
             {
               id: `${id}-stack`,
-              class: "stack"
+              class: ["stack", collapsed && "collapsed"]
             },
             cards.sort((a, b) => ordering.compare(a, b)).flatMap((card) => {
               const elements = [];

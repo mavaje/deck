@@ -219,40 +219,22 @@ export function compare(a: string, b: string): number {
 export function ligate(text: string): string {
     if (!text) return text;
 
-    const replacements = {
-        'æg': /aeg/gi,
-        'æo': /aeo/gi,
-        'æt': /aet/gi,
-        'æs': /\baes/gi,
-        'æv': /\baev/gi,
-        'bæ': /\bbae/gi,
-        'bæn': /baen/gi,
-        'cæ': /cae/gi,
-        'dæ': /dae/gi,
-        'gæ': /gae\b/gi,
-        'gæa': /gaea/gi,
-        'fæ': /fae/gi,
-        'hæn': /haen/gi,
-        'hræ': /hrae/gi,
-        'kæ': /kae/gi,
-        'læ': /lae/gi,
-        'mæl': /mael/gi,
-        'mæn': /maen/gi,
-        'mœb': /moeb/gi,
-        'næ': /nae\b/gi,
-        'œu': /oeu/gi,
-        'phœ': /phoe/gi,
-        'præ': /prae/gi,
-        'ræ': /rae\b/gi,
-        'ræn': /raen/gi,
-        'shæ': /shae/gi,
-        'tæ': /tae\b/gi,
-        'væ': /vae/gi,
-    };
+    text = text.replaceAll(
+        /ae[gnotv]|aera|aeri[det]|\baes|[cdfklnv]ae|\bbae|hrae|prae|shae|[grt]ae\b|gaea|mael/gi,
+        s => s.replaceAll(/ae/gi, ae => match_case('æ', ae)),
+    );
 
-    Object.entries(replacements).forEach(([term, regex]) => {
-        text = text.replaceAll(regex, match => match_case(term, match));
-    });
+    text = text.replaceAll(
+        /oeu|phoe|moeb/gi,
+        s => s.replaceAll(/oe/gi, oe => match_case('œ', oe)),
+    );
 
     return text;
+}
+
+export function format_collector_number(collector_number: string): string {
+    return collector_number
+        .replaceAll(/\*/g, '★')
+        .replaceAll(/\+/g, '†')
+        .replaceAll(/\|/g, 'Φ');
 }

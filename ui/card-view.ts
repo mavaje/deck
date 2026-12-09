@@ -224,8 +224,8 @@ export class CardView {
                 urls.push(...face.image_urls());
 
                 let name: string = card.is_double_faced()
-                    && face.card_name()
-                    || card.card_name();
+                    && (card.name.split(/\s+\/+\s+/)[face_id] ?? face.card_name())
+                    || card.name;
                 if (card.set && card.collector_number) {
                     name ||= `[${card.set.toUpperCase()}:${card.collector_number}]`;
                 }

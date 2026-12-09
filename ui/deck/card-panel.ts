@@ -21,6 +21,11 @@ import {SetTerm} from "../../search/search-term/set-term";
 import {Tag} from "../../designation/tag";
 import {CardEditTags} from "../../history/card-edit-tags";
 import {l10n_value_attributes} from "../../localisation/localisation";
+import {CollectorNumberTerm} from "../../search/search-term/collector-number-term";
+import {LanguageTerm} from "../../search/search-term/language-term";
+import {IncludeTerm} from "../../search/search-term/include-term";
+import {UniqueTerm} from "../../search/search-term/unique-term";
+import {format_collector_number} from "../../text";
 
 export class CardPanel extends Panel {
     static id: string = 'card-panel';
@@ -44,6 +49,8 @@ export class CardPanel extends Panel {
                 }
             }
         });
+
+        CardPanel.element().addEventListener('scroll', () => Dropdown.close_any());
     }
 
     static open(card: DeckCard = this.SELECTED): void {
@@ -51,15 +58,15 @@ export class CardPanel extends Panel {
 
         DeckView.remove_card_class(this.SELECTED, 'select');
         DeckView.add_card_class(card, 'select');
-        this.SELECTED = card;
         if (window.innerWidth < 848) {
             DeckPanel.close();
         }
         super.open();
 
-        CardPanel.element().scrollTo({top: 0, behavior: 'smooth'});
-
-        CardPanel.element().addEventListener('scroll', () => Dropdown.close_any());
+        if (card !== this.SELECTED) {
+            this.SELECTED = card;
+            CardPanel.element().scrollTo({top: 0, behavior: 'smooth'});
+        }
 
         HTML.div(
             {id: 'card-panel-card-container'},
@@ -129,7 +136,10 @@ export class CardPanel extends Panel {
             id: 'collector-number-input',
             class: card.invalid_collector_number() && 'error',
             value: card.collector_number ?? '',
-            onchange: input => CardEditFields.do(card, {collector_number: input.value || null}),
+            onchange: input => {
+                input.value = format_collector_number(input.value);
+                CardEditFields.do(card, {collector_number: input.value || null});
+            },
             onkeydown,
         });
 
@@ -170,6 +180,7 @@ export class CardPanel extends Panel {
                 .map(language => ({
                     l10n: language.l10n_key(),
                     value: language,
+                    discouraged: false,
                 })),
         );
 
@@ -300,38 +311,9 @@ export class CardPanel extends Panel {
     static async language_search(card: DeckCard): Promise<Record<string, boolean>> {
         if (!card.name) return null;
 
-        let query: string = '';
-
-        if (card.name && !card.collector_number) {
-            const name = card.card_name({name_key: 'name'}).replace(/^(.+) \/\/ \1$/, '$1');
-            query += card.card
-                ? `!"${name}"`
-                : name;
-        }
-
-        if (card.set) {
-            query += ` s:${card.set}`;
-
-            if (card.collector_number) {
-                query += ` cn:"${card.collector_number}"`;
-            }
-        }
-
-        query += ` lang:any`;
-        query += ` include:extras`;
-
-        const card_list = await API.card_search(query);
-        if (!card_list) return null;
-
-        const languages: Record<string, boolean> = {};
-        card_list.data.forEach(card => languages[card.lang] = true);
-        return languages;
-    }
-
-    static language_query(card: DeckCard): string {
         const query = new Intersection();
 
-        if (card.name && !card.collector_number) {
+        if (card.name && !(card.set && card.collector_number)) {
             const name = card.card_name({name_key: 'name'});
             if (card.card) {
                 query.terms.push(new NameTerm(
@@ -350,8 +332,21 @@ export class CardPanel extends Panel {
 
         if (card.set) {
             query.terms.push(SetTerm.from_string(card.set));
+
+            if (card.collector_number) {
+                query.terms.push(CollectorNumberTerm.from_string(card.collector_number));
+            }
         }
 
-        return query.to_string();
+        query.terms.push(LanguageTerm.any());
+        query.terms.push(IncludeTerm.extras());
+        query.terms.push(UniqueTerm.prints());
+
+        const card_list = await API.card_search(query.to_string());
+        if (!card_list) return null;
+
+        const languages: Record<string, boolean> = {};
+        card_list.data.forEach(card => languages[card.lang] = true);
+        return languages;
     }
 }
