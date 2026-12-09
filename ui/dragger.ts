@@ -115,6 +115,11 @@ export class Dragger {
                         case 'panel':
                             CardPanel.open(Dragger.card);
                             break;
+
+                        case 'search':
+                            console.log('remove?');
+                            // CardPanel.open(Dragger.card);
+                            break;
                     }
                     break;
 

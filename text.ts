@@ -233,6 +233,7 @@ export function ligate(text: string): string {
 }
 
 export function format_collector_number(collector_number: string): string {
+    if (!collector_number) return collector_number;
     return collector_number
         .replaceAll(/\*/g, '★')
         .replaceAll(/\+/g, '†')

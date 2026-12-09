@@ -287,6 +287,7 @@ function ligate(text) {
   return text;
 }
 function format_collector_number(collector_number) {
+  if (!collector_number) return collector_number;
   return collector_number.replaceAll(/\*/g, "\u2605").replaceAll(/\+/g, "\u2020").replaceAll(/\|/g, "\u03A6");
 }
 var UNITS, TEENS, TENS, COMPARATOR;
@@ -6879,6 +6880,9 @@ var init_dragger = __esm({
                 case "panel":
                   CardPanel.open(_Dragger.card);
                   break;
+                case "search":
+                  console.log("remove?");
+                  break;
               }
               break;
             case "search":
@@ -8847,7 +8851,7 @@ var init_deck_card = __esm({
           "^",
           "((?<quantity>\\d{1,3})[x*\xD7]?\\s)?",
           `(?<name>[^([^#*]+?(\\s*\\((d{4}|[^)]*[ '][^)]*|${[...this.BRACKET_WORDS].join("|")})\\))?)?`,
-          "(?<set_num>\\([0-9A-Z]{3,5}\\)(\\s*[^)[(#*:\\s]+)?|\\([0-9A-Z]{3,5}:[^)[(#*:\\s]+\\))?",
+          `(?<set_num>\\([0-9A-Z]{3,6}\\)(\\s*[^)[(#*:\\s]+)?|\\([0-9A-Z]{3,6}:[^)[(#*:\\s]+\\))?`,
           "(?<extra>([#*^[]).*)?",
           "$"
         ].join("\\s*"), "i");
@@ -8884,7 +8888,7 @@ var init_deck_card = __esm({
         let set = null;
         let collector_number = null;
         if (set_num) {
-          const match2 = /\((?<set>[0-9A-Z]{3,5})\)(\s*(?<collector_number>[^)[(#*:\s]+))?/i.exec(set_num) ?? /\((?<set>[0-9A-Z]{3,5}):(?<collector_number>[^)[(#*:\s]+)\)/i.exec(set_num);
+          const match2 = /\((?<set>[0-9A-Z]{3,6})\)(\s*(?<collector_number>[^)[(#*:\s]+))?/i.exec(set_num) ?? /\((?<set>[0-9A-Z]{3,6}):(?<collector_number>[^)[(#*:\s]+)\)/i.exec(set_num);
           ({
             set = null,
             collector_number = null

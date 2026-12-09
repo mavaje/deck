@@ -492,16 +492,24 @@ button:disabled {
     content: "";
     position: absolute;
     top: 0;
-    left: -64px;
-    width: 64px;
+    left: 0;
+    width: 0;
     height: 100%;
-    background-image: linear-gradient(to right, transparent, var(--theme));
     opacity: 0;
-    transition-property: opacity;
+    background-image: linear-gradient(to right, transparent, var(--theme));
+    transition-property: left, width, opacity;
     pointer-events: none;
 }
 
-#card-panel.collapsed[data-drop=deck]::before {
+body.dragging #card-panel.collapsed::before {
+    left: -32px;
+    width: 32px;
+    opacity: 50%;
+}
+
+body.dragging #card-panel.collapsed[data-drop=deck]::before {
+    left: -64px;
+    width: 64px;
     opacity: 100%;
 }
 
