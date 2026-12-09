@@ -31,6 +31,10 @@ export class CardEditFields extends Action {
         this.old_fields = {};
         Object.keys(fields).forEach(key => this.old_fields[key] = card[key]);
         Object.assign(card, fields);
+    }
+
+    post_action(): void {
+        const {card, fields} = this;
         if (([
             'name',
             'set',

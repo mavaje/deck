@@ -21,6 +21,10 @@ export class DeckEditField<K extends keyof Deck & string> extends Action {
         const {deck, field, value} = this;
         this.old_value = Deck.CURRENT[field];
         deck[field] = value;
+    }
+
+    post_action() {
+        const {deck, field} = this;
         deck.render_hooks();
         if (field === 'game') {
             deck.load();

@@ -21,16 +21,15 @@ export class DeckDeleteCard extends Action {
 
     execute(): void {
         const {deck, card} = this;
-
         this.index = deck.indexOf(card);
-        if (this.index > -1) {
-            deck.splice(this.index, 1);
+        deck.splice(this.index, 1);
+    }
 
-            deck.render_hooks();
-
-            if (card === CardPanel.SELECTED) {
-                CardPanel.close();
-            }
+    post_action() {
+        const {deck, card} = this;
+        deck.render_hooks();
+        if (card === CardPanel.SELECTED) {
+            CardPanel.close();
         }
     }
 

@@ -6497,6 +6497,7 @@ var init_history = __esm({
           const reverse = action.reverse();
           console.log("undid", action.message(), "by", reverse.message());
           reverse.execute();
+          reverse.post_action();
           this.future.push(reverse);
           Storage.store_deck();
         }
@@ -6507,6 +6508,7 @@ var init_history = __esm({
           const reverse = action.reverse();
           console.log("redid", reverse.message(), ", undoing", action.message());
           reverse.execute();
+          reverse.post_action();
           this.past.push(reverse);
           Storage.store_deck();
         }
@@ -6529,8 +6531,10 @@ var init_history = __esm({
         if (last.replaceable && action.can_replace(last)) {
           const reverse = last.reverse();
           reverse.execute();
+          return true;
         } else {
           this.past.push(last);
+          return false;
         }
       }
       static dump() {
@@ -6572,14 +6576,19 @@ var init_action = __esm({
       }
       do(replace = false) {
         this.replaceable = replace;
-        History.replace_for(this);
+        const replaced = History.replace_for(this);
         if (!this.is_noop()) {
           this.execute();
+          this.post_action();
           History.record(this);
+        } else {
+          if (replaced) this.post_action();
         }
       }
       can_replace(action) {
         return false;
+      }
+      post_action() {
       }
       static do(...parameters) {
         new this(...parameters).do();
@@ -6613,12 +6622,13 @@ var init_deck_delete_card = __esm({
       execute() {
         const { deck, card } = this;
         this.index = deck.indexOf(card);
-        if (this.index > -1) {
-          deck.splice(this.index, 1);
-          deck.render_hooks();
-          if (card === CardPanel.SELECTED) {
-            CardPanel.close();
-          }
+        deck.splice(this.index, 1);
+      }
+      post_action() {
+        const { deck, card } = this;
+        deck.render_hooks();
+        if (card === CardPanel.SELECTED) {
+          CardPanel.close();
         }
       }
       reverse() {
@@ -6661,6 +6671,9 @@ var init_card_edit_fields = __esm({
         this.old_fields = {};
         Object.keys(fields).forEach((key) => this.old_fields[key] = card[key]);
         Object.assign(card, fields);
+      }
+      post_action() {
+        const { card, fields } = this;
         if ([
           "name",
           "set",
@@ -6716,8 +6729,6 @@ var init_deck_add_card = __esm({
               this.original_quantity = existing_card.quantity;
               existing_card.quantity += this.card.quantity;
               this.card = existing_card;
-              this.card.render_hooks();
-              CardPanel.open(this.card);
               return;
             }
           }
@@ -6727,8 +6738,10 @@ var init_deck_add_card = __esm({
         } else {
           deck.splice(index, 0, this.card);
         }
+      }
+      post_action() {
+        this.deck.render_hooks();
         CardPanel.open(this.card);
-        deck.render_hooks();
       }
       reverse() {
         if (this.original_quantity === null) {
@@ -6780,7 +6793,9 @@ var init_card_set_printing = __esm({
           card: card.card
         };
         card.hydrate_printing(printing);
-        card.render_hooks();
+      }
+      post_action() {
+        this.card.render_hooks();
       }
       reverse() {
         return new CardEditFields(
@@ -8409,8 +8424,10 @@ var init_card_edit_name = __esm({
         this.old_display = card.display;
         card.name = name;
         card.display = display;
-        if (this.reset_card) {
-          console.log("reloading");
+      }
+      post_action() {
+        const { card, reset_card } = this;
+        if (reset_card) {
           card.reload(Deck.CURRENT.game).then(() => card.render_hooks());
         }
         card.render_hooks();
@@ -8457,7 +8474,9 @@ var init_card_edit_tags = __esm({
             card.tags.delete(tag);
           }
         });
-        card.render_hooks();
+      }
+      post_action() {
+        this.card.render_hooks();
       }
       reverse() {
         return new _CardEditTags(
@@ -11209,6 +11228,9 @@ var init_deck_edit_field = __esm({
         const { deck, field, value } = this;
         this.old_value = Deck.CURRENT[field];
         deck[field] = value;
+      }
+      post_action() {
+        const { deck, field } = this;
         deck.render_hooks();
         if (field === "game") {
           deck.load();

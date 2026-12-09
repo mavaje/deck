@@ -31,11 +31,6 @@ export class DeckAddCard extends Action {
                     this.original_quantity = existing_card.quantity;
                     existing_card.quantity += this.card.quantity;
                     this.card = existing_card;
-
-                    this.card.render_hooks();
-
-                    CardPanel.open(this.card);
-
                     return;
                 }
             }
@@ -46,10 +41,11 @@ export class DeckAddCard extends Action {
         } else {
             deck.splice(index, 0, this.card);
         }
+    }
 
+    post_action() {
+        this.deck.render_hooks();
         CardPanel.open(this.card);
-
-        deck.render_hooks();
     }
 
     reverse(): Action {

@@ -32,8 +32,11 @@ export class CardEditName extends Action {
         this.old_display = card.display;
         card.name = name;
         card.display = display;
-        if (this.reset_card) {
-            console.log('reloading');
+    }
+
+    post_action(): void {
+        const {card, reset_card} = this;
+        if (reset_card) {
             card.reload(Deck.CURRENT.game)
                 .then(() => card.render_hooks());
         }

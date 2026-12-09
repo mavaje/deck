@@ -16,6 +16,7 @@ export class History {
             const reverse = action.reverse();
             console.log('undid', action.message(), 'by', reverse.message());
             reverse.execute();
+            reverse.post_action();
             this.future.push(reverse);
             Storage.store_deck();
         }
@@ -27,6 +28,7 @@ export class History {
             const reverse = action.reverse();
             console.log('redid', reverse.message(), ', undoing', action.message());
             reverse.execute();
+            reverse.post_action();
             this.past.push(reverse);
             Storage.store_deck();
         }
@@ -46,14 +48,16 @@ export class History {
         Storage.store_deck();
     }
 
-    static replace_for(action: Action): void {
+    static replace_for(action: Action): boolean {
         const last = this.past.pop();
         if (!last) return;
         if (last.replaceable && action.can_replace(last)) {
             const reverse = last.reverse();
             reverse.execute();
+            return true;
         } else {
             this.past.push(last);
+            return false;
         }
     }
 

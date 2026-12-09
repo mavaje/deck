@@ -15,17 +15,22 @@ export abstract class Action {
     do(replace: boolean = false): void {
         this.replaceable = replace;
 
-        History.replace_for(this);
+        const replaced = History.replace_for(this);
 
         if (!this.is_noop()) {
             this.execute();
+            this.post_action();
             History.record(this);
+        } else {
+            if (replaced) this.post_action();
         }
     }
 
     can_replace(action: Action): boolean {
         return false;
     }
+
+    post_action(): void {}
 
     static do<
         T extends Action,

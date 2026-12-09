@@ -29,7 +29,10 @@ export class CardEditTags extends Action {
                     card.tags.delete(tag);
                 }
             });
-        card.render_hooks();
+    }
+
+    post_action() {
+        this.card.render_hooks();
     }
 
     reverse(): Action {

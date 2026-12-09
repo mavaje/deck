@@ -80,28 +80,6 @@ body {
     display: none;
 }
 
-.label.fade-in {
-    animation: label-fade-in calc(0.2s * var(--animation-scale)) ease;
-}
-
-@keyframes label-fade-in {
-    from {
-        opacity: 0;
-    }
-}
-
-.card.fade-in {
-    animation: card-fade-in calc(0.2s * var(--animation-scale)) ease;
-}
-
-@keyframes card-fade-in {
-    from {
-        height: 0;
-        margin: 0;
-        opacity: 0;
-    }
-}
-
 .card.fade-out,
 .show-quantity .card.duplicate,
 .card.dragged {
@@ -704,6 +682,16 @@ body.dragging * {
     position: relative;
 }
 
+#deck-groups > .group {
+    animation: group-fade-in calc(0.2s * var(--animation-scale)) ease;
+}
+
+@keyframes group-fade-in {
+    from {
+        margin-inline-start: calc(25 * var(--card-scale));
+    }
+}
+
 .group:has(.card:hover) {
     transition:
         padding calc(0.2s * var(--animation-scale)) ease,
@@ -754,6 +742,13 @@ body.dragging * {
     color: white;
     border-bottom: solid 2px #ffffff;
     backdrop-filter: blur(4px);
+    animation: label-fade-in calc(0.2s * var(--animation-scale)) ease;
+}
+
+@keyframes label-fade-in {
+    from {
+        opacity: 0;
+    }
 }
 
 .label:has(.icon) {
@@ -849,6 +844,18 @@ body.dragging * {
     z-index: 0;
     transition-property: width, height, margin, z-index;
     transition-timing-function: ease, ease, ease, step-end;
+}
+
+.card.fade-in {
+    animation: card-fade-in calc(0.2s * var(--animation-scale)) ease;
+}
+
+@keyframes card-fade-in {
+    from {
+        height: 0;
+        margin: 0;
+        opacity: 0;
+    }
 }
 
 .stack:not(.collapsed) .card:not(.duplicate):hover {
