@@ -6824,7 +6824,6 @@ var init_dragger = __esm({
         _Dragger.origin_element = card_view.parentElement;
         _Dragger.origin = location;
         _Dragger.starting_position = [event.x, event.y];
-        document.body.classList.add("dragging");
       }
       static drag(event) {
         if (!_Dragger.card) return;
@@ -6847,6 +6846,7 @@ var init_dragger = __esm({
             _Dragger.card_views.forEach((card_view) => card_view.classList.add("fade-out"));
           }
           _Dragger.LAYER.append(_Dragger.dragging);
+          document.body.classList.add("dragging");
         } else {
           _Dragger.dragging.style.removeProperty("margin-top");
           _Dragger.dragging.style.removeProperty("margin-left");

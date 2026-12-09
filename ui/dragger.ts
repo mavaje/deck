@@ -32,8 +32,6 @@ export class Dragger {
         Dragger.origin_element = card_view.parentElement;
         Dragger.origin = location;
         Dragger.starting_position = [event.x, event.y];
-
-        document.body.classList.add('dragging');
     }
 
     static drag(event: PointerEvent) {
@@ -67,6 +65,7 @@ export class Dragger {
             }
 
             Dragger.LAYER.append(Dragger.dragging);
+            document.body.classList.add('dragging');
         } else {
             Dragger.dragging.style.removeProperty('margin-top');
             Dragger.dragging.style.removeProperty('margin-left');
