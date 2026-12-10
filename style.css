@@ -202,10 +202,21 @@ button.danger:hover {
     text-shadow: 0 0 2px var(--red);
     caret-color: var(--red);
 }
-
 input.error:hover,
 button.danger:hover {
     background-color: rgba(var(--red-rgb) / 30%);
+}
+
+button.warning:focus-visible,
+button.warning:hover {
+    background-color: rgba(var(--gold-rgb) / 20%);
+    box-shadow: 0 0 4px 1px var(--gold), inset 0 0 4px 1px var(--gold);
+    text-shadow: 0 0 2px var(--gold);
+    caret-color: var(--gold);
+}
+
+button.warning:hover {
+    background-color: rgba(var(--gold-rgb) / 30%);
 }
 
 button {
@@ -231,12 +242,12 @@ button:has(.icon) {
 }
 
 button:disabled {
-    color: #ffffff3f;
-    background-color: transparent;
-    border-color: #ffffff1f;
-    box-shadow: none;
-    text-shadow: none;
-    cursor: default;
+    color: #ffffff3f !important;
+    background-color: transparent !important;
+    border-color: #ffffff1f !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    cursor: default !important;
 }
 
 button:disabled .icon {
@@ -348,7 +359,7 @@ button:disabled .icon {
     pointer-events: none;
     opacity: 100%;
     transition-property: opacity, box-shadow;
-    transition-delay: 0.4s;
+    transition-delay: 0.2s;
     z-index: 11;
 }
 
@@ -359,34 +370,57 @@ button:disabled .icon {
     transition-delay: 0s;
 }
 
+.tooltip.highlight {
+    --tooltip-color: var(--gold);
+}
+
 .tooltip.danger {
     --tooltip-color: var(--red);
 }
 
+.tooltip.warning {
+    --tooltip-color: var(--gold);
+}
+
+.tooltip.disabled {
+    box-shadow: none;
+    background-color: #ffffff7f;
+}
+
 .tooltip::before {
+    --arrow-color: white;
+
     content: '';
     position: absolute;
     bottom: -4px;
     left: var(--arrow-left);
-    border-top: 4px solid white;
+    border-top: 4px solid var(--arrow-color);
     border-inline: 4px solid transparent;
+}
+
+.tooltip.disabled::before {
+    --arrow-color: #ffffff7f;
 }
 
 .tooltip.down::before {
     top: -4px;
     bottom: unset;
     border-top: none;
-    border-bottom: 4px solid white;
+    border-bottom: 4px solid var(--arrow-color);
 }
 
 .tooltip::after {
     content: '';
     position: absolute;
-    inset: 1px;
-    border-radius: 3px;
+    inset: 0;
+    border-radius: 4px;
     background-color: var(--tooltip-color);
     opacity: 50%;
     mix-blend-mode: screen;
+}
+
+.tooltip.disabled::after {
+    content: none;
 }
 
 #background {

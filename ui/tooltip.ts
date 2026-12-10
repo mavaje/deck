@@ -1,5 +1,6 @@
 import {HTML} from "./xml";
 import {LocalisationKey, localise} from "../localisation/localisation";
+import {Language} from "../designation/language";
 
 export class Tooltip {
     static LAYER = HTML.div({id: 'tooltip-layer'});
@@ -24,9 +25,19 @@ export class Tooltip {
             Tooltip.OPEN = this;
 
             this.tooltip.innerText = text;
+
+            const font_lang = Language.detect_font(text);
+            if (font_lang) {
+                this.tooltip.setAttribute('lang', font_lang.code());
+            } else {
+                this.tooltip.removeAttribute('lang');
+            }
+
             this.tooltip.classList.remove('hidden');
 
             this.tooltip.classList.toggle('danger', this.target.classList.contains('danger'));
+            this.tooltip.classList.toggle('warning', this.target.classList.contains('warning'));
+            this.tooltip.classList.toggle('disabled', (this.target as HTMLInputElement | HTMLButtonElement).disabled);
 
             const target_rect = this.target.getBoundingClientRect();
             const {width, height} = this.tooltip.getBoundingClientRect();

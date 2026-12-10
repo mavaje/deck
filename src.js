@@ -5966,7 +5966,7 @@ var init_color_set = __esm({
       }
       code(include_funny = false) {
         if (include_funny) {
-          return Object.entries(_ColorSet.colors).find(([key, value]) => value === this)[0];
+          return Object.entries(_ColorSet.colors).find(([_, value]) => value === this)[0];
         } else {
           return _ColorSet.code([...this]);
         }
@@ -11630,6 +11630,7 @@ var init_tooltip = __esm({
   "ui/tooltip.ts"() {
     init_xml();
     init_localisation();
+    init_language();
     Tooltip = class _Tooltip {
       constructor(target) {
         this.target = target;
@@ -11647,8 +11648,16 @@ var init_tooltip = __esm({
         if (text) {
           _Tooltip.OPEN = this;
           this.tooltip.innerText = text;
+          const font_lang = Language.detect_font(text);
+          if (font_lang) {
+            this.tooltip.setAttribute("lang", font_lang.code());
+          } else {
+            this.tooltip.removeAttribute("lang");
+          }
           this.tooltip.classList.remove("hidden");
           this.tooltip.classList.toggle("danger", this.target.classList.contains("danger"));
+          this.tooltip.classList.toggle("warning", this.target.classList.contains("warning"));
+          this.tooltip.classList.toggle("disabled", this.target.disabled);
           const target_rect = this.target.getBoundingClientRect();
           const { width, height } = this.tooltip.getBoundingClientRect();
           delete this.tooltip.style.top;
