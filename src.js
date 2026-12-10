@@ -6602,7 +6602,7 @@ var init_history = __esm({
       static replace_for(action) {
         const last = this.past.pop();
         if (!last) return;
-        if (last.replaceable && action.can_replace(last)) {
+        if (last.is_replaceable && action.can_replace(last)) {
           const reverse = last.reverse();
           reverse.execute();
           return true;
@@ -6644,12 +6644,11 @@ var init_action = __esm({
   "history/action.ts"() {
     init_history();
     Action = class {
-      replaceable = false;
+      is_replaceable = false;
       is_noop() {
         return false;
       }
-      do(replace = false) {
-        this.replaceable = replace;
+      do() {
         const replaced = History.replace_for(this);
         if (!this.is_noop()) {
           this.execute();
@@ -6658,6 +6657,11 @@ var init_action = __esm({
         } else {
           if (replaced) this.post_action();
         }
+        return this;
+      }
+      replaceable() {
+        this.is_replaceable = true;
+        return this;
       }
       can_replace(action) {
         return false;
@@ -6665,10 +6669,7 @@ var init_action = __esm({
       post_action() {
       }
       static do(...parameters) {
-        new this(...parameters).do();
-      }
-      static replace(...parameters) {
-        new this(...parameters).do(true);
+        return new this(...parameters).do();
       }
     };
   }
@@ -8659,10 +8660,10 @@ var init_card_panel = __esm({
               DeckDeleteCard.do(card);
               break;
             case "-":
-              CardEditFields.do(card, { quantity: card.quantity - 1 });
+              CardEditFields.do(card, { quantity: card.quantity - 1 }).replaceable();
               break;
             case "+":
-              CardEditFields.do(card, { quantity: card.quantity + 1 });
+              CardEditFields.do(card, { quantity: card.quantity + 1 }).replaceable();
               break;
             // case 'ArrowUp':
             //     DeckMoveCard.do(card, Deck.CURRENT.indexOf(card) - 1);
@@ -8713,19 +8714,19 @@ var init_card_panel = __esm({
         HTML.button({
           id: "quantity-decrement",
           disabled: card.quantity <= 0,
-          onclick: () => CardEditFields.do(card, { quantity: card.quantity - 1 })
+          onclick: () => CardEditFields.do(card, { quantity: card.quantity - 1 }).replaceable()
         });
         HTML.button({
           id: "quantity-increment",
           disabled: card.quantity >= 99,
-          onclick: () => CardEditFields.do(card, { quantity: card.quantity + 1 })
+          onclick: () => CardEditFields.do(card, { quantity: card.quantity + 1 }).replaceable()
         });
         new Dropdown(
           {
             id: "name-input",
             value: card.name || "",
             ontextsubmit: (input) => CardEditName.do(card, input.value || null),
-            onoptionfocus: ({ label, value }) => CardEditName.replace(card, label, value),
+            onoptionfocus: ({ label, value }) => CardEditName.do(card, label, value).replaceable(),
             onoptionselect: ({ label, value }) => CardEditName.do(card, label, value),
             lang: Language.detect_font(card.name)?.code(),
             splitby: " // ",
@@ -8798,7 +8799,7 @@ var init_card_panel = __esm({
             id: "finish-input",
             ...l10n_value_attributes(card.finish.l10n_key()),
             readonly: true,
-            onoptionfocus: ({ value }) => CardEditFields.replace(card, { finish: value }),
+            onoptionfocus: ({ value }) => CardEditFields.do(card, { finish: value }).replaceable(),
             onoptionselect: ({ value }) => CardEditFields.do(card, { finish: value })
           },
           Finish.all().map((finish) => ({
@@ -8813,7 +8814,7 @@ var init_card_panel = __esm({
             value: "",
             ...l10n_value_attributes(card.condition?.l10n_key()),
             readonly: true,
-            onoptionfocus: ({ value }) => CardEditFields.replace(card, { condition: value }),
+            onoptionfocus: ({ value }) => CardEditFields.do(card, { condition: value }).replaceable(),
             onoptionselect: ({ value }) => CardEditFields.do(card, { condition: value }),
             synconfocus: true
           },
@@ -8836,7 +8837,7 @@ var init_card_panel = __esm({
             class: !card.zone.can_include(card) && "error",
             ...l10n_value_attributes(card.zone.l10n_key()),
             readonly: true,
-            onoptionfocus: ({ value }) => CardEditFields.replace(card, { zone: value }),
+            onoptionfocus: ({ value }) => CardEditFields.do(card, { zone: value }).replaceable(),
             onoptionselect: ({ value }) => CardEditFields.do(card, { zone: value }),
             synconfocus: true
           },

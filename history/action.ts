@@ -2,7 +2,7 @@ import {History} from "./history";
 
 export abstract class Action {
 
-    replaceable?: boolean = false;
+    is_replaceable?: boolean = false;
 
     abstract message(): string;
     abstract execute(): void;
@@ -12,9 +12,7 @@ export abstract class Action {
         return false;
     }
 
-    do(replace: boolean = false): void {
-        this.replaceable = replace;
-
+    do(): this {
         const replaced = History.replace_for(this);
 
         if (!this.is_noop()) {
@@ -24,6 +22,13 @@ export abstract class Action {
         } else {
             if (replaced) this.post_action();
         }
+
+        return this;
+    }
+
+    replaceable(): this {
+        this.is_replaceable = true;
+        return this;
     }
 
     can_replace(action: Action): boolean {
@@ -38,17 +43,7 @@ export abstract class Action {
     >(
         this: new (...args: A) => T,
         ...parameters: A
-    ) {
-        new this(...parameters).do();
-    }
-
-    static replace<
-        T extends Action,
-        A extends any[],
-    >(
-        this: new (...args: A) => T,
-        ...parameters: A
-    ) {
-        new this(...parameters).do(true);
+    ): Action {
+        return new this(...parameters).do();
     }
 }

@@ -50,10 +50,10 @@ export class CardPanel extends Panel {
                     break;
 
                 case '-':
-                    CardEditFields.do(card, {quantity: card.quantity - 1});
+                    CardEditFields.do(card, {quantity: card.quantity - 1}).replaceable();
                     break;
                 case '+':
-                    CardEditFields.do(card, {quantity: card.quantity + 1});
+                    CardEditFields.do(card, {quantity: card.quantity + 1}).replaceable();
                     break;
 
                 // case 'ArrowUp':
@@ -114,13 +114,13 @@ export class CardPanel extends Panel {
         HTML.button({
             id: 'quantity-decrement',
             disabled: card.quantity <= 0,
-            onclick: () => CardEditFields.do(card, {quantity: card.quantity - 1}),
+            onclick: () => CardEditFields.do(card, {quantity: card.quantity - 1}).replaceable(),
         });
 
         HTML.button({
             id: 'quantity-increment',
             disabled: card.quantity >= 99,
-            onclick: () => CardEditFields.do(card, {quantity: card.quantity + 1}),
+            onclick: () => CardEditFields.do(card, {quantity: card.quantity + 1}).replaceable(),
         });
 
         new Dropdown(
@@ -128,7 +128,7 @@ export class CardPanel extends Panel {
                 id: 'name-input',
                 value: card.name || '',
                 ontextsubmit: input => CardEditName.do(card, input.value || null),
-                onoptionfocus: ({label, value}) => CardEditName.replace(card, label, value),
+                onoptionfocus: ({label, value}) => CardEditName.do(card, label, value).replaceable(),
                 onoptionselect: ({label, value}) => CardEditName.do(card, label, value),
                 lang: Language.detect_font(card.name)?.code(),
                 splitby: ' // ',
@@ -212,7 +212,7 @@ export class CardPanel extends Panel {
                 id: 'finish-input',
                 ...l10n_value_attributes(card.finish.l10n_key()),
                 readonly: true,
-                onoptionfocus: ({value}) => CardEditFields.replace(card, {finish: value}),
+                onoptionfocus: ({value}) => CardEditFields.do(card, {finish: value}).replaceable(),
                 onoptionselect: ({value}) => CardEditFields.do(card, {finish: value}),
             },
             Finish.all()
@@ -229,7 +229,7 @@ export class CardPanel extends Panel {
                 value: '',
                 ...l10n_value_attributes(card.condition?.l10n_key()),
                 readonly: true,
-                onoptionfocus: ({value}) => CardEditFields.replace(card, {condition: value}),
+                onoptionfocus: ({value}) => CardEditFields.do(card, {condition: value}).replaceable(),
                 onoptionselect: ({value}) => CardEditFields.do(card, {condition: value}),
                 synconfocus: true,
             },
@@ -254,7 +254,7 @@ export class CardPanel extends Panel {
                 class: !card.zone.can_include(card) && 'error',
                 ...l10n_value_attributes(card.zone.l10n_key()),
                 readonly: true,
-                onoptionfocus: ({value}) => CardEditFields.replace(card, {zone: value}),
+                onoptionfocus: ({value}) => CardEditFields.do(card, {zone: value}).replaceable(),
                 onoptionselect: ({value}) => CardEditFields.do(card, {zone: value}),
                 synconfocus: true,
             },

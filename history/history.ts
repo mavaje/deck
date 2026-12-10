@@ -51,7 +51,7 @@ export class History {
     static replace_for(action: Action): boolean {
         const last = this.past.pop();
         if (!last) return;
-        if (last.replaceable && action.can_replace(last)) {
+        if (last.is_replaceable && action.can_replace(last)) {
             const reverse = last.reverse();
             reverse.execute();
             return true;
