@@ -28,3 +28,8 @@ Avacyn, a Legendary 8/8 White Angel Creature Token with Flying, Vigilance, and I
 Blue Horror, a 2/2 Blue and Red Demon Horror Creature Token with "Whenever you cast an instant or sorcery spell, this creature deals 1 damage to any target."
 Second Breakfast 9:00 AM, a Colorless Food Artifact Token with "{2}, {T}, Sacrifice this token: You gain 3 life."
 The Black Beast of Aaargh, a Legendary 20/20 Black Avatar Creature Token with Flying and Indestructible
+
+2/2 Pink Teddy Bear Creature Token
+5/5 Pink Giant Teddy Bear Creature Token
+4/4 Gold Dragon Creature Token
+Colorless Gold Artifact Token

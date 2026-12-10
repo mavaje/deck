@@ -40,6 +40,8 @@ export const la: Localisation = {
     'color.gwub': 'Non ruber',
     'color.wubr': 'Non viridis',
     'color.wubrg': 'Quinque colorum',
+    'color.gold': 'Aureus',
+    'color.pink': 'Roseus',
     'condition': 'Condicio',
     'cond.nm': 'Paene integra',
     'cond.sl': 'Leviter usa',

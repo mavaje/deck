@@ -40,6 +40,8 @@ export const ar: Localisation = {
     'color.gwub': 'غير أحمر',
     'color.wubr': 'غير أخضر',
     'color.wubrg': 'خماسي الألوان',
+    'color.gold': 'ذهبي',
+    'color.pink': 'وردي',
     'condition': 'الحالة',
     'cond.nm': 'شبه جديدة',
     'cond.sl': 'مستعملة قليلاً',

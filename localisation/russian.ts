@@ -40,6 +40,8 @@ export const ru: Localisation = {
     'color.gwub': 'Без красного',
     'color.wubr': 'Без зеленого',
     'color.wubrg': 'Пятицветный',
+    'color.gold': 'Золотой',
+    'color.pink': 'Розовый',
     'condition': 'Состояние',
     'cond.nm': 'Почти новая',
     'cond.sl': 'Слегка игранная',

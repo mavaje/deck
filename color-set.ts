@@ -2,8 +2,6 @@ import {Color, COLORS} from "./scryfall/types";
 import {Language} from "./designation/language";
 import {LocalisationKey, localise} from "./localisation/localisation";
 
-export type ColorCode = keyof (typeof ColorSet)['colors'];
-
 export class ColorSet extends Set<Color> {
     static colors = {
         c: new ColorSet([]),
@@ -38,6 +36,9 @@ export class ColorSet extends Set<Color> {
         gruw: new ColorSet(['R', 'G', 'W', 'U']),
         bguw: new ColorSet(['G', 'W', 'U', 'B']),
         bgruw: new ColorSet(['W', 'U', 'B', 'R', 'G']),
+
+        gold: new ColorSet([]),
+        pink: new ColorSet([]),
     };
 
     private constructor(public colors: Color[]) {
@@ -45,6 +46,7 @@ export class ColorSet extends Set<Color> {
     }
 
     static from(colors: Color | Color[] | Set<Color>): ColorSet {
+        if (colors instanceof ColorSet) return colors;
         if (typeof colors === 'string') {
             colors = [colors];
         }
@@ -149,6 +151,9 @@ export class ColorSet extends Set<Color> {
             'fivecolors': this.colors.bgruw,
             'fivecolours': this.colors.bgruw,
             'rainbow': this.colors.bgruw,
+
+            'gold': this.colors.gold,
+            'pink': this.colors.pink,
         }[name.toLowerCase()];
         if (named_color) return named_color;
 
@@ -160,22 +165,27 @@ export class ColorSet extends Set<Color> {
         return null;
     }
 
-    private static code(colors: Color[]): ColorCode {
-        return (colors
+    private static code(colors: Color[]): string {
+        return colors
             .map(c => c.toLowerCase())
             .filter(c => COLORS.includes(c.toUpperCase() as Color))
             .sort()
-            .join('') || 'c') as ColorCode;
+            .join('') || 'c';
     }
 
     static index(colors: Color | Color[] | Set<Color>): number {
-        const code = ColorSet.from(colors).code();
-        const index = Object.keys(ColorSet.colors).indexOf(code);
+        const index = Object.values(ColorSet.colors)
+            .indexOf(ColorSet.from(colors));
         return index === -1 ? null : index;
     }
 
-    code(): ColorCode {
-        return ColorSet.code([...this]);
+    code(include_funny: boolean = false): string {
+        if (include_funny) {
+            return Object.entries(ColorSet.colors)
+                .find(([_, value]) => value === this)[0];
+        } else {
+            return ColorSet.code([...this]);
+        }
     }
 
     plus(colors: Color | Color[] | Set<Color>): ColorSet {
@@ -206,10 +216,36 @@ export class ColorSet extends Set<Color> {
     }
 
     l10n(): LocalisationKey {
-        return `color.${this.colors.join('').toLowerCase() || 'c'}` as LocalisationKey;
+        switch (this) {
+            case ColorSet.colors.gold:
+                return 'color.gold';
+            case ColorSet.colors.pink:
+                return 'color.pink';
+            default:
+                return `color.${this.colors.join('').toLowerCase() || 'c'}` as LocalisationKey;
+        }
     }
 
     name(language: Language = Language.DEFAULT): string {
         return localise(this.l10n(), language);
+    }
+
+    gradient(): string[] {
+        switch (this) {
+            case ColorSet.colors.c:
+                return ['var(--silver)'];
+            case ColorSet.colors.gold:
+                return ['var(--gold)'];
+            case ColorSet.colors.pink:
+                return ['var(--pink)'];
+            default:
+                return this.colors.map(c => ({
+                    W: 'var(--yellow)',
+                    U: 'var(--blue)',
+                    B: 'var(--purple)',
+                    R: 'var(--red)',
+                    G: 'var(--green)',
+                }[c]));
+        }
     }
 }

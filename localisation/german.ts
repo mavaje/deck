@@ -40,6 +40,8 @@ export const de: Localisation = {
     'color.gwub': 'Nicht-Rot',
     'color.wubr': 'Nicht-Grün',
     'color.wubrg': 'Fünffarbig',
+    'color.gold': 'Gold',
+    'color.pink': 'Rosa',
     'condition': 'Zustand',
     'cond.nm': 'Nahezu neuwertig',
     'cond.sl': 'Leicht bespielt',

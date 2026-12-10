@@ -1,16 +1,37 @@
 *,
 *::before,
 *::after {
+    --animation-scale: 1;
+
     --theme-rgb: 0 255 191;
     --theme: rgb(var(--theme-rgb));
+    
+    --red-rgb: 255 47 0;
+    --red: rgb(var(--red-rgb));
+    
+    --green-rgb: 47 223 0;
+    --green: rgb(var(--green-rgb));
 
-    --highlight-rgb: 255 191 0;
-    --highlight: rgb(var(--highlight-rgb));
+    --blue-rgb: 0 159 255;
+    --blue: rgb(var(--blue-rgb));
 
-    --error-rgb: 255 63 0;
-    --error: rgb(var(--error-rgb));
+    --yellow-rgb: 255 223 95;
+    --yellow: rgb(var(--yellow-rgb));
 
-    --animation-scale: 1;
+    --gold-rgb: 255 191 15;
+    --gold: rgb(var(--gold-rgb));
+
+    --silver-rgb: 159 191 223;
+    --silver: rgb(var(--silver-rgb));
+
+    --orange-rgb: 255 191 0;
+    --orange: rgb(var(--orange-rgb));
+
+    --purple-rgb: 127 0 191;
+    --purple: rgb(var(--purple-rgb));
+
+    --pink-rgb: 255 95 223;
+    --pink: rgb(var(--pink-rgb));
 
     transition-property: none;
     transition-duration: calc(0.2s * var(--animation-scale));
@@ -176,15 +197,15 @@ input.error,
 button.danger:focus-visible,
 button.danger:hover {
     border-color: white;
-    background-color: rgba(var(--error-rgb) / 20%);
-    box-shadow: 0 0 4px 1px var(--error), inset 0 0 4px 1px var(--error);
-    text-shadow: 0 0 2px var(--error);
-    caret-color: var(--error);
+    background-color: rgba(var(--red-rgb) / 20%);
+    box-shadow: 0 0 4px 1px var(--red), inset 0 0 4px 1px var(--red);
+    text-shadow: 0 0 2px var(--red);
+    caret-color: var(--red);
 }
 
 input.error:hover,
 button.danger:hover {
-    background-color: rgba(var(--error-rgb) / 30%);
+    background-color: rgba(var(--red-rgb) / 30%);
 }
 
 button {
@@ -216,6 +237,10 @@ button:disabled {
     box-shadow: none;
     text-shadow: none;
     cursor: default;
+}
+
+button:disabled .icon {
+    opacity: 30%;
 }
 
 [contenteditable] {
@@ -264,16 +289,17 @@ button:disabled {
     border-radius: 4px;
     background-color: #0000007f;
     backdrop-filter: blur(4px);
-    box-shadow: 0 0 4px 1px var(--theme), inset 0 0 4px 1px var(--theme);
     pointer-events: none;
+    box-shadow: none;
     opacity: 0;
-    transition-property: opacity;
+    transition-property: opacity, box-shadow;
     overflow-y: auto;
     z-index: 10;
 }
 
 .dropdown.open {
     pointer-events: auto;
+    box-shadow: 0 0 4px 1px var(--theme), inset 0 0 4px 1px var(--theme);
     opacity: 100%;
 }
 
@@ -304,6 +330,63 @@ button:disabled {
 
 .dropdown .option > span {
     display: inline-block;
+}
+
+.tooltip {
+    --tooltip-color: var(--theme);
+    --arrow-left: calc(50% + 4px);
+
+    position: absolute;
+    padding: 2px 4px;
+    border-radius: 4px;
+    background-color: white;
+    color: black;
+    font-size: 10px;
+    font-weight: bold;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 0 4px 1px var(--tooltip-color);
+    pointer-events: none;
+    opacity: 100%;
+    transition-property: opacity, box-shadow;
+    transition-delay: 0.4s;
+    z-index: 11;
+}
+
+.tooltip.hidden {
+    box-shadow: none;
+    display: block;
+    opacity: 0;
+    transition-delay: 0s;
+}
+
+.tooltip.danger {
+    --tooltip-color: var(--red);
+}
+
+.tooltip::before {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: var(--arrow-left);
+    border-top: 4px solid white;
+    border-inline: 4px solid transparent;
+}
+
+.tooltip.down::before {
+    top: -4px;
+    bottom: unset;
+    border-top: none;
+    border-bottom: 4px solid white;
+}
+
+.tooltip::after {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    border-radius: 3px;
+    background-color: var(--tooltip-color);
+    opacity: 50%;
+    mix-blend-mode: screen;
 }
 
 #background {
@@ -504,7 +587,7 @@ body.dragging #card-panel.collapsed[data-drop=deck]::before {
 }
 
 #card-panel[data-drop=search] .card-faces {
-    box-shadow: 0 0 2px 2px white, 0 0 8px 4px var(--highlight);
+    box-shadow: 0 0 2px 2px white, 0 0 8px 4px var(--gold);
 }
 
 #quantity-input {
@@ -755,8 +838,8 @@ body.dragging * {
     padding-inline-start: 4px;
 }
 
-.show-quantity .label {
-    margin-left: 40px;
+#deck-cards.show-quantity .label {
+    margin-left: 48px;
 }
 
 .label::before {
@@ -792,6 +875,7 @@ body.dragging * {
     margin: -4px;
     object-fit: contain;
     filter: invert(100%);
+    transition-property: opacity;
 }
 
 .stack {
@@ -838,6 +922,7 @@ body.dragging * {
     width: var(--card-width);
     height: var(--card-height);
     margin-bottom: 12px;
+    direction: ltr;
     transform: perspective(1024px);
     transform-origin: 50% calc(8 * var(--card-scale));
     transform-style: preserve-3d;
@@ -959,7 +1044,8 @@ body.dragging * {
 
 .card .count {
     margin-left: -40px;
-    padding: calc(var(--card-title-height) / 2 - 4px) 8px 0 0;
+    padding-top: calc(var(--card-title-height) / 2 - 4px);
+    padding-right: 8px;
     min-width: 32px;
     text-align: end;
     transition-property: opacity;
@@ -1261,15 +1347,15 @@ body.dragging * {
 }
 
 .card.ghost:not(:hover) .card-face {
-    filter: contrast(40%);
+    filter: contrast(30%);
 }
 
 .card.error .card-faces {
-    --theme: var(--error);
+    --theme: var(--red);
 }
 
 .card.search-match .card-faces {
-    --theme: var(--highlight);
+    --theme: var(--gold);
 }
 
 #search-results .card:hover .card-faces,

@@ -27,6 +27,9 @@ import {OracleTerm} from "./search/search-term/oracle-term";
 import {Union} from "./search/search-term/union";
 import {ColorTerm} from "./search/search-term/color-term";
 import {is_nullish} from "./value";
+import {OracleIdTerm} from "./search/search-term/oracle-id-term";
+import {UniqueTerm} from "./search/search-term/unique-term";
+import {IncludeTerm} from "./search/search-term/include-term";
 
 export type JSONCard = {
     qty: number;
@@ -80,7 +83,7 @@ export class DeckCard extends Face {
         face_id: null,
         name_key: 'name',
         token_name: false,
-        ligatures: false,
+        ligatures: true,
     };
 
     constructor(card: Partial<DeckCard> = {}) {
@@ -225,10 +228,6 @@ export class DeckCard extends Face {
             finish: Finish.first_for_card(card) ?? Finish.DEFAULT,
         }).hydrate();
 
-        if (/\baether|\baerathi/i.test(card.name)) {
-            deck_card.display.ligatures = true;
-        }
-
         deck_card.name = deck_card.display_name();
 
         deck_card.zone = Zone.default_for(deck_card);
@@ -338,7 +337,7 @@ export class DeckCard extends Face {
         }
 
         if (name) {
-            if (/\btoken\b|[\dx*+-]+\/[\dx*+-]+/i.test(name)) {
+            if (this.has_token_name()) {
                 card ??= await this.load_token();
             }
 
@@ -389,92 +388,18 @@ export class DeckCard extends Face {
     async load_token(): Promise<Card> {
         await Catalog.load();
 
-        const {name, set, language} = this;
-        const query = new Intersection();
+        const query = this.token_query();
+        if (!query) return null;
 
-        const [qualifiers, abilities] = name
-            .split(/\s+\/+\s+/)[0]
-            .split(/\bwith\b|\bw\/\b/i);
-
-        [
-            qualifiers.matchAll(/\S+/g)
-                .map(([word]) => word),
-            abilities?.matchAll(/"[^"]+"|[^,"&]+/g)
-                .flatMap(([word]) => word.includes('"')
-                    ? [word]
-                    : word.split(/\band\b/g)) ?? [],
-        ].forEach((word_set, i) => {
-            word_set.forEach(word => {
-                word = word.replace(/^\s+|[\s,]+$/gi, '');
-
-                if (!word || ['a', 'an', 'and', '&', 'the', 'with', 'w/', 'named'].includes(word.toLowerCase())) return;
-
-                const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
-                if (token_match) {
-                    const {power, toughness} = token_match.groups;
-                    query.terms.push(PowerTerm.from_string(power));
-                    query.terms.push(ToughnessTerm.from_string(toughness));
-                    return;
-                }
-
-                if ([
-                    Catalog.supertypes,
-                    Catalog.card_types,
-                ].some(catalog => catalog.has(word.toLowerCase())) && !/^hero$/i.test(word)) {
-                    query.terms.push(new TypeTerm(word));
-                    return;
-                }
-
-                if ([
-                    Catalog.artifact_types,
-                    Catalog.battle_types,
-                    Catalog.creature_types,
-                    Catalog.enchantment_types,
-                    Catalog.land_types,
-                    Catalog.planeswalker_types,
-                ].some(catalog => catalog.has(word.toLowerCase()))) {
-                    query.terms.push(new Union([
-                        new TypeTerm(word),
-                        NameTerm.from_string(word),
-                    ]));
-                    return;
-                }
-
-                const color = ColorSet.from_name(word);
-                if (color) {
-                    query.terms.push(new ColorTerm(color));
-                    return;
-                }
-
-                if (i > 0) {
-                    if (!/".+"/.test(word)) {
-                        query.terms.push(OracleTerm.from_string(word));
-                    }
-                    return;
-                }
-
-                if (/[a-z]/i.test(word)) {
-                    query.terms.push(NameTerm.from_string(word));
-                }
-            });
-        });
-
-        if (!/\btoken\b/i.test(name)) {
-            query.terms.push(new TypeTerm('Token'));
+        if (this.set) {
+            query.terms.push(new SetTerm([this.set]));
         }
 
-        if (set) {
-            query.terms.push(new SetTerm([set]));
-        }
-
-        if (!language.ignore_for_search) {
-            query.terms.push(new LanguageTerm(language));
+        if (this.language.include_in_search) {
+            query.terms.push(new LanguageTerm(this.language));
         }
 
         let cards = await API.card_search(query.to_string());
-
-        // console.log(query);
-        // console.log(query.to_string(), '=>', cards?.total_cards ?? 0);
 
         if (cards?.total_cards > 0) {
             if (cards.data.length === 1) {
@@ -488,12 +413,11 @@ export class DeckCard extends Face {
                 const deck_card = DeckCard.from_card(card);
 
                 let card_similarity: number = 0;
-                let closest_name: string = null;
                 Object.entries(deck_card.name_map({token_name: true}))
                     .forEach(([card_name, {face_id}]) => {
                         const target = face_id === null
-                            ? name
-                            : name.split(/\s+\/+\s+/g)[0];
+                            ? this.name
+                            : this.name.split(/\s+\/+\s+/g)[0];
                         const similarity = card_name === target
                             ? 1
                             : trigram(
@@ -502,12 +426,9 @@ export class DeckCard extends Face {
                             );
                         if (similarity > card_similarity) {
                             card_similarity = similarity;
-                            closest_name = card_name;
                             return card_similarity === 1;
                         }
                     });
-
-                // console.log(closest_name, card_similarity);
 
                 if (card_similarity > max_similarity) {
                     max_similarity = card_similarity;
@@ -571,7 +492,7 @@ export class DeckCard extends Face {
                     });
             }
 
-            // this.name = this.display_name();
+            this.name ||= this.display_name();
         }
 
         return this;
@@ -666,6 +587,10 @@ export class DeckCard extends Face {
 
     all_names(config: Partial<FaceConfig> = this.display): string[] {
         return this.card_name(config)?.split(/\s+\/+\s+/g) ?? [];
+    }
+
+    unique_names(config: Partial<FaceConfig> = this.display): string[] {
+        return [...new Set(this.card_name(config)?.split(/\s+\/+\s+/g) ?? [])];
     }
 
     name_map(restrict: Partial<DisplayConfig> = {}): Record<string, DisplayConfig> {
@@ -890,6 +815,136 @@ export class DeckCard extends Face {
         }
 
         return breaks;
+    }
+
+    has_token_name(): boolean {
+        return /\btoken\b|[\dx*+-]+\/[\dx*+-]+/i.test(this.name);
+    }
+
+    token_query(): Intersection {
+        if (!this.has_token_name()) {
+            return null;
+        }
+
+        const query = new Intersection();
+
+        const [qualifiers, abilities] = this.name
+            .split(/\s+\/+\s+/)[0]
+            .split(/\bwith\b|\bw\/\b/i);
+
+        let has_token_filter = false;
+
+        [
+            qualifiers.matchAll(/\S+/g)
+                .map(([word]) => word),
+            abilities?.matchAll(/"[^"]+"|[^,"&]+/g)
+                .flatMap(([word]) => word.includes('"')
+                    ? [word]
+                    : word.split(/\band\b/g)) ?? [],
+        ].forEach((word_set, i) => {
+            word_set.forEach(word => {
+                word = word.replace(/^\s+|[\s,]+$/gi, '');
+
+                if (/^(.?|an|and|the|with|w\/|named)$/i.test(word)) return;
+
+                if (/^token$/.test(word)) {
+                    has_token_filter = true;
+                }
+
+                const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
+                if (token_match) {
+                    const {power, toughness} = token_match.groups;
+                    query.terms.push(PowerTerm.from_string(power));
+                    query.terms.push(ToughnessTerm.from_string(toughness));
+                    return;
+                }
+
+                if ([
+                    Catalog.supertypes,
+                    Catalog.card_types,
+                ].some(catalog => catalog.has(word.toLowerCase()))) {
+                    if (!/^hero$/i.test(word)) {
+                        query.terms.push(new TypeTerm(word));
+                        return;
+                    }
+                }
+
+                if ([
+                    Catalog.artifact_types,
+                    Catalog.battle_types,
+                    Catalog.creature_types,
+                    Catalog.enchantment_types,
+                    Catalog.land_types,
+                    Catalog.planeswalker_types,
+                ].some(catalog => catalog.has(word.toLowerCase()))) {
+                    if (!(/^gold$/i.test(word) && /\bdragon\b/i.test(this.name))) {
+                        query.terms.push(new Union([
+                            new TypeTerm(word),
+                            NameTerm.from_string(word),
+                        ]));
+                        return;
+                    }
+                }
+
+                const color = ColorSet.from_name(word);
+                if (color) {
+                    query.terms.push(new ColorTerm(color, color.size === 0
+                        ? '='
+                        : '>='));
+                    return;
+                }
+
+                if (i > 0) {
+                    if (!/".+"/.test(word)) {
+                        query.terms.push(OracleTerm.from_string(word));
+                    }
+                    return;
+                }
+
+                if (/[a-z]/i.test(word)) {
+                    query.terms.push(NameTerm.from_string(word));
+                }
+            });
+        });
+
+        if (!has_token_filter) {
+            query.terms.push(new TypeTerm('Token'));
+        }
+
+        return query;
+    }
+
+    print_query(): Intersection {
+        if (!this.name) return null;
+
+        let query = this.card
+            ? null
+            : this.token_query();
+
+        if (!query) {
+            query = new Intersection();
+
+            query.terms.push(new NameTerm(
+                this.unique_names({name_key: 'name'}).join(' // '),
+                ':',
+                false,
+                null,
+                !is_nullish(this.card),
+            ));
+
+            this.display_face().oracle_ids().forEach(id => {
+                query.terms.push(new OracleIdTerm(id));
+            });
+        }
+
+        if (this.language.include_in_search) {
+            query.terms.push(new LanguageTerm(this.language));
+        }
+
+        query.terms.push(UniqueTerm.prints());
+        query.terms.push(IncludeTerm.extras());
+
+        return query;
     }
 
     to_string(format: string = '1 Name (SET:000?)? *EN*? *F*? *NM*? [Tag]') {

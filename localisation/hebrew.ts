@@ -40,6 +40,8 @@ export const he: Localisation = {
     'color.gwub': 'ללא אדום',
     'color.wubr': 'ללא ירוק',
     'color.wubrg': 'חמישה צבעים',
+    'color.gold': 'זהוב',
+    'color.pink': 'ורוד',
     'condition': 'מצב',
     'cond.nm': 'כמעט חדש',
     'cond.sl': 'משומש מעט',

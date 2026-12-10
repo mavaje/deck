@@ -39,6 +39,8 @@ export const en = {
     'color.gwub': 'Non-Red',
     'color.wubr': 'Non-Green',
     'color.wubrg': 'Five-Color',
+    'color.gold': 'Gold',
+    'color.pink': 'Pink',
     'condition': 'Condition',
     'cond.nm': 'Near Mint',
     'cond.sl': 'Slightly Played',

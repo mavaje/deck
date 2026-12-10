@@ -40,6 +40,8 @@ export const grc: Localisation = {
     'color.gwub': 'Μὴ ἐρυθρόν',
     'color.wubr': 'Μὴ χλωρόν',
     'color.wubrg': 'Πεντάχρωμον',
+    'color.gold': 'Χρυσοῦν',
+    'color.pink': 'Ῥόδινον',
     'condition': 'Κατάστασις',
     'cond.nm': 'Σχεδὸν ἀκέραιον',
     'cond.sl': 'Ὀλίγον τετριμμένον',

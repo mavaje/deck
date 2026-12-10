@@ -17,6 +17,7 @@ import {OracleTerm} from "./search-term/oracle-term";
 import {CollectorNumberTerm} from "./search-term/collector-number-term";
 import {IncludeTerm} from "./search-term/include-term";
 import {UniqueTerm} from "./search-term/unique-term";
+import {OracleIdTerm} from "./search-term/oracle-id-term";
 
 export class SearchParser {
 
@@ -29,7 +30,8 @@ export class SearchParser {
         return [...query.matchAll(new RegExp([
             '-?\\(',
             '\\)',
-            '(-?[a-z]+(!=|<=|>=|[:=<>]))?("[^"]*"|\'[^\']*\'|`[^`]*`|\\\\/([^\\\\\\\\/]|\\\\\\\\.)*\\\\/)',
+            '(-?[a-z]+(!=|<=|>=|[:=<>])|!)?("[^"]*"|\'[^\']*\'|`[^`]*`)',
+            '(-?[a-z]+[:=])?(\\\\/([^\\\\\\\\/]|\\\\\\\\.)*\\\\/)',
             '\\S*[^\\s()]',
         ].join('|'), 'gi'))]
             .map(match => match[0]);
@@ -72,19 +74,20 @@ export class SearchParser {
 
     static parse_term(term: string): SearchQuery {
         for (const Term of [
-            ColorTerm,
+            CollectorNumberTerm,
             ColorIdentityTerm,
+            ColorTerm,
             FormatTerm,
             GameTerm,
-            NameTerm,
-            SetTerm,
-            CollectorNumberTerm,
+            IncludeTerm,
             LanguageTerm,
-            TypeTerm,
+            NameTerm,
+            OracleIdTerm,
             OracleTerm,
             PowerTerm,
+            SetTerm,
             ToughnessTerm,
-            IncludeTerm,
+            TypeTerm,
             UniqueTerm,
             UnknownTerm,
         ]) {

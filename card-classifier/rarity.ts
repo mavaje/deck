@@ -1,5 +1,4 @@
 import {Rarity as CardRarity} from "../scryfall/types";
-import {MTG_COLORS} from "../color";
 import {CardClassifier} from "./card-classifier";
 import {DeckCard} from "../deck-card";
 import {Group} from "./group";
@@ -7,11 +6,11 @@ import {LocalisationKey} from "../localisation/localisation";
 
 const RARITIES: Record<CardRarity, Partial<Group>> = {
     common: {l10n: 'rarity.common'},
-    uncommon: {l10n: 'rarity.uncommon', color: [MTG_COLORS.silver]},
-    rare: {l10n: 'rarity.rare', color: [MTG_COLORS.yellow]},
-    mythic: {l10n: 'rarity.mythic', color: [MTG_COLORS.red]},
-    special: {l10n: 'rarity.special', color: [MTG_COLORS.purple]},
-    bonus: {l10n: 'rarity.bonus', color: [MTG_COLORS.orange]},
+    uncommon: {l10n: 'rarity.uncommon', color: ['var(--silver)']},
+    rare: {l10n: 'rarity.rare', color: ['var(--gold)']},
+    mythic: {l10n: 'rarity.mythic', color: ['var(--red)']},
+    special: {l10n: 'rarity.special', color: ['var(--purple)']},
+    bonus: {l10n: 'rarity.bonus', color: ['var(--orange)']},
 };
 
 export class Rarity extends CardClassifier<string> {

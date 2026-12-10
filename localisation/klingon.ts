@@ -40,6 +40,8 @@ export const tlh: Localisation = {
     'color.gwub': 'Doqbe\'',
     'color.wubr': 'tI nguv Hutlh',
     'color.wubrg': 'vagh nguv',
+    'color.gold': 'SuD boch',
+    'color.pink': 'Doq wov',
     'condition': 'Dotlh',
     'cond.nm': 'chu\' rur',
     'cond.sl': 'loQ lo\'lu\'pu\'',

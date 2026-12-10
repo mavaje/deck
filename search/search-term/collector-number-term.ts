@@ -10,7 +10,7 @@ export class CollectorNumberTerm extends SearchTerm<number | string> {
         if (this.current_operator() !== '=') {
             collector_number = NumericTerm.parse_value(collector_number);
         }
-        return this.parity === this.compare(collector_number);
+        return this.negate !== this.compare(collector_number);
     }
 
     value_string(): string {

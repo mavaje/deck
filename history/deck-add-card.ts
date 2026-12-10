@@ -8,7 +8,7 @@ import {CardPanel} from "../ui/deck/card-panel";
 export class DeckAddCard extends Action {
 
     private deck: Deck = Deck.CURRENT;
-    private original_quantity: number = null;
+    private old_quantity: number = null;
 
     constructor(
         private card: DeckCard,
@@ -28,7 +28,7 @@ export class DeckAddCard extends Action {
         if (match_existing) {
             for (const existing_card of deck) {
                 if (match_existing(this.card, existing_card)) {
-                    this.original_quantity = existing_card.quantity;
+                    this.old_quantity = existing_card.quantity;
                     existing_card.quantity += this.card.quantity;
                     this.card = existing_card;
                     return;
@@ -49,14 +49,14 @@ export class DeckAddCard extends Action {
     }
 
     reverse(): Action {
-        if (this.original_quantity === null) {
+        if (this.old_quantity === null) {
             return new DeckDeleteCard(
                 this.card,
             );
         } else {
             return new CardEditFields(
                 this.card,
-                {quantity: this.original_quantity},
+                {quantity: this.old_quantity},
             );
         }
     }

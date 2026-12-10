@@ -1,5 +1,5 @@
 import {Attributes, HTML} from "./xml";
-import {LocalisationKey, set_l10n_value} from "../localisation/localisation";
+import {CURRENT_LANGUAGE, LocalisationKey, set_l10n_value} from "../localisation/localisation";
 import {DropdownOption} from "./dropdown-option";
 
 export type OptionEventListener<T> = (option: DropdownOption<T>, input: HTMLInputElement, dropdown: Dropdown<T>) => any;
@@ -193,10 +193,18 @@ export class Dropdown<T = any> {
             || this.dropdown.classList.contains('open')
         ) return;
 
-        const alignment = target.dataset.alignment;
+        const alignment = target.dataset.alignment
+            ?? (CURRENT_LANGUAGE.is_rtl
+                ? 'bottom-left'
+                : 'bottom-right');
         const {top, bottom, left, right} = target.getBoundingClientRect();
 
-        if (alignment?.startsWith('top-')) {
+        delete this.dropdown.style.top;
+        delete this.dropdown.style.bottom;
+        delete this.dropdown.style.left;
+        delete this.dropdown.style.right;
+
+        if (alignment.startsWith('top-')) {
             this.dropdown.style.bottom = `${window.innerHeight - top - 2}px`;
             this.dropdown.style.maxHeight = `${top - 10}px`;
         } else {
@@ -204,7 +212,7 @@ export class Dropdown<T = any> {
             this.dropdown.style.maxHeight = `${window.innerHeight - bottom - 10}px`;
         }
 
-        if (alignment?.endsWith('left')) {
+        if (alignment.endsWith('left')) {
             this.dropdown.style.right = `${window.innerWidth - right}px`;
             this.dropdown.style.maxWidth = `${right - 12}px`;
         } else {

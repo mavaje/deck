@@ -40,6 +40,8 @@ export const sa: Localisation = {
     'color.gwub': 'अरक्तः',
     'color.wubr': 'अहरितः',
     'color.wubrg': 'पञ्चवर्णः',
+    'color.gold': 'सौवर्णः',
+    'color.pink': 'पाटलः',
     'condition': 'अवस्था',
     'cond.nm': 'प्रायः नूतनम्',
     'cond.sl': 'ईषत्प्रयुक्तम्',

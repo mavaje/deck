@@ -40,6 +40,8 @@ export const qya: Localisation = {
     'color.gwub': '',
     'color.wubr': '',
     'color.wubrg': '',
+    'color.gold': '',
+    'color.pink': '',
     'condition': '',
     'cond.nm': ' ',
     'cond.sl': ' ',

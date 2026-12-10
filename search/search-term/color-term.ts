@@ -24,9 +24,20 @@ export class ColorTerm extends SearchTerm<number | ColorSet> {
         return this.color_sets(card)
             .some(colors => {
                 if (typeof this.value === 'number') {
-                    return this.parity === this.compare(colors.size);
+                    return this.negate !== this.compare(colors.size);
+                } else if (this.value === ColorSet.colors.gold) {
+                    const is_multi = colors.size >= 2;
+                    const is_gold = colors === ColorSet.colors.gold;
+                    return this.negate !== {
+                        '=': is_multi || is_gold,
+                        '!=': !is_multi && !is_gold,
+                        '<': !is_multi && !is_gold,
+                        '>': is_multi && !is_gold,
+                        '<=': true,
+                        '>=': is_multi || is_gold,
+                    }[this.current_operator()];
                 } else {
-                    return this.parity === {
+                    return this.negate !== {
                         '=': colors === this.value,
                         '!=': colors !== this.value,
                         '<': colors.within(this.value) && colors !== this.value,

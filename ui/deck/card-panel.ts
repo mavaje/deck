@@ -34,19 +34,39 @@ export class CardPanel extends Panel {
 
     static {
         document.addEventListener('keydown', event => {
-            if (event.target instanceof HTMLInputElement
+            const card = this.SELECTED;
+
+            if (!card
+                || event.target instanceof HTMLInputElement
                 || (event.target as HTMLElement).contentEditable === 'true'
             ) {
                 return;
             }
 
-            if ([
-                'Backspace',
-                'Delete',
-            ].includes(event.key)) {
-                if (this.SELECTED) {
-                    DeckDeleteCard.do(this.SELECTED);
-                }
+            switch (event.key) {
+                case 'Backspace':
+                case 'Delete':
+                    DeckDeleteCard.do(card);
+                    break;
+
+                case '-':
+                    CardEditFields.do(card, {quantity: card.quantity - 1});
+                    break;
+                case '+':
+                    CardEditFields.do(card, {quantity: card.quantity + 1});
+                    break;
+
+                // case 'ArrowUp':
+                //     DeckMoveCard.do(card, Deck.CURRENT.indexOf(card) - 1);
+                //     event.preventDefault();
+                //     break;
+                // case 'ArrowDown':
+                //     DeckMoveCard.do(card, Deck.CURRENT.indexOf(card) + 1);
+                //     event.preventDefault();
+                //     break;
+
+                default:
+                    console.log(event.key);
             }
         });
 
@@ -147,18 +167,8 @@ export class CardPanel extends Panel {
             id: 'print-search',
             disabled: !card.name,
             onclick: () => {
-                if (!card.name) return;
-                const name = card.card_name({name_key: 'name'})
-                    .replace(/^(.+) \/\/ \1$/, '$1');
-                let query = card.card
-                    ? `!"${name}"`
-                    : name;
-                query += ' unique:prints';
-                if (!card.language.ignore_for_search) query += ` lang:${card.language}`;
-                card.display_face().oracle_ids().forEach(id => {
-                    query += ` oracleid:${id}`;
-                });
-                Search.run(query);
+                const query = card.print_query();
+                if (query) Search.run(query);
             },
         });
 

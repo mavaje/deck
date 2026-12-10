@@ -19,6 +19,6 @@ export class LanguageTerm extends SearchTerm<Language> {
     }
 
     filter(card: DeckCard): boolean {
-        return this.parity === (!this.value || this.value.code() === card.card.lang);
+        return this.negate !== (!this.value || this.value.code() === card.card.lang);
     }
 }

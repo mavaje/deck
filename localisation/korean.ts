@@ -40,6 +40,8 @@ export const ko: Localisation = {
     'color.gwub': '적색 제외',
     'color.wubr': '녹색 제외',
     'color.wubrg': '5색',
+    'color.gold': '금색',
+    'color.pink': '분홍색',
     'condition': '상태',
     'cond.nm': '거의 새것',
     'cond.sl': '약간 사용감',

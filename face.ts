@@ -60,11 +60,7 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
     }
 
     oracle_ids(): string[] {
-        if (this.is_face() && this.face.oracle_id) {
-            return [this.face.oracle_id];
-        }
-
-        if (this.card) {
+        if (this.is_card()) {
             if (this.card.oracle_id) {
                 return [this.card.oracle_id];
             }
@@ -74,6 +70,8 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
                     .map(({oracle_id}) => oracle_id)
                     .filter(Boolean))];
             }
+        } else if (this.face?.oracle_id) {
+            return [this.face.oracle_id];
         }
 
         return [];
@@ -128,9 +126,18 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
     }
 
     colors(): ColorSet {
-        const colors = this.face?.colors;
-        return colors
-            ? ColorSet.from(colors)
+        const colors = {
+            // 4/4 Gold Dragon Creature Token with Flying
+            'eaf318f0-2cad-437c-8162-78462ecbc235': ColorSet.colors.gold,
+            // 2/2 Pink Teddy Bear Creature Token
+            '3c73c9f4-4b1f-4a8d-ad15-6a7730290cb1': ColorSet.colors.pink,
+            // 5/5 Pink Giant Teddy Bear Creature Token
+            'd82528ac-88f7-4c38-9b1c-c33e6faea532': ColorSet.colors.pink,
+        }[this.face?.oracle_id];
+        if (colors) return colors;
+
+        return this.face?.colors
+            ? ColorSet.from(this.face.colors)
             : this.infer_colors();
     }
 
@@ -490,7 +497,7 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
 
                 const colors = face.colors();
                 if (colors.size > 0 || !face.is_type('Land')) {
-                    parts.push(face.colors().name().replace(' & ', colors.size > 2 ? ', and ' : ' and '));
+                    parts.push(colors.name().replace(' & ', colors.size > 2 ? ', and ' : ' and '));
                 }
 
                 supertypes.forEach(supertype => {

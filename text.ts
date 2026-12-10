@@ -217,19 +217,10 @@ export function compare(a: string, b: string): number {
 }
 
 export function ligate(text: string): string {
-    if (!text) return text;
-
-    text = text.replaceAll(
-        /ae[gnotv]|aera|aeri[det]|\baes|[cdfklnv]ae|\bbae|hrae|prae|shae|[grt]ae\b|gaea|mael/gi,
-        s => s.replaceAll(/ae/gi, ae => match_case('æ', ae)),
+    return text?.replaceAll(
+        /ae(?=th[eé]r|rathi)/gi,
+        ae => match_case('æ', ae),
     );
-
-    text = text.replaceAll(
-        /oeu|phoe|moeb/gi,
-        s => s.replaceAll(/oe/gi, oe => match_case('œ', oe)),
-    );
-
-    return text;
 }
 
 export function format_collector_number(collector_number: string): string {

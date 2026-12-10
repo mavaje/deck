@@ -14,10 +14,8 @@ export abstract class RegexpTerm extends SearchTerm<string | RegExp> {
     }
 
     static parse_value(value: string): string | RegExp {
-        // console.log('VALUE: ', value);
         const regexp_match = value.match(/^\/(.+)\/$/);
         if (regexp_match) {
-            // console.log(regexp_match);
             return new RegExp(regexp_match[1], 'gi');
         }
 

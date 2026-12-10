@@ -13,6 +13,6 @@ export class SetTerm extends SearchTerm<string[]> {
     }
 
     filter(card: DeckCard): boolean {
-        return this.parity === this.value.includes(card.card?.set ?? card.set);
+        return this.negate !== this.value.includes(card.card?.set ?? card.set);
     }
 }

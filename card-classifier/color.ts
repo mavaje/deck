@@ -23,7 +23,7 @@ export class Color extends CardClassifier<number> {
                     value: 0,
                     ...Type.TYPE_GROUPS['Land'],
                 }),
-                ...Object.entries(ColorSet.colors).map(([code, colors], index) => new Group({
+                ...Object.values(ColorSet.colors).map((colors, index) => new Group({
                     ...color_group(colors),
                     value: index + 1,
                 })),

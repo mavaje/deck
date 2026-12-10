@@ -158,17 +158,22 @@ export class Deck extends CardList {
         return Deck.CURRENT;
     }
 
-    async load(on_progress: () => void = null): Promise<this> {
+    async load(on_progress: () => boolean = null): Promise<this> {
         if (this === Deck.CURRENT) {
             on_progress ??= () => {
-                DeckView.render(this);
-                DeckPanel.update_background();
-                CardPanel.open();
+                if (this === Deck.CURRENT) {
+                    DeckView.render();
+                    DeckPanel.update_background();
+                    CardPanel.open();
+                    return true;
+                } else {
+                    return false;
+                }
             };
         }
 
         this.forEach(card => card.load_from_cache(this.game));
-        on_progress?.();
+        if (on_progress?.() === false) return;
 
         const card_map: Record<string, DeckCard[]> = {};
 
@@ -202,7 +207,7 @@ export class Deck extends CardList {
                 }
             }
 
-            on_progress?.();
+            if (on_progress?.() === false) return;
         }
 
         await Promise.all(this.map(async card => {
@@ -217,7 +222,7 @@ export class Deck extends CardList {
     render_hooks() {
         if (this === Deck.CURRENT) {
             DeckPanel.update();
-            DeckView.render(this);
+            DeckView.render();
         }
     }
 

@@ -40,6 +40,8 @@ export const ja: Localisation = {
     'color.gwub': '赤以外',
     'color.wubr': '緑以外',
     'color.wubrg': '5色',
+    'color.gold': '金色',
+    'color.pink': '桃色',
     'condition': '状態',
     'cond.nm': 'ニアミント',
     'cond.sl': '軽度のプレイ跡',

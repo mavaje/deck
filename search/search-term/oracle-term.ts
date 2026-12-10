@@ -6,7 +6,7 @@ export class OracleTerm extends RegexpTerm {
 
     filter(card: DeckCard): boolean {
         const oracle = card.oracle();
-        return this.parity === (oracle && (this.value instanceof RegExp
+        return this.negate !== (oracle && (this.value instanceof RegExp
             ? this.value.test(oracle)
             : oracle.toLowerCase().includes(this.value)));
     }

@@ -25,7 +25,9 @@ export class DeckView {
 
     static DECK_ELEMENT = HTML.div({id: 'deck'});
 
-    static render(deck: Deck = Deck.CURRENT): HTMLDivElement {
+    static render(): HTMLDivElement {
+        const deck = Deck.CURRENT;
+
         this.errors = new DeckValidator(deck).validate();
 
         console.log(this.errors);
@@ -176,7 +178,7 @@ export class DeckView {
                 },
                 cards
                     .sort((a, b) => ordering.compare(a, b))
-                    .flatMap(card => {
+                    .flatMap((card) => {
                         const elements: HTMLDivElement[] = [];
 
                         const quantity = Math.max(1, card.quantity);

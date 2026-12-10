@@ -11,6 +11,6 @@ export class GameTerm extends SearchTerm<Game> {
     }
 
     filter(card: DeckCard): boolean {
-        return this.parity === card.is_available(this.value);
+        return this.negate !== card.is_available(this.value);
     }
 }

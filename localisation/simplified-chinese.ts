@@ -40,6 +40,8 @@ export const zhs: Localisation = {
     'color.gwub': '非红',
     'color.wubr': '非绿',
     'color.wubrg': '五色',
+    'color.gold': '金色',
+    'color.pink': '粉色',
     'condition': '品相',
     'cond.nm': '近全新',
     'cond.sl': '轻度使用',

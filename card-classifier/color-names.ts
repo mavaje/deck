@@ -1,8 +1,7 @@
 import {Group} from "./group";
-import {ColorCode, ColorSet} from "../color-set";
-import {MTG_COLORS} from "../color";
+import {ColorSet} from "../color-set";
 
-type ColorGroupSet = Partial<Record<ColorCode, Partial<Group>>>;
+type ColorGroupSet = Partial<Record<string, Partial<Group>>>;
 
 export const ICON: ColorGroupSet = {
     c: {icon: 'public/icon/colorless.svg'},
@@ -111,7 +110,7 @@ export const FOUR_COLOR = {
 };
 
 export function color_group(colors: ColorSet): Partial<Group> {
-    const code = colors.code();
+    const code = colors.code(true);
 
     let icon_group: Partial<Group> = ICON[code] ?? {};
 
@@ -128,16 +127,8 @@ export function color_group(colors: ColorSet): Partial<Group> {
     return {
         ...icon_group,
         name: colors.colors.join('') || 'C',
-        color: gradient(colors),
+        color: colors.gradient(),
         ...name_group,
         ...flavor_group,
     };
-}
-
-export function gradient(colors: ColorSet): string[] {
-    if (colors.size === 0) {
-        return [MTG_COLORS.silver];
-    } else {
-        return colors.colors.map(c => MTG_COLORS[c]);
-    }
 }

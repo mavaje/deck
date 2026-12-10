@@ -275,16 +275,10 @@ function compare(a, b) {
   return COMPARATOR.compare(a, b);
 }
 function ligate(text) {
-  if (!text) return text;
-  text = text.replaceAll(
-    /ae[gnotv]|aera|aeri[det]|\baes|[cdfklnv]ae|\bbae|hrae|prae|shae|[grt]ae\b|gaea|mael/gi,
-    (s) => s.replaceAll(/ae/gi, (ae) => match_case("\xE6", ae))
+  return text?.replaceAll(
+    /ae(?=th[eé]r|rathi)/gi,
+    (ae) => match_case("\xE6", ae)
   );
-  text = text.replaceAll(
-    /oeu|phoe|moeb/gi,
-    (s) => s.replaceAll(/oe/gi, (oe) => match_case("\u0153", oe))
-  );
-  return text;
 }
 function format_collector_number(collector_number) {
   if (!collector_number) return collector_number;
@@ -480,28 +474,28 @@ var init_language = __esm({
     init_text();
     Language = class _Language extends Designation {
       static prefix = "lang";
-      static english = new _Language("English", ["en"], { ignore_for_search: true });
-      static spanish = new _Language("Spanish", ["es", "sp"]);
-      static french = new _Language("French", ["fr"]);
-      static german = new _Language("German", ["de", "ge"]);
-      static italian = new _Language("Italian", ["it"]);
-      static portuguese = new _Language("Portuguese", ["pt"]);
-      static korean = new _Language("Korean", ["ko", "kr"], { detector: /[\u1100-\u11FF\u3130-\u318F\uA960-\uA97F\uAC00-\uD7AF\uD7B0-\uD7FF]/ });
-      static japanese = new _Language("Japanese", ["ja", "jp"], { detector: /[\u3040-\u309F\u30A0-\u30FA\u30FC-\u30FF\u31F0-\u31FF\uFF66-\uFF9F\u3005]/ });
-      static russian = new _Language("Russian", ["ru", "rs"], { detector: /[\u0400-\u04FF]/ });
-      static chinese_simplified = new _Language("Simplified Chinese", ["zhs", "cs"], { detector: /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u{20000}-\u{3134F}]/u });
-      static chinese_traditional = new _Language("Traditional Chinese", ["zht", "ct"]);
-      static hebrew = new _Language("Hebrew", ["he"], { ignore_for_search: true, is_rtl: true, detector: /[\u0590-\u05FF\uFB1D-\uFB4F]/ });
-      static latin = new _Language("Latin", ["la"], { ignore_for_search: true });
-      static ancient_greek = new _Language("Ancient Greek", ["grc", "ag"], { ignore_for_search: true, detector: /[\u0370-\u03FF\u1F00-\u1FFF]/ });
-      static arabic = new _Language("Arabic", ["ar"], { ignore_for_search: true, is_rtl: true, detector: /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/ });
-      static sanskrit = new _Language("Sanskrit", ["sa"], { ignore_for_search: true, detector: /[\u0900-\u097F\uA8E0-\uA8FF\u1CD0-\u1CFF]/ });
-      static phyrexian = new _Language("Phyrexian", ["ph"], { ignore_for_search: true, has_font: true, detector: /^\|/ });
-      static quenya = new _Language("Quenya", ["qya"], { ignore_for_search: true, has_font: true, detector: /[\uE000-\uE07F]/ });
-      static dwarvish = new _Language("Dwarvish", ["dw"], { ignore_for_search: true, detector: /[\u16A0-\u16FF\uE080-\uE0FF]/ });
-      static klingon = new _Language("Klingon", ["tlh", "kl"], { ignore_for_search: true, detector: /[\uF8D0-\uF8FF]/ });
+      static english = new _Language("English", ["en"]);
+      static spanish = new _Language("Spanish", ["es", "sp"], { include_in_search: true });
+      static french = new _Language("French", ["fr"], { include_in_search: true });
+      static german = new _Language("German", ["de", "ge"], { include_in_search: true });
+      static italian = new _Language("Italian", ["it"], { include_in_search: true });
+      static portuguese = new _Language("Portuguese", ["pt"], { include_in_search: true });
+      static korean = new _Language("Korean", ["ko", "kr"], { include_in_search: true, detector: /[\u1100-\u11FF\u3130-\u318F\uA960-\uA97F\uAC00-\uD7AF\uD7B0-\uD7FF]/ });
+      static japanese = new _Language("Japanese", ["ja", "jp"], { include_in_search: true, detector: /[\u3040-\u309F\u30A0-\u30FA\u30FC-\u30FF\u31F0-\u31FF\uFF66-\uFF9F\u3005]/ });
+      static russian = new _Language("Russian", ["ru", "rs"], { include_in_search: true, detector: /[\u0400-\u04FF]/ });
+      static chinese_simplified = new _Language("Simplified Chinese", ["zhs", "cs"], { include_in_search: true, detector: /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u{20000}-\u{3134F}]/u });
+      static chinese_traditional = new _Language("Traditional Chinese", ["zht", "ct"], { include_in_search: true });
+      static hebrew = new _Language("Hebrew", ["he"], { is_rtl: true, detector: /[\u0590-\u05FF\uFB1D-\uFB4F]/ });
+      static latin = new _Language("Latin", ["la"]);
+      static ancient_greek = new _Language("Ancient Greek", ["grc", "ag"], { detector: /[\u0370-\u03FF\u1F00-\u1FFF]/ });
+      static arabic = new _Language("Arabic", ["ar"], { is_rtl: true, detector: /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/ });
+      static sanskrit = new _Language("Sanskrit", ["sa"], { detector: /[\u0900-\u097F\uA8E0-\uA8FF\u1CD0-\u1CFF]/ });
+      static phyrexian = new _Language("Phyrexian", ["ph"], { has_font: true, detector: /^\|/ });
+      static quenya = new _Language("Quenya", ["qya"], { has_font: true, detector: /[\uE000-\uE07F]/ });
+      static dwarvish = new _Language("Dwarvish", ["dw"], { detector: /[\u16A0-\u16FF\uE080-\uE0FF]/ });
+      static klingon = new _Language("Klingon", ["tlh", "kl"], { detector: /[\uF8D0-\uF8FF]/ });
       static DEFAULT = this.english;
-      ignore_for_search = false;
+      include_in_search = false;
       is_rtl = false;
       has_font = false;
       detector = null;
@@ -1030,6 +1024,8 @@ var init_english = __esm({
       "color.gwub": "Non-Red",
       "color.wubr": "Non-Green",
       "color.wubrg": "Five-Color",
+      "color.gold": "Gold",
+      "color.pink": "Pink",
       "condition": "Condition",
       "cond.nm": "Near Mint",
       "cond.sl": "Slightly Played",
@@ -1265,6 +1261,8 @@ var init_spanish = __esm({
       "color.gwub": "Sin rojo",
       "color.wubr": "Sin verde",
       "color.wubrg": "Cinco colores",
+      "color.gold": "Dorado",
+      "color.pink": "Rosa",
       "condition": "Estado",
       "cond.nm": "Casi nueva",
       "cond.sl": "Ligeramente jugada",
@@ -1499,6 +1497,8 @@ var init_french = __esm({
       "color.gwub": "Sans rouge",
       "color.wubr": "Sans vert",
       "color.wubrg": "Cinq couleurs",
+      "color.gold": "Dor\xE9",
+      "color.pink": "Rose",
       "condition": "\xC9tat",
       "cond.nm": "Quasi neuve",
       "cond.sl": "L\xE9g\xE8rement jou\xE9e",
@@ -1733,6 +1733,8 @@ var init_german = __esm({
       "color.gwub": "Nicht-Rot",
       "color.wubr": "Nicht-Gr\xFCn",
       "color.wubrg": "F\xFCnffarbig",
+      "color.gold": "Gold",
+      "color.pink": "Rosa",
       "condition": "Zustand",
       "cond.nm": "Nahezu neuwertig",
       "cond.sl": "Leicht bespielt",
@@ -1967,6 +1969,8 @@ var init_italian = __esm({
       "color.gwub": "Senza rosso",
       "color.wubr": "Senza verde",
       "color.wubrg": "Cinque colori",
+      "color.gold": "Oro",
+      "color.pink": "Rosa",
       "condition": "Condizione",
       "cond.nm": "Quasi perfetta",
       "cond.sl": "Leggermente giocata",
@@ -2201,6 +2205,8 @@ var init_portuguese = __esm({
       "color.gwub": "Sem vermelho",
       "color.wubr": "Sem verde",
       "color.wubrg": "Cinco cores",
+      "color.gold": "Dourado",
+      "color.pink": "Rosa",
       "condition": "Estado",
       "cond.nm": "Praticamente nova",
       "cond.sl": "Pouco jogada",
@@ -2435,6 +2441,8 @@ var init_korean = __esm({
       "color.gwub": "\uC801\uC0C9 \uC81C\uC678",
       "color.wubr": "\uB179\uC0C9 \uC81C\uC678",
       "color.wubrg": "5\uC0C9",
+      "color.gold": "\uAE08\uC0C9",
+      "color.pink": "\uBD84\uD64D\uC0C9",
       "condition": "\uC0C1\uD0DC",
       "cond.nm": "\uAC70\uC758 \uC0C8\uAC83",
       "cond.sl": "\uC57D\uAC04 \uC0AC\uC6A9\uAC10",
@@ -2669,6 +2677,8 @@ var init_japanese = __esm({
       "color.gwub": "\u8D64\u4EE5\u5916",
       "color.wubr": "\u7DD1\u4EE5\u5916",
       "color.wubrg": "5\u8272",
+      "color.gold": "\u91D1\u8272",
+      "color.pink": "\u6843\u8272",
       "condition": "\u72B6\u614B",
       "cond.nm": "\u30CB\u30A2\u30DF\u30F3\u30C8",
       "cond.sl": "\u8EFD\u5EA6\u306E\u30D7\u30EC\u30A4\u8DE1",
@@ -2903,6 +2913,8 @@ var init_traditional_chinese = __esm({
       "color.gwub": "\u975E\u7D05",
       "color.wubr": "\u975E\u7DA0",
       "color.wubrg": "\u4E94\u8272",
+      "color.gold": "\u91D1\u8272",
+      "color.pink": "\u7C89\u7D05\u8272",
       "condition": "\u54C1\u76F8",
       "cond.nm": "\u8FD1\u5168\u65B0",
       "cond.sl": "\u8F15\u5EA6\u4F7F\u7528",
@@ -3137,6 +3149,8 @@ var init_simplified_chinese = __esm({
       "color.gwub": "\u975E\u7EA2",
       "color.wubr": "\u975E\u7EFF",
       "color.wubrg": "\u4E94\u8272",
+      "color.gold": "\u91D1\u8272",
+      "color.pink": "\u7C89\u8272",
       "condition": "\u54C1\u76F8",
       "cond.nm": "\u8FD1\u5168\u65B0",
       "cond.sl": "\u8F7B\u5EA6\u4F7F\u7528",
@@ -3371,6 +3385,8 @@ var init_russian = __esm({
       "color.gwub": "\u0411\u0435\u0437 \u043A\u0440\u0430\u0441\u043D\u043E\u0433\u043E",
       "color.wubr": "\u0411\u0435\u0437 \u0437\u0435\u043B\u0435\u043D\u043E\u0433\u043E",
       "color.wubrg": "\u041F\u044F\u0442\u0438\u0446\u0432\u0435\u0442\u043D\u044B\u0439",
+      "color.gold": "\u0417\u043E\u043B\u043E\u0442\u043E\u0439",
+      "color.pink": "\u0420\u043E\u0437\u043E\u0432\u044B\u0439",
       "condition": "\u0421\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435",
       "cond.nm": "\u041F\u043E\u0447\u0442\u0438 \u043D\u043E\u0432\u0430\u044F",
       "cond.sl": "\u0421\u043B\u0435\u0433\u043A\u0430 \u0438\u0433\u0440\u0430\u043D\u043D\u0430\u044F",
@@ -3605,6 +3621,8 @@ var init_hebrew = __esm({
       "color.gwub": "\u05DC\u05DC\u05D0 \u05D0\u05D3\u05D5\u05DD",
       "color.wubr": "\u05DC\u05DC\u05D0 \u05D9\u05E8\u05D5\u05E7",
       "color.wubrg": "\u05D7\u05DE\u05D9\u05E9\u05D4 \u05E6\u05D1\u05E2\u05D9\u05DD",
+      "color.gold": "\u05D6\u05D4\u05D5\u05D1",
+      "color.pink": "\u05D5\u05E8\u05D5\u05D3",
       "condition": "\u05DE\u05E6\u05D1",
       "cond.nm": "\u05DB\u05DE\u05E2\u05D8 \u05D7\u05D3\u05E9",
       "cond.sl": "\u05DE\u05E9\u05D5\u05DE\u05E9 \u05DE\u05E2\u05D8",
@@ -3839,6 +3857,8 @@ var init_latin = __esm({
       "color.gwub": "Non ruber",
       "color.wubr": "Non viridis",
       "color.wubrg": "Quinque colorum",
+      "color.gold": "Aureus",
+      "color.pink": "Roseus",
       "condition": "Condicio",
       "cond.nm": "Paene integra",
       "cond.sl": "Leviter usa",
@@ -4073,6 +4093,8 @@ var init_ancient_greek = __esm({
       "color.gwub": "\u039C\u1F74 \u1F10\u03C1\u03C5\u03B8\u03C1\u03CC\u03BD",
       "color.wubr": "\u039C\u1F74 \u03C7\u03BB\u03C9\u03C1\u03CC\u03BD",
       "color.wubrg": "\u03A0\u03B5\u03BD\u03C4\u03AC\u03C7\u03C1\u03C9\u03BC\u03BF\u03BD",
+      "color.gold": "\u03A7\u03C1\u03C5\u03C3\u03BF\u1FE6\u03BD",
+      "color.pink": "\u1FEC\u03CC\u03B4\u03B9\u03BD\u03BF\u03BD",
       "condition": "\u039A\u03B1\u03C4\u03AC\u03C3\u03C4\u03B1\u03C3\u03B9\u03C2",
       "cond.nm": "\u03A3\u03C7\u03B5\u03B4\u1F78\u03BD \u1F00\u03BA\u03AD\u03C1\u03B1\u03B9\u03BF\u03BD",
       "cond.sl": "\u1F48\u03BB\u03AF\u03B3\u03BF\u03BD \u03C4\u03B5\u03C4\u03C1\u03B9\u03BC\u03BC\u03AD\u03BD\u03BF\u03BD",
@@ -4307,6 +4329,8 @@ var init_arabic = __esm({
       "color.gwub": "\u063A\u064A\u0631 \u0623\u062D\u0645\u0631",
       "color.wubr": "\u063A\u064A\u0631 \u0623\u062E\u0636\u0631",
       "color.wubrg": "\u062E\u0645\u0627\u0633\u064A \u0627\u0644\u0623\u0644\u0648\u0627\u0646",
+      "color.gold": "\u0630\u0647\u0628\u064A",
+      "color.pink": "\u0648\u0631\u062F\u064A",
       "condition": "\u0627\u0644\u062D\u0627\u0644\u0629",
       "cond.nm": "\u0634\u0628\u0647 \u062C\u062F\u064A\u062F\u0629",
       "cond.sl": "\u0645\u0633\u062A\u0639\u0645\u0644\u0629 \u0642\u0644\u064A\u0644\u0627\u064B",
@@ -4541,6 +4565,8 @@ var init_sanskrit = __esm({
       "color.gwub": "\u0905\u0930\u0915\u094D\u0924\u0903",
       "color.wubr": "\u0905\u0939\u0930\u093F\u0924\u0903",
       "color.wubrg": "\u092A\u091E\u094D\u091A\u0935\u0930\u094D\u0923\u0903",
+      "color.gold": "\u0938\u094C\u0935\u0930\u094D\u0923\u0903",
+      "color.pink": "\u092A\u093E\u091F\u0932\u0903",
       "condition": "\u0905\u0935\u0938\u094D\u0925\u093E",
       "cond.nm": "\u092A\u094D\u0930\u093E\u092F\u0903 \u0928\u0942\u0924\u0928\u092E\u094D",
       "cond.sl": "\u0908\u0937\u0924\u094D\u092A\u094D\u0930\u092F\u0941\u0915\u094D\u0924\u092E\u094D",
@@ -4775,6 +4801,8 @@ var init_phyrexian = __esm({
       "color.gwub": "|Fsred.",
       "color.wubr": "|FsREvv.",
       "color.wubrg": "|five,LopgEht.",
+      "color.gold": "|gold.",
+      "color.pink": "|pink.",
       "condition": "|condition.",
       "cond.nm": "|near mint.",
       "cond.sl": "|slightly played.",
@@ -5009,6 +5037,8 @@ var init_quenya = __esm({
       "color.gwub": "\uE02C\uE04C\uE002\uE040\uE014\uE010\uE046",
       "color.wubr": "\uE02C\uE04C\uE022\uE02A\uE040\uE002\uE040",
       "color.wubrg": "\uE022\uE046\uE00D\uE046\uE003\uE044\uE022\uE046\uE02E\uE040",
+      "color.gold": "\uE022\uE02B\uE040\uE020\uE046\uE02E\uE040",
+      "color.pink": "\uE010\uE044\uE00F\uE044\uE002\uE040\uE014\uE010\uE046",
       "condition": "\uE024\uE02C\uE04A\uE011\uE046",
       "cond.nm": "\uE028\uE040\uE020\uE046 \uE015\uE044\uE010\uE043\uE040",
       "cond.sl": "\uE001\uE044\uE000\uE043\uE040\uE015\uE046 \uE016\uE043\uE04C\uE00A\uE000\uE02A\uE040\uE010\uE040",
@@ -5243,6 +5273,8 @@ var init_dwarvish = __esm({
       "color.gwub": "\u16BE\u16A9\u16BE\u16EB\u16D2\u16AA\u16B1\u16AA\u16CB",
       "color.wubr": "\u16BE\u16A9\u16BE\u16EB\u16B7\u16B1\u16D6\u16D6\u16BE",
       "color.wubrg": "\u16A0\u16C1\u16A0\u16D6\u16EB\u16B3\u16A9\u16DA\u16A9\u16B1",
+      "color.gold": "\u16B7\u16A9\u16DA\u16DE",
+      "color.pink": "\u16C8\u16C1\u16BE\u16B3",
       "condition": "\u16B3\u16A9\u16BE\u16DE\u16C1\u16CF\u16C1\u16A9\u16BE",
       "cond.nm": "\u16BE\u16E0\u16B1\u16EB\u16D7\u16C1\u16BE\u16CF",
       "cond.sl": "\u16CB\u16DA\u16C1\u16B7\u16BB\u16CF\u16DA\u16A3\u16EB\u16C8\u16DA\u16AA\u16A3\u16D6\u16DE",
@@ -5477,6 +5509,8 @@ var init_klingon = __esm({
       "color.gwub": "Doqbe'",
       "color.wubr": "tI nguv Hutlh",
       "color.wubrg": "vagh nguv",
+      "color.gold": "SuD boch",
+      "color.pink": "Doq wov",
       "condition": "Dotlh",
       "cond.nm": "chu' rur",
       "cond.sl": "loQ lo'lu'pu'",
@@ -5818,9 +5852,12 @@ var init_color_set = __esm({
         bgrw: new _ColorSet(["B", "R", "G", "W"]),
         gruw: new _ColorSet(["R", "G", "W", "U"]),
         bguw: new _ColorSet(["G", "W", "U", "B"]),
-        bgruw: new _ColorSet(["W", "U", "B", "R", "G"])
+        bgruw: new _ColorSet(["W", "U", "B", "R", "G"]),
+        gold: new _ColorSet([]),
+        pink: new _ColorSet([])
       };
       static from(colors) {
+        if (colors instanceof _ColorSet) return colors;
         if (typeof colors === "string") {
           colors = [colors];
         }
@@ -5909,7 +5946,9 @@ var init_color_set = __esm({
           "fivecolour": this.colors.bgruw,
           "fivecolors": this.colors.bgruw,
           "fivecolours": this.colors.bgruw,
-          "rainbow": this.colors.bgruw
+          "rainbow": this.colors.bgruw,
+          "gold": this.colors.gold,
+          "pink": this.colors.pink
         }[name.toLowerCase()];
         if (named_color) return named_color;
         const colors = name.toUpperCase();
@@ -5922,12 +5961,15 @@ var init_color_set = __esm({
         return colors.map((c) => c.toLowerCase()).filter((c) => COLORS.includes(c.toUpperCase())).sort().join("") || "c";
       }
       static index(colors) {
-        const code = _ColorSet.from(colors).code();
-        const index = Object.keys(_ColorSet.colors).indexOf(code);
+        const index = Object.values(_ColorSet.colors).indexOf(_ColorSet.from(colors));
         return index === -1 ? null : index;
       }
-      code() {
-        return _ColorSet.code([...this]);
+      code(include_funny = false) {
+        if (include_funny) {
+          return Object.entries(_ColorSet.colors).find(([key, value]) => value === this)[0];
+        } else {
+          return _ColorSet.code([...this]);
+        }
       }
       plus(colors) {
         if (this.size === 5) return this;
@@ -5950,10 +5992,35 @@ var init_color_set = __esm({
         return this.code();
       }
       l10n() {
-        return `color.${this.colors.join("").toLowerCase() || "c"}`;
+        switch (this) {
+          case _ColorSet.colors.gold:
+            return "color.gold";
+          case _ColorSet.colors.pink:
+            return "color.pink";
+          default:
+            return `color.${this.colors.join("").toLowerCase() || "c"}`;
+        }
       }
       name(language = Language.DEFAULT) {
         return localise(this.l10n(), language);
+      }
+      gradient() {
+        switch (this) {
+          case _ColorSet.colors.c:
+            return ["var(--silver)"];
+          case _ColorSet.colors.gold:
+            return ["var(--gold)"];
+          case _ColorSet.colors.pink:
+            return ["var(--pink)"];
+          default:
+            return this.colors.map((c) => ({
+              W: "var(--yellow)",
+              U: "var(--blue)",
+              B: "var(--purple)",
+              R: "var(--red)",
+              G: "var(--green)"
+            })[c]);
+        }
       }
     };
   }
@@ -6003,16 +6070,15 @@ var init_face = __esm({
         return faces;
       }
       oracle_ids() {
-        if (this.is_face() && this.face.oracle_id) {
-          return [this.face.oracle_id];
-        }
-        if (this.card) {
+        if (this.is_card()) {
           if (this.card.oracle_id) {
             return [this.card.oracle_id];
           }
           if (this.card.card_faces) {
             return [...new Set(this.card.card_faces.map(({ oracle_id }) => oracle_id).filter(Boolean))];
           }
+        } else if (this.face?.oracle_id) {
+          return [this.face.oracle_id];
         }
         return [];
       }
@@ -6054,8 +6120,16 @@ var init_face = __esm({
         return layouts.some((layout) => this.card?.layout === layout);
       }
       colors() {
-        const colors = this.face?.colors;
-        return colors ? ColorSet.from(colors) : this.infer_colors();
+        const colors = {
+          // 4/4 Gold Dragon Creature Token with Flying
+          "eaf318f0-2cad-437c-8162-78462ecbc235": ColorSet.colors.gold,
+          // 2/2 Pink Teddy Bear Creature Token
+          "3c73c9f4-4b1f-4a8d-ad15-6a7730290cb1": ColorSet.colors.pink,
+          // 5/5 Pink Giant Teddy Bear Creature Token
+          "d82528ac-88f7-4c38-9b1c-c33e6faea532": ColorSet.colors.pink
+        }[this.face?.oracle_id];
+        if (colors) return colors;
+        return this.face?.colors ? ColorSet.from(this.face.colors) : this.infer_colors();
       }
       color_identity() {
         return this.card ? ColorSet.from(this.card.color_identity) : null;
@@ -6330,7 +6404,7 @@ var init_face = __esm({
           }
           const colors = face.colors();
           if (colors.size > 0 || !face.is_type("Land")) {
-            parts.push(face.colors().name().replace(" & ", colors.size > 2 ? ", and " : " and "));
+            parts.push(colors.name().replace(" & ", colors.size > 2 ? ", and " : " and "));
           }
           supertypes.forEach((supertype) => {
             if (![
@@ -6717,7 +6791,7 @@ var init_deck_add_card = __esm({
       index;
       match_existing;
       deck = Deck.CURRENT;
-      original_quantity = null;
+      old_quantity = null;
       message() {
         return `Add card "${this.card.name}"`;
       }
@@ -6726,7 +6800,7 @@ var init_deck_add_card = __esm({
         if (match_existing) {
           for (const existing_card of deck) {
             if (match_existing(this.card, existing_card)) {
-              this.original_quantity = existing_card.quantity;
+              this.old_quantity = existing_card.quantity;
               existing_card.quantity += this.card.quantity;
               this.card = existing_card;
               return;
@@ -6744,14 +6818,14 @@ var init_deck_add_card = __esm({
         CardPanel.open(this.card);
       }
       reverse() {
-        if (this.original_quantity === null) {
+        if (this.old_quantity === null) {
           return new DeckDeleteCard(
             this.card
           );
         } else {
           return new CardEditFields(
             this.card,
-            { quantity: this.original_quantity }
+            { quantity: this.old_quantity }
           );
         }
       }
@@ -7106,17 +7180,17 @@ var init_search_term = __esm({
     init_search_query();
     init_value();
     SearchTerm = class extends SearchQuery {
-      constructor(value, operator = ":", parity = true, key) {
+      constructor(value, operator = ":", negate = false, key) {
         super();
         this.value = value;
         this.operator = operator;
-        this.parity = parity;
+        this.negate = negate;
         this.key = key;
         this.key ??= this.constructor.keys[0];
       }
       value;
       operator;
-      parity;
+      negate;
       key;
       static keys;
       static operators = [":", "=", "!=", "<", ">", "<=", ">="];
@@ -7125,6 +7199,7 @@ var init_search_term = __esm({
         return this.operator === ":" ? this.constructor.default_operator : this.operator;
       }
       compare(card_value) {
+        if (is_nullish(card_value)) return false;
         switch (this.current_operator()) {
           case "=":
             return card_value === this.value;
@@ -7145,7 +7220,7 @@ var init_search_term = __esm({
       }
       to_string() {
         return [
-          this.parity ? "" : "-",
+          this.negate ? "-" : "",
           this.key,
           this.operator,
           this.value_string()
@@ -7173,7 +7248,7 @@ var init_search_term = __esm({
         return !is_nullish(value) ? new this(
           value,
           operator,
-          !negate,
+          negate,
           key
         ) : null;
       }
@@ -7201,7 +7276,7 @@ var init_format_term = __esm({
         return Format.match(value);
       }
       filter(card) {
-        return this.parity === card.is_legal(this.value);
+        return this.negate !== card.is_legal(this.value);
       }
       value_string() {
         return `${this.value.code().replaceAll(/_/g, "")}`;
@@ -7240,7 +7315,7 @@ var init_game_term = __esm({
         return Game.match(value);
       }
       filter(card) {
-        return this.parity === card.is_available(this.value);
+        return this.negate !== card.is_available(this.value);
       }
     };
   }
@@ -7269,9 +7344,20 @@ var init_color_term = __esm({
       filter(card) {
         return this.color_sets(card).some((colors) => {
           if (typeof this.value === "number") {
-            return this.parity === this.compare(colors.size);
+            return this.negate !== this.compare(colors.size);
+          } else if (this.value === ColorSet.colors.gold) {
+            const is_multi = colors.size >= 2;
+            const is_gold = colors === ColorSet.colors.gold;
+            return this.negate !== {
+              "=": is_multi || is_gold,
+              "!=": !is_multi && !is_gold,
+              "<": !is_multi && !is_gold,
+              ">": is_multi && !is_gold,
+              "<=": true,
+              ">=": is_multi || is_gold
+            }[this.current_operator()];
           } else {
-            return this.parity === {
+            return this.negate !== {
               "=": colors === this.value,
               "!=": colors !== this.value,
               "<": colors.within(this.value) && colors !== this.value,
@@ -7360,7 +7446,7 @@ var init_type_term = __esm({
       filter(card) {
         const type_line = card.printed_type_line();
         if (!type_line) return false;
-        return this.parity === (this.value instanceof RegExp ? this.value.test(type_line) : type_line.toLowerCase().includes(this.value));
+        return this.negate !== (this.value instanceof RegExp ? this.value.test(type_line) : type_line.toLowerCase().includes(this.value));
       }
     };
   }
@@ -7372,17 +7458,17 @@ var init_name_term = __esm({
   "search/search-term/name-term.ts"() {
     init_regexp_term();
     NameTerm = class _NameTerm extends RegexpTerm {
-      constructor(value, operator = ":", parity = true, key, exact = false) {
-        super(value, operator, parity, key);
+      constructor(value, operator = ":", negate = false, key, exact = false) {
+        super(value, operator, negate, key);
         this.value = value;
         this.operator = operator;
-        this.parity = parity;
+        this.negate = negate;
         this.key = key;
         this.exact = exact;
       }
       value;
       operator;
-      parity;
+      negate;
       key;
       exact;
       static keys = ["name"];
@@ -7391,10 +7477,10 @@ var init_name_term = __esm({
       }
       to_string() {
         if (this.exact) {
-          return (this.parity ? "!" : "-!") + this.value_string();
+          return (this.negate ? "-!" : "!") + this.value_string();
         } else {
           return [
-            this.parity ? "" : "-",
+            this.negate ? "-" : "",
             this.key,
             this.key && this.operator,
             this.value_string()
@@ -7402,14 +7488,14 @@ var init_name_term = __esm({
         }
       }
       filter(card) {
-        return this.parity === Object.keys(card.name_map()).some((name) => this.value instanceof RegExp ? this.value.test(name) : this.exact ? name.toLowerCase() === this.value : name.toLowerCase().includes(this.value));
+        return this.negate !== Object.keys(card.name_map()).some((name) => this.value instanceof RegExp ? this.value.test(name) : this.exact ? name.toLowerCase() === this.value : name.toLowerCase().includes(this.value));
       }
       static parse_naked(term) {
         const match = term.match(new RegExp(`^(?<negate>-)?(?<exact>!)?(?<value>.+)$`, "i"));
         return new _NameTerm(
           this.parse_value(match.groups.value),
           void 0,
-          !match.groups.negate,
+          Boolean(match.groups.negate),
           void 0,
           Boolean(match.groups.exact)
         );
@@ -7451,7 +7537,7 @@ var init_set_term = __esm({
         return this.strip_quotes(value).split(",").map((set) => API.SETS.normalise(set));
       }
       filter(card) {
-        return this.parity === this.value.includes(card.card?.set ?? card.set);
+        return this.negate !== this.value.includes(card.card?.set ?? card.set);
       }
     };
   }
@@ -7478,7 +7564,7 @@ var init_power_term = __esm({
     PowerTerm = class extends NumericTerm {
       static keys = ["pow", "power"];
       filter(card) {
-        return this.parity === card.all_faces().some((face) => this.compare(NumericTerm.parse_value(face.power())));
+        return this.negate !== card.all_faces().some((face) => this.compare(NumericTerm.parse_value(face.power())));
       }
     };
   }
@@ -7492,7 +7578,7 @@ var init_toughness_term = __esm({
     ToughnessTerm = class extends NumericTerm {
       static keys = ["tou", "toughness"];
       filter(card) {
-        return this.parity === card.all_faces().some((face) => this.compare(NumericTerm.parse_value(face.toughness())));
+        return this.negate !== card.all_faces().some((face) => this.compare(NumericTerm.parse_value(face.toughness())));
       }
     };
   }
@@ -7517,7 +7603,7 @@ var init_language_term = __esm({
         return `${this.value ?? "any"}`;
       }
       filter(card) {
-        return this.parity === (!this.value || this.value.code() === card.card.lang);
+        return this.negate !== (!this.value || this.value.code() === card.card.lang);
       }
     };
   }
@@ -7532,7 +7618,7 @@ var init_oracle_term = __esm({
       static keys = ["o", "oracle"];
       filter(card) {
         const oracle = card.oracle();
-        return this.parity === (oracle && (this.value instanceof RegExp ? this.value.test(oracle) : oracle.toLowerCase().includes(this.value)));
+        return this.negate !== (oracle && (this.value instanceof RegExp ? this.value.test(oracle) : oracle.toLowerCase().includes(this.value)));
       }
     };
   }
@@ -7551,7 +7637,7 @@ var init_collector_number_term = __esm({
         if (this.current_operator() !== "=") {
           collector_number = NumericTerm.parse_value(collector_number);
         }
-        return this.parity === this.compare(collector_number);
+        return this.negate !== this.compare(collector_number);
       }
       value_string() {
         const { value } = this;
@@ -7612,6 +7698,24 @@ var init_unique_term = __esm({
   }
 });
 
+// search/search-term/oracle-id-term.ts
+var OracleIdTerm;
+var init_oracle_id_term = __esm({
+  "search/search-term/oracle-id-term.ts"() {
+    init_search_term();
+    OracleIdTerm = class extends SearchTerm {
+      static keys = ["oracleid"];
+      static operators = [":", "="];
+      filter(card) {
+        return this.negate !== this.compare(card.card?.oracle_id);
+      }
+      static parse_value(value) {
+        return value;
+      }
+    };
+  }
+});
+
 // search/search-parser.ts
 var SearchParser;
 var init_search_parser = __esm({
@@ -7634,6 +7738,7 @@ var init_search_parser = __esm({
     init_collector_number_term();
     init_include_term();
     init_unique_term();
+    init_oracle_id_term();
     SearchParser = class _SearchParser {
       static parse(query) {
         const tokens = _SearchParser.tokenise(query);
@@ -7643,7 +7748,8 @@ var init_search_parser = __esm({
         return [...query.matchAll(new RegExp([
           "-?\\(",
           "\\)",
-          "(-?[a-z]+(!=|<=|>=|[:=<>]))?(\"[^\"]*\"|'[^']*'|`[^`]*`|\\\\/([^\\\\\\\\/]|\\\\\\\\.)*\\\\/)",
+          "(-?[a-z]+(!=|<=|>=|[:=<>])|!)?(\"[^\"]*\"|'[^']*'|`[^`]*`)",
+          "(-?[a-z]+[:=])?(\\\\/([^\\\\\\\\/]|\\\\\\\\.)*\\\\/)",
           "\\S*[^\\s()]"
         ].join("|"), "gi"))].map((match) => match[0]);
       }
@@ -7676,19 +7782,20 @@ var init_search_parser = __esm({
       }
       static parse_term(term) {
         for (const Term of [
-          ColorTerm,
+          CollectorNumberTerm,
           ColorIdentityTerm,
+          ColorTerm,
           FormatTerm,
           GameTerm,
-          NameTerm,
-          SetTerm,
-          CollectorNumberTerm,
+          IncludeTerm,
           LanguageTerm,
-          TypeTerm,
+          NameTerm,
+          OracleIdTerm,
           OracleTerm,
           PowerTerm,
+          SetTerm,
           ToughnessTerm,
-          IncludeTerm,
+          TypeTerm,
           UniqueTerm,
           UnknownTerm
         ]) {
@@ -7719,6 +7826,7 @@ var init_search = __esm({
     init_format_term();
     init_game_term();
     init_color_identity_term();
+    init_search_query();
     Search = class _Search extends Panel {
       static id = "search-results";
       static HISTORY = /* @__PURE__ */ new Set();
@@ -7786,15 +7894,23 @@ var init_search = __esm({
         }
         return query.to_string();
       }
-      static async run(query) {
-        query = query.replaceAll(/^\s+|\s+$/g, "").replaceAll(/\s+/g, " ");
-        HTML.input({ id: "search-query", value: query });
-        if (!query) {
+      static async run(string_or_query) {
+        let query;
+        let string;
+        if (string_or_query instanceof SearchQuery) {
+          query = string_or_query;
+          string = query.to_string();
+        } else {
+          string = string_or_query.replaceAll(/^\s+|\s+$/g, "").replaceAll(/\s+/g, " ");
+          query = SearchParser.parse(string);
+        }
+        HTML.input({ id: "search-query", value: string });
+        if (!string) {
           this.clear();
           return;
         }
-        this.HISTORY.delete(query);
-        this.HISTORY.add(query);
+        this.HISTORY.delete(string);
+        this.HISTORY.add(string);
         this.HISTORY_INDEX = 1;
         HTML.input({
           id: "search-query",
@@ -7834,10 +7950,10 @@ var init_search = __esm({
             }, [])
           )
         ));
-        this.update_current_query(SearchParser.parse(query));
-        _Search.RUNNING_QUERY = query;
-        const card_list = await API.card_search(query);
-        if (_Search.RUNNING_QUERY !== query) return;
+        this.update_current_query(query);
+        _Search.RUNNING_QUERY = string;
+        const card_list = await API.card_search(string);
+        if (_Search.RUNNING_QUERY !== string) return;
         if (card_list) {
           HTML.div({ id: "search-status" }, `Found ${count_plural(card_list.total_cards, "card")}`);
           HTML.div({ id: "search-results", class: [] }, HTML.div(
@@ -7862,8 +7978,6 @@ var init_search = __esm({
         }
       }
       static update_current_query(query) {
-        console.log(query);
-        console.log(query?.to_string());
         this.CURRENT_QUERY = query?.can_filter() ? query : null;
         Deck.CURRENT.forEach((card) => {
           DeckView.toggle_card_class(
@@ -8354,16 +8468,20 @@ var init_dropdown = __esm({
           }
         });
         if (this.options.filter((option) => !option.is_selected()).length < 1 || this.dropdown.classList.contains("opening") || this.dropdown.classList.contains("open")) return;
-        const alignment = target.dataset.alignment;
+        const alignment = target.dataset.alignment ?? (CURRENT_LANGUAGE.is_rtl ? "bottom-left" : "bottom-right");
         const { top, bottom, left, right } = target.getBoundingClientRect();
-        if (alignment?.startsWith("top-")) {
+        delete this.dropdown.style.top;
+        delete this.dropdown.style.bottom;
+        delete this.dropdown.style.left;
+        delete this.dropdown.style.right;
+        if (alignment.startsWith("top-")) {
           this.dropdown.style.bottom = `${window.innerHeight - top - 2}px`;
           this.dropdown.style.maxHeight = `${top - 10}px`;
         } else {
           this.dropdown.style.top = `${bottom - 2}px`;
           this.dropdown.style.maxHeight = `${window.innerHeight - bottom - 10}px`;
         }
-        if (alignment?.endsWith("left")) {
+        if (alignment.endsWith("left")) {
           this.dropdown.style.right = `${window.innerWidth - right}px`;
           this.dropdown.style.maxWidth = `${right - 12}px`;
         } else {
@@ -8531,16 +8649,31 @@ var init_card_panel = __esm({
       static SELECTED = null;
       static {
         document.addEventListener("keydown", (event) => {
-          if (event.target instanceof HTMLInputElement || event.target.contentEditable === "true") {
+          const card = this.SELECTED;
+          if (!card || event.target instanceof HTMLInputElement || event.target.contentEditable === "true") {
             return;
           }
-          if ([
-            "Backspace",
-            "Delete"
-          ].includes(event.key)) {
-            if (this.SELECTED) {
-              DeckDeleteCard.do(this.SELECTED);
-            }
+          switch (event.key) {
+            case "Backspace":
+            case "Delete":
+              DeckDeleteCard.do(card);
+              break;
+            case "-":
+              CardEditFields.do(card, { quantity: card.quantity - 1 });
+              break;
+            case "+":
+              CardEditFields.do(card, { quantity: card.quantity + 1 });
+              break;
+            // case 'ArrowUp':
+            //     DeckMoveCard.do(card, Deck.CURRENT.indexOf(card) - 1);
+            //     event.preventDefault();
+            //     break;
+            // case 'ArrowDown':
+            //     DeckMoveCard.do(card, Deck.CURRENT.indexOf(card) + 1);
+            //     event.preventDefault();
+            //     break;
+            default:
+              console.log(event.key);
           }
         });
         _CardPanel.element().addEventListener("scroll", () => Dropdown.close_any());
@@ -8628,15 +8761,8 @@ var init_card_panel = __esm({
           id: "print-search",
           disabled: !card.name,
           onclick: () => {
-            if (!card.name) return;
-            const name = card.card_name({ name_key: "name" }).replace(/^(.+) \/\/ \1$/, "$1");
-            let query = card.card ? `!"${name}"` : name;
-            query += " unique:prints";
-            if (!card.language.ignore_for_search) query += ` lang:${card.language}`;
-            card.display_face().oracle_ids().forEach((id) => {
-              query += ` oracleid:${id}`;
-            });
-            Search.run(query);
+            const query = card.print_query();
+            if (query) Search.run(query);
           }
         });
         HTML.button({
@@ -8831,6 +8957,9 @@ var init_deck_card = __esm({
     init_union();
     init_color_term();
     init_value();
+    init_oracle_id_term();
+    init_unique_term();
+    init_include_term();
     DeckCard = class _DeckCard extends Face {
       static CACHE = new Cache();
       static BASIC_LAND_REGEXP = /^(snow(.?cover(ed)?).?)?(plains?|island|swamp|mountain|forest|wastes?)$/i;
@@ -8858,7 +8987,7 @@ var init_deck_card = __esm({
         face_id: null,
         name_key: "name",
         token_name: false,
-        ligatures: false
+        ligatures: true
       };
       constructor(card = {}) {
         super(card.card);
@@ -8970,9 +9099,6 @@ var init_deck_card = __esm({
           language: Language.match(card.lang) ?? Language.DEFAULT,
           finish: Finish.first_for_card(card) ?? Finish.DEFAULT
         }).hydrate();
-        if (/\baether|\baerathi/i.test(card.name)) {
-          deck_card.display.ligatures = true;
-        }
         deck_card.name = deck_card.display_name();
         deck_card.zone = Zone.default_for(deck_card);
         return deck_card.cache();
@@ -9056,7 +9182,7 @@ var init_deck_card = __esm({
           card ??= await API.card(set, collector_number);
         }
         if (name) {
-          if (/\btoken\b|[\dx*+-]+\/[\dx*+-]+/i.test(name)) {
+          if (this.has_token_name()) {
             card ??= await this.load_token();
           }
           if (!/[A-Z]/i.test(name)) {
@@ -9090,68 +9216,13 @@ var init_deck_card = __esm({
       }
       async load_token() {
         await Catalog.load();
-        const { name, set, language } = this;
-        const query = new Intersection();
-        const [qualifiers, abilities] = name.split(/\s+\/+\s+/)[0].split(/\bwith\b|\bw\/\b/i);
-        [
-          qualifiers.matchAll(/\S+/g).map(([word]) => word),
-          abilities?.matchAll(/"[^"]+"|[^,"&]+/g).flatMap(([word]) => word.includes('"') ? [word] : word.split(/\band\b/g)) ?? []
-        ].forEach((word_set, i) => {
-          word_set.forEach((word) => {
-            word = word.replace(/^\s+|[\s,]+$/gi, "");
-            if (!word || ["a", "an", "and", "&", "the", "with", "w/", "named"].includes(word.toLowerCase())) return;
-            const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
-            if (token_match) {
-              const { power, toughness } = token_match.groups;
-              query.terms.push(PowerTerm.from_string(power));
-              query.terms.push(ToughnessTerm.from_string(toughness));
-              return;
-            }
-            if ([
-              Catalog.supertypes,
-              Catalog.card_types
-            ].some((catalog) => catalog.has(word.toLowerCase())) && !/^hero$/i.test(word)) {
-              query.terms.push(new TypeTerm(word));
-              return;
-            }
-            if ([
-              Catalog.artifact_types,
-              Catalog.battle_types,
-              Catalog.creature_types,
-              Catalog.enchantment_types,
-              Catalog.land_types,
-              Catalog.planeswalker_types
-            ].some((catalog) => catalog.has(word.toLowerCase()))) {
-              query.terms.push(new Union([
-                new TypeTerm(word),
-                NameTerm.from_string(word)
-              ]));
-              return;
-            }
-            const color = ColorSet.from_name(word);
-            if (color) {
-              query.terms.push(new ColorTerm(color));
-              return;
-            }
-            if (i > 0) {
-              if (!/".+"/.test(word)) {
-                query.terms.push(OracleTerm.from_string(word));
-              }
-              return;
-            }
-            if (/[a-z]/i.test(word)) {
-              query.terms.push(NameTerm.from_string(word));
-            }
-          });
-        });
-        if (!/\btoken\b/i.test(name)) {
-          query.terms.push(new TypeTerm("Token"));
+        const query = this.token_query();
+        if (!query) return null;
+        if (this.set) {
+          query.terms.push(new SetTerm([this.set]));
         }
-        if (set) {
-          query.terms.push(new SetTerm([set]));
-        }
-        if (!language.ignore_for_search) {
-          query.terms.push(new LanguageTerm(language));
+        if (this.language.include_in_search) {
+          query.terms.push(new LanguageTerm(this.language));
         }
         let cards = await API.card_search(query.to_string());
         if (cards?.total_cards > 0) {
@@ -9163,16 +9234,14 @@ var init_deck_card = __esm({
           for (const card of cards.data) {
             const deck_card = _DeckCard.from_card(card);
             let card_similarity = 0;
-            let closest_name = null;
             Object.entries(deck_card.name_map({ token_name: true })).forEach(([card_name, { face_id }]) => {
-              const target = face_id === null ? name : name.split(/\s+\/+\s+/g)[0];
+              const target = face_id === null ? this.name : this.name.split(/\s+\/+\s+/g)[0];
               const similarity = card_name === target ? 1 : trigram(
                 normalise(card_name),
                 normalise(target)
               );
               if (similarity > card_similarity) {
                 card_similarity = similarity;
-                closest_name = card_name;
                 return card_similarity === 1;
               }
             });
@@ -9223,6 +9292,7 @@ var init_deck_card = __esm({
               }
             });
           }
+          this.name ||= this.display_name();
         }
         return this;
       }
@@ -9292,6 +9362,9 @@ var init_deck_card = __esm({
       }
       all_names(config = this.display) {
         return this.card_name(config)?.split(/\s+\/+\s+/g) ?? [];
+      }
+      unique_names(config = this.display) {
+        return [...new Set(this.card_name(config)?.split(/\s+\/+\s+/g) ?? [])];
       }
       name_map(restrict = {}) {
         const {
@@ -9447,6 +9520,102 @@ var init_deck_card = __esm({
           breaks.push(RuleBreak.reduced_deck_min(reduction));
         }
         return breaks;
+      }
+      has_token_name() {
+        return /\btoken\b|[\dx*+-]+\/[\dx*+-]+/i.test(this.name);
+      }
+      token_query() {
+        if (!this.has_token_name()) {
+          return null;
+        }
+        const query = new Intersection();
+        const [qualifiers, abilities] = this.name.split(/\s+\/+\s+/)[0].split(/\bwith\b|\bw\/\b/i);
+        let has_token_filter = false;
+        [
+          qualifiers.matchAll(/\S+/g).map(([word]) => word),
+          abilities?.matchAll(/"[^"]+"|[^,"&]+/g).flatMap(([word]) => word.includes('"') ? [word] : word.split(/\band\b/g)) ?? []
+        ].forEach((word_set, i) => {
+          word_set.forEach((word) => {
+            word = word.replace(/^\s+|[\s,]+$/gi, "");
+            if (/^(.?|an|and|the|with|w\/|named)$/i.test(word)) return;
+            if (/^token$/.test(word)) {
+              has_token_filter = true;
+            }
+            const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
+            if (token_match) {
+              const { power, toughness } = token_match.groups;
+              query.terms.push(PowerTerm.from_string(power));
+              query.terms.push(ToughnessTerm.from_string(toughness));
+              return;
+            }
+            if ([
+              Catalog.supertypes,
+              Catalog.card_types
+            ].some((catalog) => catalog.has(word.toLowerCase()))) {
+              if (!/^hero$/i.test(word)) {
+                query.terms.push(new TypeTerm(word));
+                return;
+              }
+            }
+            if ([
+              Catalog.artifact_types,
+              Catalog.battle_types,
+              Catalog.creature_types,
+              Catalog.enchantment_types,
+              Catalog.land_types,
+              Catalog.planeswalker_types
+            ].some((catalog) => catalog.has(word.toLowerCase()))) {
+              if (!(/^gold$/i.test(word) && /\bdragon\b/i.test(this.name))) {
+                query.terms.push(new Union([
+                  new TypeTerm(word),
+                  NameTerm.from_string(word)
+                ]));
+                return;
+              }
+            }
+            const color = ColorSet.from_name(word);
+            if (color) {
+              query.terms.push(new ColorTerm(color, color.size === 0 ? "=" : ">="));
+              return;
+            }
+            if (i > 0) {
+              if (!/".+"/.test(word)) {
+                query.terms.push(OracleTerm.from_string(word));
+              }
+              return;
+            }
+            if (/[a-z]/i.test(word)) {
+              query.terms.push(NameTerm.from_string(word));
+            }
+          });
+        });
+        if (!has_token_filter) {
+          query.terms.push(new TypeTerm("Token"));
+        }
+        return query;
+      }
+      print_query() {
+        if (!this.name) return null;
+        let query = this.card ? null : this.token_query();
+        if (!query) {
+          query = new Intersection();
+          query.terms.push(new NameTerm(
+            this.unique_names({ name_key: "name" }).join(" // "),
+            ":",
+            false,
+            null,
+            !is_nullish(this.card)
+          ));
+          this.display_face().oracle_ids().forEach((id) => {
+            query.terms.push(new OracleIdTerm(id));
+          });
+        }
+        if (this.language.include_in_search) {
+          query.terms.push(new LanguageTerm(this.language));
+        }
+        query.terms.push(UniqueTerm.prints());
+        query.terms.push(IncludeTerm.extras());
+        return query;
       }
       to_string(format = "1 Name (SET:000?)? *EN*? *F*? *NM*? [Tag]") {
         return format.replaceAll(
@@ -10007,13 +10176,18 @@ var init_deck = __esm({
       async load(on_progress = null) {
         if (this === _Deck.CURRENT) {
           on_progress ??= () => {
-            DeckView.render(this);
-            DeckPanel.update_background();
-            CardPanel.open();
+            if (this === _Deck.CURRENT) {
+              DeckView.render();
+              DeckPanel.update_background();
+              CardPanel.open();
+              return true;
+            } else {
+              return false;
+            }
           };
         }
         this.forEach((card) => card.load_from_cache(this.game));
-        on_progress?.();
+        if (on_progress?.() === false) return;
         const card_map = {};
         this.forEach((card) => {
           if (card.can_bulk_load()) {
@@ -10038,7 +10212,7 @@ var init_deck = __esm({
               index++;
             }
           }
-          on_progress?.();
+          if (on_progress?.() === false) return;
         }
         await Promise.all(this.map(async (card) => {
           const sf_card = card.card;
@@ -10050,7 +10224,7 @@ var init_deck = __esm({
       render_hooks() {
         if (this === _Deck.CURRENT) {
           DeckPanel.update();
-          DeckView.render(this);
+          DeckView.render();
         }
       }
       zone(...zones) {
@@ -10386,7 +10560,8 @@ var init_deck_view = __esm({
       static ORDERING = CardClassifier;
       static FACE_SELECTOR = FaceSelector.front;
       static DECK_ELEMENT = HTML.div({ id: "deck" });
-      static render(deck = Deck.CURRENT) {
+      static render() {
+        const deck = Deck.CURRENT;
         this.errors = new DeckValidator(deck).validate();
         console.log(this.errors);
         _DeckView.card_views = /* @__PURE__ */ new WeakMap();
@@ -10610,30 +10785,9 @@ var init_type = __esm({
   }
 });
 
-// color.ts
-var MTG_COLORS;
-var init_color = __esm({
-  "color.ts"() {
-    MTG_COLORS = {
-      blue: "#009fff",
-      red: "#ff2f00",
-      green: "#2fdf00",
-      yellow: "#ffdf3f",
-      silver: "#9fbfdf",
-      purple: "#7f00bf",
-      orange: "#ff9f00"
-    };
-    MTG_COLORS["W"] = MTG_COLORS.yellow;
-    MTG_COLORS["U"] = MTG_COLORS.blue;
-    MTG_COLORS["B"] = MTG_COLORS.purple;
-    MTG_COLORS["R"] = MTG_COLORS.red;
-    MTG_COLORS["G"] = MTG_COLORS.green;
-  }
-});
-
 // card-classifier/color-names.ts
 function color_group(colors) {
-  const code = colors.code();
+  const code = colors.code(true);
   let icon_group = ICON[code] ?? {};
   let name_group = NAME[code] ?? {};
   let flavor_group = {
@@ -10646,23 +10800,15 @@ function color_group(colors) {
   return {
     ...icon_group,
     name: colors.colors.join("") || "C",
-    color: gradient(colors),
+    color: colors.gradient(),
     ...name_group,
     ...flavor_group
   };
-}
-function gradient(colors) {
-  if (colors.size === 0) {
-    return [MTG_COLORS.silver];
-  } else {
-    return colors.colors.map((c) => MTG_COLORS[c]);
-  }
 }
 var ICON, NAME, ALLY, ENEMY, SHARD, WEDGE, FOUR_COLOR;
 var init_color_names = __esm({
   "card-classifier/color-names.ts"() {
     init_color_set();
-    init_color();
     ICON = {
       c: { icon: "public/icon/colorless.svg" },
       w: { icon: "public/icon/white.svg" },
@@ -10767,7 +10913,7 @@ var init_color_names = __esm({
 
 // card-classifier/color.ts
 var Color3;
-var init_color2 = __esm({
+var init_color = __esm({
   "card-classifier/color.ts"() {
     init_color_set();
     init_card_classifier();
@@ -10787,7 +10933,7 @@ var init_color2 = __esm({
               value: 0,
               ...Type.TYPE_GROUPS["Land"]
             }),
-            ...Object.entries(ColorSet.colors).map(([code, colors], index) => new Group({
+            ...Object.values(ColorSet.colors).map((colors, index) => new Group({
               ...color_group(colors),
               value: index + 1
             }))
@@ -10922,16 +11068,15 @@ var init_set_classifier = __esm({
 var RARITIES, Rarity;
 var init_rarity = __esm({
   "card-classifier/rarity.ts"() {
-    init_color();
     init_card_classifier();
     init_group();
     RARITIES = {
       common: { l10n: "rarity.common" },
-      uncommon: { l10n: "rarity.uncommon", color: [MTG_COLORS.silver] },
-      rare: { l10n: "rarity.rare", color: [MTG_COLORS.yellow] },
-      mythic: { l10n: "rarity.mythic", color: [MTG_COLORS.red] },
-      special: { l10n: "rarity.special", color: [MTG_COLORS.purple] },
-      bonus: { l10n: "rarity.bonus", color: [MTG_COLORS.orange] }
+      uncommon: { l10n: "rarity.uncommon", color: ["var(--silver)"] },
+      rare: { l10n: "rarity.rare", color: ["var(--gold)"] },
+      mythic: { l10n: "rarity.mythic", color: ["var(--red)"] },
+      special: { l10n: "rarity.special", color: ["var(--purple)"] },
+      bonus: { l10n: "rarity.bonus", color: ["var(--orange)"] }
     };
     Rarity = class extends CardClassifier {
       static name_l10n = "rarity";
@@ -11042,7 +11187,6 @@ var init_subtype = __esm({
     init_catalog();
     init_card_classifier();
     init_type();
-    init_color();
     init_deck_view();
     init_group();
     Subtype = class _Subtype extends CardClassifier {
@@ -11055,11 +11199,11 @@ var init_subtype = __esm({
         "Forest"
       ];
       static SUBTYPE_GROUPS = {
-        "Plains": { icon: "public/icon/white.svg", color: [MTG_COLORS.yellow] },
-        "Island": { icon: "public/icon/blue.svg", color: [MTG_COLORS.blue] },
-        "Swamp": { icon: "public/icon/black.svg", color: [MTG_COLORS.purple] },
-        "Mountain": { icon: "public/icon/red.svg", color: [MTG_COLORS.red] },
-        "Forest": { icon: "public/icon/green.svg", color: [MTG_COLORS.green] }
+        "Plains": { icon: "public/icon/white.svg", color: ["var(--yellow)"] },
+        "Island": { icon: "public/icon/blue.svg", color: ["var(--blue)"] },
+        "Swamp": { icon: "public/icon/black.svg", color: ["var(--purple)"] },
+        "Mountain": { icon: "public/icon/red.svg", color: ["var(--red)"] },
+        "Forest": { icon: "public/icon/green.svg", color: ["var(--green)"] }
       };
       split_by_face = true;
       groups() {
@@ -11257,7 +11401,7 @@ var init_deck_panel = __esm({
     init_xml();
     init_deck_view();
     init_type();
-    init_color2();
+    init_color();
     init_color_identity();
     init_mana_value();
     init_set_classifier();
@@ -11480,6 +11624,78 @@ var init_deck_panel = __esm({
   }
 });
 
+// ui/tooltip.ts
+var Tooltip;
+var init_tooltip = __esm({
+  "ui/tooltip.ts"() {
+    init_xml();
+    init_localisation();
+    Tooltip = class _Tooltip {
+      constructor(target) {
+        this.target = target;
+        target.addEventListener("pointerenter", () => this.open());
+        target.addEventListener("pointerleave", () => this.close());
+        _Tooltip.LAYER.append(this.tooltip);
+      }
+      target;
+      static LAYER = HTML.div({ id: "tooltip-layer" });
+      static OPEN = null;
+      tooltip = HTML.div({ class: ["tooltip", "hidden"] });
+      open() {
+        _Tooltip.close_any();
+        const text = this.target.dataset.tooltip ?? localise(this.target.dataset.l10nTooltip);
+        if (text) {
+          _Tooltip.OPEN = this;
+          this.tooltip.innerText = text;
+          this.tooltip.classList.remove("hidden");
+          this.tooltip.classList.toggle("danger", this.target.classList.contains("danger"));
+          const target_rect = this.target.getBoundingClientRect();
+          const { width, height } = this.tooltip.getBoundingClientRect();
+          delete this.tooltip.style.top;
+          delete this.tooltip.style.bottom;
+          delete this.tooltip.style.left;
+          delete this.tooltip.style.right;
+          if (target_rect.top - height - 4 < 4) {
+            this.tooltip.style.top = `${target_rect.bottom + 4}px`;
+            this.tooltip.classList.add("down");
+          } else {
+            this.tooltip.style.bottom = `${window.innerHeight - target_rect.top + 4}px`;
+            this.tooltip.classList.remove("down");
+          }
+          const left = Math.min(
+            Math.max(
+              target_rect.left + (target_rect.width - width) / 2,
+              4
+            ),
+            window.innerWidth - width - 4
+          );
+          this.tooltip.style.left = `${left}px`;
+          this.tooltip.style.setProperty("--arrow-left", `${target_rect.left + target_rect.width / 2 - left - 4}px`);
+        } else {
+          this.close();
+        }
+      }
+      close() {
+        this.tooltip.classList.add("hidden");
+        _Tooltip.OPEN = null;
+      }
+      static close_any() {
+        this.OPEN?.close();
+      }
+      static initialise() {
+        [
+          "tooltip",
+          "l10n-tooltip"
+        ].forEach((data_key) => {
+          document.querySelectorAll(`[data-${data_key}]`).forEach((element) => {
+            new _Tooltip(element);
+          });
+        });
+      }
+    };
+  }
+});
+
 // ui/initialise-ui.ts
 var initialise_ui_exports = {};
 __export(initialise_ui_exports, {
@@ -11488,11 +11704,13 @@ __export(initialise_ui_exports, {
 function initialise_ui() {
   Search.initialise();
   DeckPanel.initialise();
+  Tooltip.initialise();
 }
 var init_initialise_ui = __esm({
   "ui/initialise-ui.ts"() {
     init_deck_panel();
     init_search();
+    init_tooltip();
   }
 });
 

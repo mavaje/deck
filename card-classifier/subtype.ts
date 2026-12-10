@@ -1,7 +1,6 @@
 import {Catalog} from "../scryfall/catalog";
 import {CardClassifier} from "./card-classifier";
 import {Type} from "./type";
-import {MTG_COLORS} from "../color";
 import {Face} from "../face";
 import {DeckView} from "../ui/deck/deck-view";
 import {Group} from "./group";
@@ -19,11 +18,11 @@ export class Subtype extends CardClassifier {
     ];
 
     static SUBTYPE_GROUPS: Record<string, Partial<Group>> = {
-        'Plains': {icon: 'public/icon/white.svg', color: [MTG_COLORS.yellow]},
-        'Island': {icon: 'public/icon/blue.svg', color: [MTG_COLORS.blue]},
-        'Swamp': {icon: 'public/icon/black.svg', color: [MTG_COLORS.purple]},
-        'Mountain': {icon: 'public/icon/red.svg', color: [MTG_COLORS.red]},
-        'Forest': {icon: 'public/icon/green.svg', color: [MTG_COLORS.green]},
+        'Plains': {icon: 'public/icon/white.svg', color: ['var(--yellow)']},
+        'Island': {icon: 'public/icon/blue.svg', color: ['var(--blue)']},
+        'Swamp': {icon: 'public/icon/black.svg', color: ['var(--purple)']},
+        'Mountain': {icon: 'public/icon/red.svg', color: ['var(--red)']},
+        'Forest': {icon: 'public/icon/green.svg', color: ['var(--green)']},
     };
 
     split_by_face: boolean = true;

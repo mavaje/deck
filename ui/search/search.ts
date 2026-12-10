@@ -99,19 +99,28 @@ export class Search extends Panel {
         return query.to_string();
     }
 
-    static async run(query: string): Promise<void> {
-        query = query
-            .replaceAll(/^\s+|\s+$/g, '')
-            .replaceAll(/\s+/g, ' ');
+    static async run(string_or_query: string | SearchQuery): Promise<void> {
+        let query: SearchQuery;
+        let string: string;
 
-        HTML.input({id: 'search-query', value: query});
-        if (!query) {
+        if (string_or_query instanceof SearchQuery) {
+            query = string_or_query;
+            string = query.to_string();
+        } else {
+            string = string_or_query
+                .replaceAll(/^\s+|\s+$/g, '')
+                .replaceAll(/\s+/g, ' ');
+            query = SearchParser.parse(string);
+        }
+
+        HTML.input({id: 'search-query', value: string});
+        if (!string) {
             this.clear();
             return;
         }
 
-        this.HISTORY.delete(query);
-        this.HISTORY.add(query);
+        this.HISTORY.delete(string);
+        this.HISTORY.add(string);
         this.HISTORY_INDEX = 1;
         HTML.input({
             id: 'search-query',
@@ -156,11 +165,11 @@ export class Search extends Panel {
                 ),
         ));
 
-        this.update_current_query(SearchParser.parse(query));
+        this.update_current_query(query);
 
-        Search.RUNNING_QUERY = query;
-        const card_list = await API.card_search(query);
-        if (Search.RUNNING_QUERY !== query) return;
+        Search.RUNNING_QUERY = string;
+        const card_list = await API.card_search(string);
+        if (Search.RUNNING_QUERY !== string) return;
 
         if (card_list) {
             HTML.div({id: 'search-status'}, `Found ${count_plural(card_list.total_cards, 'card')}`);
@@ -190,9 +199,6 @@ export class Search extends Panel {
     }
 
     private static update_current_query(query: SearchQuery) {
-        console.log(query);
-        console.log(query?.to_string());
-
         this.CURRENT_QUERY = query?.can_filter() ? query : null;
         Deck.CURRENT.forEach(card => {
             DeckView.toggle_card_class(

@@ -40,6 +40,8 @@ export const dw: Localisation = {
     'color.gwub': 'ᚾᚩᚾ᛫ᛒᚪᚱᚪᛋ',
     'color.wubr': 'ᚾᚩᚾ᛫ᚷᚱᛖᛖᚾ',
     'color.wubrg': 'ᚠᛁᚠᛖ᛫ᚳᚩᛚᚩᚱ',
+    'color.gold': 'ᚷᚩᛚᛞ',
+    'color.pink': 'ᛈᛁᚾᚳ',
     'condition': 'ᚳᚩᚾᛞᛁᛏᛁᚩᚾ',
     'cond.nm': 'ᚾᛠᚱ᛫ᛗᛁᚾᛏ',
     'cond.sl': 'ᛋᛚᛁᚷᚻᛏᛚᚣ᛫ᛈᛚᚪᚣᛖᛞ',

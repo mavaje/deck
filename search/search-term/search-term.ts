@@ -11,7 +11,7 @@ export abstract class SearchTerm<T = unknown> extends SearchQuery {
     constructor(
         public value: T,
         public operator: SearchTermOperator = ':',
-        public parity: boolean = true,
+        public negate: boolean = false,
         public key?: string,
     ) {
         super();
@@ -25,6 +25,8 @@ export abstract class SearchTerm<T = unknown> extends SearchQuery {
     }
 
     compare(card_value: T): boolean {
+        if (is_nullish(card_value)) return false;
+
         switch (this.current_operator()) {
             case '=':
                 return card_value === this.value;
@@ -47,7 +49,7 @@ export abstract class SearchTerm<T = unknown> extends SearchQuery {
 
     to_string(): string {
         return [
-            this.parity ? '' : '-',
+            this.negate ? '-' : '',
             this.key,
             this.operator,
             this.value_string(),
@@ -91,7 +93,7 @@ export abstract class SearchTerm<T = unknown> extends SearchQuery {
             ? new (this as any)(
                 value,
                 operator,
-                !negate,
+                negate,
                 key,
             )
             : null;

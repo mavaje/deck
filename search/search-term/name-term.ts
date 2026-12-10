@@ -8,11 +8,11 @@ export class NameTerm extends RegexpTerm {
     constructor(
         public value: string | RegExp,
         public operator: SearchTermOperator = ':',
-        public parity: boolean = true,
+        public negate: boolean = false,
         public key?: string,
         public exact: boolean = false,
     ) {
-        super(value, operator, parity, key);
+        super(value, operator, negate, key);
     }
 
     value_string(): string {
@@ -21,10 +21,10 @@ export class NameTerm extends RegexpTerm {
 
     to_string(): string {
         if (this.exact) {
-            return (this.parity ? '!' : '-!') + this.value_string();
+            return (this.negate ? '-!' : '!') + this.value_string();
         } else {
             return [
-                this.parity ? '' : '-',
+                this.negate ? '-' : '',
                 this.key,
                 this.key && this.operator,
                 this.value_string(),
@@ -33,7 +33,7 @@ export class NameTerm extends RegexpTerm {
     }
 
     filter(card: DeckCard): boolean {
-        return this.parity === Object.keys(card.name_map())
+        return this.negate !== Object.keys(card.name_map())
             .some(name => this.value instanceof RegExp
                 ? this.value.test(name)
                 : this.exact
@@ -47,7 +47,7 @@ export class NameTerm extends RegexpTerm {
         return new NameTerm(
             this.parse_value(match.groups.value),
             undefined,
-            !match.groups.negate,
+            Boolean(match.groups.negate),
             undefined,
             Boolean(match.groups.exact),
         );

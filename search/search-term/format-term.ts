@@ -11,7 +11,7 @@ export class FormatTerm extends SearchTerm<Format> {
     }
 
     filter(card: DeckCard): boolean {
-        return this.parity === card.is_legal(this.value);
+        return this.negate !== card.is_legal(this.value);
     }
 
     value_string(): string {

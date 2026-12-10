@@ -40,6 +40,8 @@ export const ph: Localisation = {
     'color.gwub': '|Fsred.',
     'color.wubr': '|FsREvv.',
     'color.wubrg': '|five,LopgEht.',
+    'color.gold': '|gold.',
+    'color.pink': '|pink.',
     'condition': '|condition.',
     'cond.nm': '|near mint.',
     'cond.sl': '|slightly played.',
