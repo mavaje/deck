@@ -136,9 +136,21 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
         }[this.face?.oracle_id];
         if (colors) return colors;
 
-        return this.face?.colors
-            ? ColorSet.from(this.face.colors)
-            : this.infer_colors();
+        if (this.face?.colors) {
+            return ColorSet.from(this.face.colors);
+        }
+
+        if (this.is_card() && !this.has_main_face() && this.card.card_faces) {
+            let colors = ColorSet.colors.c;
+
+            this.faces().forEach(face => {
+                colors = colors.plus(face.colors());
+            });
+
+            return colors;
+        }
+
+        return this.infer_colors();
     }
 
     color_identity(): ColorSet {
@@ -155,6 +167,7 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
 
     infer_colors(): ColorSet {
         let colors = ColorSet.colors.c;
+
         if (this.face?.mana_cost) {
             COLORS.forEach(color => {
                 if (this.face.mana_cost.includes(color)) {
@@ -162,6 +175,7 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
                 }
             });
         }
+
         return colors;
     }
 
@@ -291,30 +305,41 @@ export class Face<T extends Card | CardFace = Card | CardFace> {
         return false;
     }
 
-    infer_mana_cost(): number {
+    mana_symbols(): string[] {
+        if (!this.face) return [];
+        return [...this.face.mana_cost?.matchAll(/\{(?<symbol>[^}]+)}/g) ?? []]
+            .map(match => match.groups.symbol);
+    }
+
+    all_mana_symbols(): string[] {
+        if (!this.face) return [];
+        return [...(this.face.mana_cost + this.face.oracle_text)?.matchAll(/\{(?<symbol>[^}]+)}/g) ?? []]
+            .map(match => match.groups.symbol);
+    }
+
+    infer_mana_value(): number {
         let mana_value = null;
-        if (this.face?.mana_cost) {
-            for (const match of this.face.mana_cost.matchAll(/\{(?<code>[^}]+)}/g)) {
-                const {code} = match.groups;
-                mana_value ??= 0;
-                mana_value += Number.isNaN(Number.parseFloat(code))
-                    ? {
-                        '½': 0.5,
-                        'HW': 0.5,
-                        'HU': 0.5,
-                        'HB': 0.5,
-                        'HR': 0.5,
-                        'HG': 0.5,
-                        '∞': Infinity,
-                    }[code] ?? 1
-                    : Number.parseFloat(code);
-            }
-        }
+
+        this.mana_symbols().forEach(symbol => {
+            mana_value ??= 0;
+            mana_value += Number.isNaN(Number.parseFloat(symbol))
+                ? {
+                    '½': 0.5,
+                    'HW': 0.5,
+                    'HU': 0.5,
+                    'HB': 0.5,
+                    'HR': 0.5,
+                    'HG': 0.5,
+                    '∞': Infinity,
+                }[symbol] ?? 1
+                : Number.parseFloat(symbol);
+        });
+
         return mana_value;
     }
 
     mana_value(): number {
-        const mv = this.face?.cmc ?? this.infer_mana_cost();
+        const mv = this.face?.cmc ?? this.infer_mana_value();
 
         if (mv !== 0) return mv;
 

@@ -14,15 +14,20 @@ export class Union extends SearchQuery {
     }
 
     can_filter(): boolean {
-        return this.terms.every(term => term.can_filter());
+        return this.terms.some(term => term.can_filter());
     }
 
     filter(card: DeckCard): boolean {
-        return this.terms.some(term => term.filter(card));
+        return this.terms
+            .filter(term => term.can_filter())
+            .some(term => term.filter(card));
     }
 
     to_string(bracket: boolean = false): string {
-        const string = this.terms.map(term => term.to_string()).join(' or ');
+        const string = this.terms
+            .map(term => term.to_string())
+            .filter(Boolean)
+            .join(' or ');
         return bracket && this.terms.length > 1 ? `(${string})` : string;
     }
 }

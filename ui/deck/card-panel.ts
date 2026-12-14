@@ -15,17 +15,11 @@ import {Dropdown} from "../dropdown";
 import {CardEditName} from "../../history/card-edit-name";
 import {DeckDeleteCard} from "../../history/deck-delete-card";
 import {CardEditFields} from "../../history/card-edit-fields";
-import {Intersection} from "../../search/search-term/intersection";
-import {NameTerm} from "../../search/search-term/name-term";
-import {SetTerm} from "../../search/search-term/set-term";
 import {Tag} from "../../designation/tag";
 import {CardEditTags} from "../../history/card-edit-tags";
 import {l10n_value_attributes} from "../../localisation/localisation";
-import {CollectorNumberTerm} from "../../search/search-term/collector-number-term";
-import {LanguageTerm} from "../../search/search-term/language-term";
-import {IncludeTerm} from "../../search/search-term/include-term";
-import {UniqueTerm} from "../../search/search-term/unique-term";
 import {format_collector_number} from "../../text";
+import {Query} from "../../search/query";
 
 export class CardPanel extends Panel {
     static id: string = 'card-panel';
@@ -321,36 +315,33 @@ export class CardPanel extends Panel {
     static async language_search(card: DeckCard): Promise<Record<string, boolean>> {
         if (!card.name) return null;
 
-        const query = new Intersection();
+        const query = new Query();
 
         if (card.name && !(card.set && card.collector_number)) {
             const name = card.card_name({name_key: 'name'});
             if (card.card) {
-                query.terms.push(new NameTerm(
+                query.name(
                     name.replace(/^(.+) \/\/ \1$/, '$1'),
-                    undefined,
-                    undefined,
-                    undefined,
                     true,
-                ));
+                );
             } else {
                 name.split(/\s+/g).forEach(word => {
-                    query.terms.push(new NameTerm(word));
+                    query.name(word);
                 });
             }
         }
 
         if (card.set) {
-            query.terms.push(SetTerm.from_string(card.set));
+            query.set(card.set);
 
             if (card.collector_number) {
-                query.terms.push(CollectorNumberTerm.from_string(card.collector_number));
+                query.collector_number(card.collector_number);
             }
         }
 
-        query.terms.push(LanguageTerm.any());
-        query.terms.push(IncludeTerm.extras());
-        query.terms.push(UniqueTerm.prints());
+        query.any_language();
+        query.include('extras');
+        query.unique('prints');
 
         const card_list = await API.card_search(query.to_string());
         if (!card_list) return null;

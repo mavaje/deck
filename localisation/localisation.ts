@@ -70,11 +70,18 @@ export function l10n_attributes(key: LocalisationKey) {
     };
 }
 
-export function set_l10n(element: HTMLElement, key: LocalisationKey) {
+export function set_l10n(element: HTMLElement, key: LocalisationKey, fallback: string = '') {
     const value = localise(key);
     const lang = Language.detect_font(value);
-    element.innerText = value;
-    element.dataset.l10n = key;
+
+    if (value) {
+        element.innerText = value;
+        element.dataset.l10n = key;
+    } else {
+        element.innerText = fallback;
+        delete element.dataset.l10n;
+    }
+
     if (lang) {
         element.setAttribute('lang', lang.code());
     } else {
@@ -92,11 +99,18 @@ export function l10n_value_attributes(key: LocalisationKey) {
     };
 }
 
-export function set_l10n_value(input: HTMLInputElement, key: LocalisationKey) {
+export function set_l10n_value(input: HTMLInputElement, key: LocalisationKey, fallback: string = '') {
     const value = localise(key);
     const lang = Language.detect_font(value);
-    input.value = value;
-    input.dataset.l10nValue = key;
+
+    if (value) {
+        input.value = value;
+        input.dataset.l10nValue = key;
+    } else {
+        input.value = fallback;
+        delete input.dataset.l10nValue;
+    }
+
     if (lang) {
         input.setAttribute('lang', lang.code());
     } else {
@@ -114,11 +128,18 @@ export function l10n_placeholder_attributes(key: LocalisationKey) {
     };
 }
 
-export function set_l10n_placeholder(input: HTMLInputElement, key: LocalisationKey) {
+export function set_l10n_placeholder(input: HTMLInputElement, key: LocalisationKey, fallback: string = '') {
     const value = localise(key);
     const lang = Language.detect_font(value);
-    input.value = value;
-    input.dataset.l10nPlaceholder = key;
+
+    if (value) {
+        input.value = value;
+        input.dataset.l10nPlaceholder = key;
+    } else {
+        input.value = fallback;
+        delete input.dataset.l10nPlaceholder;
+    }
+
     if (lang) {
         input.setAttribute('placeholder-lang', lang.code());
     } else {

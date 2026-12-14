@@ -100,7 +100,7 @@ export abstract class SearchTerm<T = unknown> extends SearchQuery {
     }
 
     static parse_value(value: string): any {
-        return null;
+        return value;
     }
 
     static strip_quotes(string: string): string {

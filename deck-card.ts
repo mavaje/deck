@@ -15,21 +15,9 @@ import {DeckView} from "./ui/deck/deck-view";
 import {CardPanel} from "./ui/deck/card-panel";
 import {Game} from "./game";
 import {Catalog} from "./scryfall/catalog";
-import {Intersection} from "./search/search-term/intersection";
-import {PowerTerm} from "./search/search-term/power-term";
-import {ToughnessTerm} from "./search/search-term/toughness-term";
-import {SetTerm} from "./search/search-term/set-term";
-import {LanguageTerm} from "./search/search-term/language-term";
-import {TypeTerm} from "./search/search-term/type-term";
 import {ColorSet} from "./color-set";
-import {NameTerm} from "./search/search-term/name-term";
-import {OracleTerm} from "./search/search-term/oracle-term";
-import {Union} from "./search/search-term/union";
-import {ColorTerm} from "./search/search-term/color-term";
 import {is_nullish} from "./value";
-import {OracleIdTerm} from "./search/search-term/oracle-id-term";
-import {UniqueTerm} from "./search/search-term/unique-term";
-import {IncludeTerm} from "./search/search-term/include-term";
+import {Query} from "./search/query";
 
 export type JSONCard = {
     qty: number;
@@ -392,11 +380,11 @@ export class DeckCard extends Face {
         if (!query) return null;
 
         if (this.set) {
-            query.terms.push(new SetTerm([this.set]));
+            query.set(this.set);
         }
 
         if (this.language.include_in_search) {
-            query.terms.push(new LanguageTerm(this.language));
+            query.language(this.language);
         }
 
         let cards = await API.card_search(query.to_string());
@@ -657,6 +645,7 @@ export class DeckCard extends Face {
 
     can_command(format: Format): boolean {
         return (format.has_commander && this.can_be_commander())
+            || (format.has_duel_commander && this.can_be_duel_commander())
             || (format.has_brawler && this.can_be_brawler())
             || (format.has_oathbreaker && this.can_be_oathbreaker());
     }
@@ -665,6 +654,12 @@ export class DeckCard extends Face {
         const card = this.front_face();
         return Boolean(card.is_type('Legendary') && card.power() && card.toughness())
             || /~ can be your commander\./.test(this.oracle());
+    }
+
+    can_be_duel_commander(): boolean {
+        const card = this.front_face();
+        return this.can_be_commander()
+            || card.is_type('Legendary', 'Spacecraft');
     }
 
     can_be_brawler(): boolean {
@@ -821,12 +816,12 @@ export class DeckCard extends Face {
         return /\btoken\b|[\dx*+-]+\/[\dx*+-]+/i.test(this.name);
     }
 
-    token_query(): Intersection {
+    token_query(): Query {
         if (!this.has_token_name()) {
             return null;
         }
 
-        const query = new Intersection();
+        const query = new Query();
 
         const [qualifiers, abilities] = this.name
             .split(/\s+\/+\s+/)[0]
@@ -854,8 +849,8 @@ export class DeckCard extends Face {
                 const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
                 if (token_match) {
                     const {power, toughness} = token_match.groups;
-                    query.terms.push(PowerTerm.from_string(power));
-                    query.terms.push(ToughnessTerm.from_string(toughness));
+                    query.power(power);
+                    query.toughness(toughness);
                     return;
                 }
 
@@ -864,7 +859,7 @@ export class DeckCard extends Face {
                     Catalog.card_types,
                 ].some(catalog => catalog.has(word.toLowerCase()))) {
                     if (!/^hero$/i.test(word)) {
-                        query.terms.push(new TypeTerm(word));
+                        query.type(word);
                         return;
                     }
                 }
@@ -878,43 +873,40 @@ export class DeckCard extends Face {
                     Catalog.planeswalker_types,
                 ].some(catalog => catalog.has(word.toLowerCase()))) {
                     if (!(/^gold$/i.test(word) && /\bdragon\b/i.test(this.name))) {
-                        query.terms.push(new Union([
-                            new TypeTerm(word),
-                            NameTerm.from_string(word),
-                        ]));
+                        query.or(q => q
+                            .type(word)
+                            .name(word));
                         return;
                     }
                 }
 
                 const color = ColorSet.from_name(word);
                 if (color) {
-                    query.terms.push(new ColorTerm(color, color.size === 0
-                        ? '='
-                        : '>='));
+                    query.color(color.size === 0 ? '=' : '>=', color);
                     return;
                 }
 
                 if (i > 0) {
                     if (!/".+"/.test(word)) {
-                        query.terms.push(OracleTerm.from_string(word));
+                        query.oracle_text(word);
                     }
                     return;
                 }
 
                 if (/[a-z]/i.test(word)) {
-                    query.terms.push(NameTerm.from_string(word));
+                    query.name(word);
                 }
             });
         });
 
         if (!has_token_filter) {
-            query.terms.push(new TypeTerm('Token'));
+            query.type('Token');
         }
 
         return query;
     }
 
-    print_query(): Intersection {
+    print_query(): Query {
         if (!this.name) return null;
 
         let query = this.card
@@ -922,27 +914,24 @@ export class DeckCard extends Face {
             : this.token_query();
 
         if (!query) {
-            query = new Intersection();
+            query = new Query();
 
-            query.terms.push(new NameTerm(
+            query.name(
                 this.unique_names({name_key: 'name'}).join(' // '),
-                ':',
-                false,
-                null,
                 !is_nullish(this.card),
-            ));
+            );
 
             this.display_face().oracle_ids().forEach(id => {
-                query.terms.push(new OracleIdTerm(id));
+                query.oracle_id(id);
             });
         }
 
         if (this.language.include_in_search) {
-            query.terms.push(new LanguageTerm(this.language));
+            query.language(this.language);
         }
 
-        query.terms.push(UniqueTerm.prints());
-        query.terms.push(IncludeTerm.extras());
+        query.include('extras');
+        query.unique('prints');
 
         return query;
     }

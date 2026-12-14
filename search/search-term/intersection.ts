@@ -14,14 +14,19 @@ export class Intersection extends SearchQuery {
     }
 
     can_filter(): boolean {
-        return this.terms.every(term => term.can_filter());
+        return this.terms.some(term => term.can_filter());
     }
 
     filter(card: DeckCard): boolean {
-        return this.terms.every(term => term.filter(card));
+        return this.terms
+            .filter(term => term.can_filter())
+            .every(term => term.filter(card));
     }
 
     to_string(): string {
-        return this.terms.map(term => term.to_string(true)).join(' ');
+        return this.terms
+            .map(term => term.to_string(true))
+            .filter(Boolean)
+            .join(' ');
     }
 }

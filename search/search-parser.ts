@@ -18,6 +18,8 @@ import {CollectorNumberTerm} from "./search-term/collector-number-term";
 import {IncludeTerm} from "./search-term/include-term";
 import {UniqueTerm} from "./search-term/unique-term";
 import {OracleIdTerm} from "./search-term/oracle-id-term";
+import {IsTerm} from "./search-term/is-term";
+import {NotTerm} from "./search-term/not-term";
 
 export class SearchParser {
 
@@ -88,6 +90,8 @@ export class SearchParser {
             SetTerm,
             ToughnessTerm,
             TypeTerm,
+            IsTerm,
+            NotTerm,
             UniqueTerm,
             UnknownTerm,
         ]) {

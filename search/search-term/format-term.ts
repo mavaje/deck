@@ -17,4 +17,10 @@ export class FormatTerm extends SearchTerm<Format> {
     value_string(): string {
         return `${this.value.code().replaceAll(/_/g, '')}`;
     }
+
+    to_string(): string {
+        return this.value.has_scryfall_legality
+            ? super.to_string()
+            : null;
+    }
 }

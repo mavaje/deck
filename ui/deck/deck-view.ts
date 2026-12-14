@@ -34,6 +34,13 @@ export class DeckView {
 
         DeckView.card_views = new WeakMap();
 
+        HTML.span({
+            id: 'deck-count',
+        }, [
+            deck.count(),
+            deck.format && HTML.span({id: 'format-count'}, deck.format.min_cards()),
+        ]);
+
         const show_zones = this.BY_ZONE
             && deck.some(card => !card.zone.is_default());
 

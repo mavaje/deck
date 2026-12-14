@@ -6,6 +6,8 @@ export const COLORS: Color[] = ['W', 'U', 'B', 'R', 'G'];
 
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'mythic' | 'special' | 'bonus';
 
+export type Game = 'paper' | 'arena' | 'mtgo';
+
 export type Legality = 'legal' | 'not_legal' | 'restricted' | 'banned';
 
 export type Finish = 'foil' | 'nonfoil' | 'etched';
@@ -191,7 +193,7 @@ export interface Card extends SFObject<'card'> {
     frame_effects?: string[];
     frame: string;
     full_art: boolean;
-    games: string[];
+    games: Game[];
     highres_image: boolean;
     illustration_id?: string;
     image_status: string;

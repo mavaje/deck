@@ -147,6 +147,8 @@ export class Dropdown<T = any> {
             set_l10n_value(this.input, option.l10n_iv);
         } else {
             this.input.value = option.input_value;
+            delete this.input.dataset.l10nValue;
+            this.input.removeAttribute('lang');
         }
 
         this.options.forEach(option => option.update());

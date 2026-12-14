@@ -1061,6 +1061,8 @@ var init_english = __esm({
       "format.premodern": "Premodern",
       "format.predh": "PreDH",
       "format.tlr": "Tiny Leaders: Reborn",
+      "format.kitchen_table": "Kitchen Table",
+      "format.kitchen_commander": "Kitchen Commander",
       "game": "Game",
       "game.paper": "Paper",
       "game.mtgo": "Magic Online",
@@ -1165,7 +1167,7 @@ var init_english = __esm({
       "price.usd": "Price - USD",
       "price.eur": "Price - EUR",
       "price.tix": "Price - TIX",
-      "print": "Print",
+      "print": "Printing",
       "print.find": "Find Printings",
       "print.clear": "Reset Printing",
       "quantity": "Quantity",
@@ -4942,7 +4944,7 @@ var init_phyrexian = __esm({
       "price.usd": "|price,usd.",
       "price.eur": "|price,eur.",
       "price.tix": "|price,tix.",
-      "print": "|print.",
+      "print": "|printing.",
       "print.find": "|printings,find.",
       "print.clear": "|print,reset.",
       "quantity": "|eLFrZ.",
@@ -5414,7 +5416,7 @@ var init_dwarvish = __esm({
       "price.usd": "\u16C8\u16B1\u16C1\u16B3\u16D6\u16EB\u16A2\u16CB\u16DE",
       "price.eur": "\u16C8\u16B1\u16C1\u16B3\u16D6\u16EB\u16D6\u16A2\u16B1",
       "price.tix": "\u16C8\u16B1\u16C1\u16B3\u16D6\u16EB\u16CF\u16C1\u16C9",
-      "print": "\u16C8\u16B1\u16C1\u16BE\u16CF",
+      "print": "\u16C8\u16B1\u16C1\u16BE\u16CF\u16C1\u16DD",
       "print.find": "\u16A0\u16C1\u16BE\u16DE\u16EB\u16C8\u16B1\u16C1\u16BE\u16CF\u16C1\u16DD\u16CB",
       "print.clear": "\u16B1\u16D6\u16CB\u16D6\u16CF\u16EB\u16C8\u16B1\u16C1\u16BE\u16CF\u16C1\u16DD",
       "quantity": "\u16B3\u16B9\u16AA\u16BE\u16CF\u16C1\u16CF\u16A3",
@@ -5746,11 +5748,16 @@ function l10n_value_attributes(key) {
     lang: Language.detect_font(value)?.code()
   };
 }
-function set_l10n_value(input, key) {
+function set_l10n_value(input, key, fallback = "") {
   const value = localise(key);
   const lang = Language.detect_font(value);
-  input.value = value;
-  input.dataset.l10nValue = key;
+  if (value) {
+    input.value = value;
+    input.dataset.l10nValue = key;
+  } else {
+    input.value = fallback;
+    delete input.dataset.l10nValue;
+  }
   if (lang) {
     input.setAttribute("lang", lang.code());
   } else {
@@ -6129,7 +6136,17 @@ var init_face = __esm({
           "d82528ac-88f7-4c38-9b1c-c33e6faea532": ColorSet.colors.pink
         }[this.face?.oracle_id];
         if (colors) return colors;
-        return this.face?.colors ? ColorSet.from(this.face.colors) : this.infer_colors();
+        if (this.face?.colors) {
+          return ColorSet.from(this.face.colors);
+        }
+        if (this.is_card() && !this.has_main_face() && this.card.card_faces) {
+          let colors2 = ColorSet.colors.c;
+          this.faces().forEach((face) => {
+            colors2 = colors2.plus(face.colors());
+          });
+          return colors2;
+        }
+        return this.infer_colors();
       }
       color_identity() {
         return this.card ? ColorSet.from(this.card.color_identity) : null;
@@ -6239,27 +6256,32 @@ var init_face = __esm({
         if (!this.card.type_line.includes("Token")) return !this.is_layout("split");
         return false;
       }
-      infer_mana_cost() {
+      mana_symbols() {
+        if (!this.face) return [];
+        return [...this.face.mana_cost?.matchAll(/\{(?<symbol>[^}]+)}/g) ?? []].map((match) => match.groups.symbol);
+      }
+      all_mana_symbols() {
+        if (!this.face) return [];
+        return [...(this.face.mana_cost + this.face.oracle_text)?.matchAll(/\{(?<symbol>[^}]+)}/g) ?? []].map((match) => match.groups.symbol);
+      }
+      infer_mana_value() {
         let mana_value = null;
-        if (this.face?.mana_cost) {
-          for (const match of this.face.mana_cost.matchAll(/\{(?<code>[^}]+)}/g)) {
-            const { code } = match.groups;
-            mana_value ??= 0;
-            mana_value += Number.isNaN(Number.parseFloat(code)) ? {
-              "\xBD": 0.5,
-              "HW": 0.5,
-              "HU": 0.5,
-              "HB": 0.5,
-              "HR": 0.5,
-              "HG": 0.5,
-              "\u221E": Infinity
-            }[code] ?? 1 : Number.parseFloat(code);
-          }
-        }
+        this.mana_symbols().forEach((symbol) => {
+          mana_value ??= 0;
+          mana_value += Number.isNaN(Number.parseFloat(symbol)) ? {
+            "\xBD": 0.5,
+            "HW": 0.5,
+            "HU": 0.5,
+            "HB": 0.5,
+            "HR": 0.5,
+            "HG": 0.5,
+            "\u221E": Infinity
+          }[symbol] ?? 1 : Number.parseFloat(symbol);
+        });
         return mana_value;
       }
       mana_value() {
-        const mv = this.face?.cmc ?? this.infer_mana_cost();
+        const mv = this.face?.cmc ?? this.infer_mana_value();
         if (mv !== 0) return mv;
         if (this.is_any_card_type(
           "Boss",
@@ -7079,13 +7101,13 @@ var init_intersection = __esm({
         return terms.length > 1 ? new _Intersection(terms.flatMap((term) => term instanceof _Intersection ? term.terms : [term])) : terms[0] ?? null;
       }
       can_filter() {
-        return this.terms.every((term) => term.can_filter());
+        return this.terms.some((term) => term.can_filter());
       }
       filter(card) {
-        return this.terms.every((term) => term.filter(card));
+        return this.terms.filter((term) => term.can_filter()).every((term) => term.filter(card));
       }
       to_string() {
-        return this.terms.map((term) => term.to_string(true)).join(" ");
+        return this.terms.map((term) => term.to_string(true)).filter(Boolean).join(" ");
       }
     };
   }
@@ -7107,16 +7129,34 @@ var init_union = __esm({
         return terms.length > 1 ? new _Union(terms.flatMap((term) => term instanceof _Union ? term.terms : [term])) : terms[0] ?? null;
       }
       can_filter() {
-        return this.terms.every((term) => term.can_filter());
+        return this.terms.some((term) => term.can_filter());
       }
       filter(card) {
-        return this.terms.some((term) => term.filter(card));
+        return this.terms.filter((term) => term.can_filter()).some((term) => term.filter(card));
       }
       to_string(bracket = false) {
-        const string = this.terms.map((term) => term.to_string()).join(" or ");
+        const string = this.terms.map((term) => term.to_string()).filter(Boolean).join(" or ");
         return bracket && this.terms.length > 1 ? `(${string})` : string;
       }
     };
+  }
+});
+
+// range.ts
+function exactly(n) {
+  return n;
+}
+function at_least(n) {
+  return [n, Infinity];
+}
+function range_min(range) {
+  return (Array.isArray(range) ? range[0] : range) ?? 0;
+}
+function range_max(range) {
+  return (Array.isArray(range) ? range[1] : range) ?? Infinity;
+}
+var init_range = __esm({
+  "range.ts"() {
   }
 });
 
@@ -7125,47 +7165,52 @@ var Format;
 var init_format = __esm({
   "format.ts"() {
     init_designation();
+    init_range();
     Format = class _Format extends Designation {
       static prefix = "format";
-      static standard = new _Format("Standard");
-      static future = new _Format("Future Standard", { codes: ["future"] });
-      static historic = new _Format("Historic");
-      static timeless = new _Format("Timeless");
-      static gladiator = new _Format("Gladiator", { cards: 100, sideboard_limit: 0, copy_limit: 1 });
-      static pioneer = new _Format("Pioneer");
-      static modern = new _Format("Modern");
-      static legacy = new _Format("Legacy");
-      static pauper = new _Format("Pauper");
-      static vintage = new _Format("Vintage");
-      static penny = new _Format("Penny Dreadful", { codes: ["penny"] });
-      static commander = new _Format("Commander (EDH)", { codes: ["commander"], cards: 100, sideboard_limit: 0, copy_limit: 1, has_commander: true });
-      static oathbreaker = new _Format("Oathbreaker", { cards: 60, sideboard_limit: 0, copy_limit: 1, has_oathbreaker: true, has_signature_spell: true });
-      static standard_brawl = new _Format("Standard Brawl", { cards: 60, sideboard_limit: 0, copy_limit: 1, has_brawler: true });
-      static brawl = new _Format("Brawl", { cards: 100, sideboard_limit: 0, copy_limit: 1, has_brawler: true });
-      static competitive_brawl = new _Format("Competitive Brawl", { cards: 100, sideboard_limit: 0, copy_limit: 1, has_brawler: true });
-      static alchemy = new _Format("Alchemy");
-      static pauper_commander = new _Format("Pauper Commander", { cards: 100, sideboard_limit: 0, copy_limit: 1, has_commander: true });
-      static duel = new _Format("Duel Commander", { codes: ["duel"] });
-      static oldschool = new _Format("Old School 93/94", { codes: ["oldschool"] });
-      static premodern = new _Format("Premodern");
-      static predh = new _Format("PreDH", { cards: 100, sideboard_limit: 0, copy_limit: 1, has_commander: true });
-      static tlr = new _Format("Tiny Leaders: Reborn", { codes: ["tlr"] });
-      cards = [60, Infinity];
-      sideboard_limit = 15;
-      copy_limit = 4;
+      static standard = new _Format("standard", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static future = new _Format("future", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static historic = new _Format("historic", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static timeless = new _Format("timeless", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static gladiator = new _Format("gladiator", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1 });
+      static pioneer = new _Format("pioneer", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static modern = new _Format("modern", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static legacy = new _Format("legacy", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static pauper = new _Format("pauper", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static vintage = new _Format("vintage", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static penny = new _Format("penny", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static commander = new _Format("commander", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1, has_commander: true });
+      static oathbreaker = new _Format("oathbreaker", { cards: exactly(60), sideboard_limit: 0, copy_limit: 1, has_oathbreaker: true, has_signature_spell: true });
+      static standard_brawl = new _Format("standard_brawl", { cards: exactly(60), sideboard_limit: 0, copy_limit: 1, has_brawler: true });
+      static brawl = new _Format("brawl", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1, has_brawler: true });
+      static competitive_brawl = new _Format("competitive_brawl", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1, has_brawler: true });
+      static alchemy = new _Format("alchemy", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static pauper_commander = new _Format("pauper_commander", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1, has_commander: true });
+      static duel = new _Format("duel", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4, has_duel_commander: true });
+      static oldschool = new _Format("oldschool", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static premodern = new _Format("premodern", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static predh = new _Format("predh", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1, has_commander: true });
+      static tlr = new _Format("tlr", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static kitchen_table = new _Format("kitchen_table", { cards: at_least(60), copy_limit: 4, has_scryfall_legality: false });
+      static kitchen_commander = new _Format("kitchen_commander", { cards: exactly(100), copy_limit: 1, has_commander: true, has_scryfall_legality: false });
+      cards;
+      sideboard_limit = Infinity;
+      copy_limit;
       has_commander = false;
+      has_duel_commander = false;
       has_brawler = false;
       has_oathbreaker = false;
       has_signature_spell = false;
-      constructor(name, format = {}) {
-        super(name, format.codes ?? [name.toLowerCase().replaceAll(/\s/g, "_")]);
+      has_scryfall_legality = true;
+      constructor(code, format = {}) {
+        super(code);
         Object.assign(this, format);
       }
       min_cards() {
-        return (Array.isArray(this.cards) ? this.cards[0] : this.cards) ?? 0;
+        return range_min(this.cards);
       }
       max_cards() {
-        return (Array.isArray(this.cards) ? this.cards[1] : this.cards) ?? Infinity;
+        return range_max(this.cards);
       }
       has_command_zone() {
         return this.has_commander || this.has_brawler || this.has_oathbreaker;
@@ -7254,7 +7299,7 @@ var init_search_term = __esm({
         ) : null;
       }
       static parse_value(value) {
-        return null;
+        return value;
       }
       static strip_quotes(string) {
         const string_match = string.match(/^"(.+)"$/) ?? string.match(/^'(.+)'$/) ?? string.match(/^`(.+)`$/);
@@ -7282,6 +7327,9 @@ var init_format_term = __esm({
       value_string() {
         return `${this.value.code().replaceAll(/_/g, "")}`;
       }
+      to_string() {
+        return this.value.has_scryfall_legality ? super.to_string() : null;
+      }
     };
   }
 });
@@ -7298,6 +7346,9 @@ var init_game = __esm({
       static arena = new _Game("Arena");
       constructor(name, codes = [name.toLowerCase().replaceAll(/\s/g, "")]) {
         super(name, codes);
+      }
+      code() {
+        return super.code();
       }
     };
   }
@@ -7656,12 +7707,9 @@ var IncludeTerm;
 var init_include_term = __esm({
   "search/search-term/include-term.ts"() {
     init_search_term();
-    IncludeTerm = class _IncludeTerm extends SearchTerm {
+    IncludeTerm = class extends SearchTerm {
       static keys = ["include"];
       static operators = [":"];
-      static extras() {
-        return new _IncludeTerm("extras");
-      }
       static parse_value(value) {
         return "extras";
       }
@@ -7677,18 +7725,9 @@ var UniqueTerm;
 var init_unique_term = __esm({
   "search/search-term/unique-term.ts"() {
     init_search_term();
-    UniqueTerm = class _UniqueTerm extends SearchTerm {
+    UniqueTerm = class extends SearchTerm {
       static keys = ["unique"];
       static operators = [":"];
-      static cards() {
-        return new _UniqueTerm("cards");
-      }
-      static prints() {
-        return new _UniqueTerm("prints");
-      }
-      static art() {
-        return new _UniqueTerm("art");
-      }
       static parse_value(value) {
         return value;
       }
@@ -7717,6 +7756,69 @@ var init_oracle_id_term = __esm({
   }
 });
 
+// search/search-term/is-term.ts
+var IS_MAP, IsTerm;
+var init_is_term = __esm({
+  "search/search-term/is-term.ts"() {
+    init_search_term();
+    IS_MAP = {
+      bear: (card) => card.all_faces().some((face) => face.mana_value() === 2 && face.power() === "2" && face.toughness() === "2"),
+      hybrid: (card) => card.all_faces().some((face) => face.all_mana_symbols().some((symbol) => /[WUBRG]\/[WUBRG]/.test(symbol))),
+      phyrexian: (card) => card.all_faces().some((face) => face.all_mana_symbols().some((symbol) => /[WUBRG]\/P/.test(symbol))),
+      split: (card) => card.is_layout("split"),
+      flip: (card) => card.is_layout("flip"),
+      transform: (card) => card.is_layout("transform"),
+      leveler: (card) => card.is_layout("leveler"),
+      // dfc:
+      mdfc: (card) => card.is_layout("modal_dfc"),
+      meld: (card) => card.is_layout("meld"),
+      // meldpart:
+      // meldresult:
+      commander: (card) => card.can_be_commander(),
+      duelcommander: (card) => card.can_be_duel_commander(),
+      brawler: (card) => card.can_be_brawler(),
+      oathbreaker: (card) => card.can_be_oathbreaker(),
+      companion: (card) => card.has_keyword("Companion"),
+      partner: (card) => card.has_keyword("Partner"),
+      gamechanger: (card) => card.card?.game_changer,
+      reserved: (card) => card.card?.reserved,
+      foil: (card) => card.card?.finishes?.includes("foil"),
+      nonfoil: (card) => card.card?.finishes?.includes("nonfoil"),
+      etched: (card) => card.card?.finishes?.includes("etched"),
+      glossy: (card) => card.card?.promo_types?.includes("glossy"),
+      digital: (card) => !card.card?.games?.includes("paper"),
+      alchemy: (card) => card.card?.set_type === "alchemy"
+    };
+    IsTerm = class extends SearchTerm {
+      static keys = ["is"];
+      static operators = [":", "="];
+      static parse_value(value) {
+        return value;
+      }
+      can_filter() {
+        return this.value in IS_MAP;
+      }
+      filter(card) {
+        return this.negate !== IS_MAP[this.value](card);
+      }
+    };
+  }
+});
+
+// search/search-term/not-term.ts
+var NotTerm;
+var init_not_term = __esm({
+  "search/search-term/not-term.ts"() {
+    init_is_term();
+    NotTerm = class extends IsTerm {
+      static keys = ["not"];
+      filter(card) {
+        return !super.filter(card);
+      }
+    };
+  }
+});
+
 // search/search-parser.ts
 var SearchParser;
 var init_search_parser = __esm({
@@ -7740,6 +7842,8 @@ var init_search_parser = __esm({
     init_include_term();
     init_unique_term();
     init_oracle_id_term();
+    init_is_term();
+    init_not_term();
     SearchParser = class _SearchParser {
       static parse(query) {
         const tokens = _SearchParser.tokenise(query);
@@ -7797,6 +7901,8 @@ var init_search_parser = __esm({
           SetTerm,
           ToughnessTerm,
           TypeTerm,
+          IsTerm,
+          NotTerm,
           UniqueTerm,
           UnknownTerm
         ]) {
@@ -7804,6 +7910,180 @@ var init_search_parser = __esm({
           if (search_term) return search_term;
         }
         return NameTerm.parse_naked(term);
+      }
+    };
+  }
+});
+
+// search/query.ts
+var Query;
+var init_query = __esm({
+  "search/query.ts"() {
+    init_intersection();
+    init_collector_number_term();
+    init_color_term();
+    init_color_identity_term();
+    init_format_term();
+    init_game_term();
+    init_language_term();
+    init_name_term();
+    init_oracle_id_term();
+    init_oracle_term();
+    init_power_term();
+    init_toughness_term();
+    init_set_term();
+    init_type_term();
+    init_include_term();
+    init_unique_term();
+    init_value();
+    init_union();
+    Query = class _Query {
+      constructor(query = new Intersection()) {
+        this.query = query;
+      }
+      query;
+      negate_next = false;
+      or(callback) {
+        const union = new _Query(new Union());
+        callback(union);
+        this.query.terms.push(union.query);
+        return this;
+      }
+      get not() {
+        this.negate_next = true;
+        return this;
+      }
+      consume_negate() {
+        const negated = this.negate_next;
+        this.negate_next = false;
+        return negated;
+      }
+      add_term(term_class, operator_value, ...args) {
+        let [
+          operator,
+          value
+        ] = {
+          1: [void 0, operator_value[0]],
+          2: operator_value
+        }[operator_value.length];
+        if (typeof value === "string") {
+          value = term_class.parse_value(value);
+        }
+        const negate = this.consume_negate();
+        if (!is_nullish(value)) {
+          this.query.terms.push(new term_class(
+            value,
+            operator,
+            negate,
+            void 0,
+            ...args
+          ));
+        }
+        return this;
+      }
+      collector_number(...args) {
+        return this.add_term(
+          CollectorNumberTerm,
+          args
+        );
+      }
+      color(...args) {
+        return this.add_term(
+          ColorTerm,
+          args
+        );
+      }
+      color_identity(...args) {
+        return this.add_term(
+          ColorIdentityTerm,
+          args
+        );
+      }
+      format(format) {
+        return this.add_term(
+          FormatTerm,
+          [format]
+        );
+      }
+      game(game) {
+        return this.add_term(
+          GameTerm,
+          [game]
+        );
+      }
+      any_language() {
+        this.query.terms.push(new LanguageTerm(null));
+        return this;
+      }
+      language(language) {
+        return this.add_term(
+          LanguageTerm,
+          [language]
+        );
+      }
+      name(name, exact = false) {
+        return this.add_term(
+          NameTerm,
+          [name],
+          exact
+        );
+      }
+      oracle_id(oracle_id) {
+        return this.add_term(
+          OracleIdTerm,
+          [oracle_id]
+        );
+      }
+      oracle_text(text) {
+        return this.add_term(
+          OracleTerm,
+          [text]
+        );
+      }
+      power(...args) {
+        return this.add_term(
+          PowerTerm,
+          args
+        );
+      }
+      toughness(...args) {
+        return this.add_term(
+          ToughnessTerm,
+          args
+        );
+      }
+      set(...sets) {
+        return this.add_term(
+          SetTerm,
+          [sets]
+        );
+      }
+      type(type) {
+        return this.add_term(
+          TypeTerm,
+          [type]
+        );
+      }
+      include(include) {
+        return this.add_term(
+          IncludeTerm,
+          [include]
+        );
+      }
+      unique(unique) {
+        return this.add_term(
+          UniqueTerm,
+          [unique]
+        );
+      }
+      can_filter() {
+        return this.query.can_filter();
+      }
+      filter(card) {
+        return this.query.filter(card);
+      }
+      to_string() {
+        return this.query.to_string();
       }
     };
   }
@@ -7823,11 +8103,8 @@ var init_search = __esm({
     init_deck_add_card();
     init_search_parser();
     init_deck_view();
-    init_intersection();
-    init_format_term();
-    init_game_term();
-    init_color_identity_term();
     init_search_query();
+    init_query();
     Search = class _Search extends Panel {
       static id = "search-results";
       static HISTORY = /* @__PURE__ */ new Set();
@@ -7882,18 +8159,7 @@ var init_search = __esm({
         super.close();
       }
       static default_query() {
-        const query = new Intersection();
-        if (Deck.CURRENT.format) {
-          query.terms.push(new FormatTerm(Deck.CURRENT.format));
-        }
-        if (Deck.CURRENT.game) {
-          query.terms.push(new GameTerm(Deck.CURRENT.game));
-        }
-        const color_id = Deck.CURRENT.color_identity();
-        if (color_id) {
-          query.terms.push(new ColorIdentityTerm(color_id));
-        }
-        return query.to_string();
+        return new Query().format(Deck.CURRENT.format).game(Deck.CURRENT.game).color_identity(Deck.CURRENT.color_identity()).to_string();
       }
       static async run(string_or_query) {
         let query;
@@ -8437,6 +8703,8 @@ var init_dropdown = __esm({
           set_l10n_value(this.input, option.l10n_iv);
         } else {
           this.input.value = option.input_value;
+          delete this.input.dataset.l10nValue;
+          this.input.removeAttribute("lang");
         }
         this.options.forEach((option2) => option2.update());
         if (submit || this.sync_on_focus) {
@@ -8634,17 +8902,11 @@ var init_card_panel = __esm({
     init_card_edit_name();
     init_deck_delete_card();
     init_card_edit_fields();
-    init_intersection();
-    init_name_term();
-    init_set_term();
     init_tag();
     init_card_edit_tags();
     init_localisation();
-    init_collector_number_term();
-    init_language_term();
-    init_include_term();
-    init_unique_term();
     init_text();
+    init_query();
     CardPanel = class _CardPanel extends Panel {
       static id = "card-panel";
       static SELECTED = null;
@@ -8893,32 +9155,29 @@ var init_card_panel = __esm({
       }
       static async language_search(card) {
         if (!card.name) return null;
-        const query = new Intersection();
+        const query = new Query();
         if (card.name && !(card.set && card.collector_number)) {
           const name = card.card_name({ name_key: "name" });
           if (card.card) {
-            query.terms.push(new NameTerm(
+            query.name(
               name.replace(/^(.+) \/\/ \1$/, "$1"),
-              void 0,
-              void 0,
-              void 0,
               true
-            ));
+            );
           } else {
             name.split(/\s+/g).forEach((word) => {
-              query.terms.push(new NameTerm(word));
+              query.name(word);
             });
           }
         }
         if (card.set) {
-          query.terms.push(SetTerm.from_string(card.set));
+          query.set(card.set);
           if (card.collector_number) {
-            query.terms.push(CollectorNumberTerm.from_string(card.collector_number));
+            query.collector_number(card.collector_number);
           }
         }
-        query.terms.push(LanguageTerm.any());
-        query.terms.push(IncludeTerm.extras());
-        query.terms.push(UniqueTerm.prints());
+        query.any_language();
+        query.include("extras");
+        query.unique("prints");
         const card_list = await API.card_search(query.to_string());
         if (!card_list) return null;
         const languages = {};
@@ -8946,21 +9205,9 @@ var init_deck_card = __esm({
     init_deck_view();
     init_card_panel();
     init_catalog();
-    init_intersection();
-    init_power_term();
-    init_toughness_term();
-    init_set_term();
-    init_language_term();
-    init_type_term();
     init_color_set();
-    init_name_term();
-    init_oracle_term();
-    init_union();
-    init_color_term();
     init_value();
-    init_oracle_id_term();
-    init_unique_term();
-    init_include_term();
+    init_query();
     DeckCard = class _DeckCard extends Face {
       static CACHE = new Cache();
       static BASIC_LAND_REGEXP = /^(snow(.?cover(ed)?).?)?(plains?|island|swamp|mountain|forest|wastes?)$/i;
@@ -9220,10 +9467,10 @@ var init_deck_card = __esm({
         const query = this.token_query();
         if (!query) return null;
         if (this.set) {
-          query.terms.push(new SetTerm([this.set]));
+          query.set(this.set);
         }
         if (this.language.include_in_search) {
-          query.terms.push(new LanguageTerm(this.language));
+          query.language(this.language);
         }
         let cards = await API.card_search(query.to_string());
         if (cards?.total_cards > 0) {
@@ -9413,11 +9660,15 @@ var init_deck_card = __esm({
         return super.is_basic_land() ?? (this.name && _DeckCard.BASIC_LAND_REGEXP.test(this.name));
       }
       can_command(format) {
-        return format.has_commander && this.can_be_commander() || format.has_brawler && this.can_be_brawler() || format.has_oathbreaker && this.can_be_oathbreaker();
+        return format.has_commander && this.can_be_commander() || format.has_duel_commander && this.can_be_duel_commander() || format.has_brawler && this.can_be_brawler() || format.has_oathbreaker && this.can_be_oathbreaker();
       }
       can_be_commander() {
         const card = this.front_face();
         return Boolean(card.is_type("Legendary") && card.power() && card.toughness()) || /~ can be your commander\./.test(this.oracle());
+      }
+      can_be_duel_commander() {
+        const card = this.front_face();
+        return this.can_be_commander() || card.is_type("Legendary", "Spacecraft");
       }
       can_be_brawler() {
         return this.can_be_commander() || this.can_be_oathbreaker();
@@ -9529,7 +9780,7 @@ var init_deck_card = __esm({
         if (!this.has_token_name()) {
           return null;
         }
-        const query = new Intersection();
+        const query = new Query();
         const [qualifiers, abilities] = this.name.split(/\s+\/+\s+/)[0].split(/\bwith\b|\bw\/\b/i);
         let has_token_filter = false;
         [
@@ -9545,8 +9796,8 @@ var init_deck_card = __esm({
             const token_match = word.match(/^(?<power>[\dx*+-]+)\/(?<toughness>[\dx*+-]+)$/i);
             if (token_match) {
               const { power, toughness } = token_match.groups;
-              query.terms.push(PowerTerm.from_string(power));
-              query.terms.push(ToughnessTerm.from_string(toughness));
+              query.power(power);
+              query.toughness(toughness);
               return;
             }
             if ([
@@ -9554,7 +9805,7 @@ var init_deck_card = __esm({
               Catalog.card_types
             ].some((catalog) => catalog.has(word.toLowerCase()))) {
               if (!/^hero$/i.test(word)) {
-                query.terms.push(new TypeTerm(word));
+                query.type(word);
                 return;
               }
             }
@@ -9567,31 +9818,28 @@ var init_deck_card = __esm({
               Catalog.planeswalker_types
             ].some((catalog) => catalog.has(word.toLowerCase()))) {
               if (!(/^gold$/i.test(word) && /\bdragon\b/i.test(this.name))) {
-                query.terms.push(new Union([
-                  new TypeTerm(word),
-                  NameTerm.from_string(word)
-                ]));
+                query.or((q) => q.type(word).name(word));
                 return;
               }
             }
             const color = ColorSet.from_name(word);
             if (color) {
-              query.terms.push(new ColorTerm(color, color.size === 0 ? "=" : ">="));
+              query.color(color.size === 0 ? "=" : ">=", color);
               return;
             }
             if (i > 0) {
               if (!/".+"/.test(word)) {
-                query.terms.push(OracleTerm.from_string(word));
+                query.oracle_text(word);
               }
               return;
             }
             if (/[a-z]/i.test(word)) {
-              query.terms.push(NameTerm.from_string(word));
+              query.name(word);
             }
           });
         });
         if (!has_token_filter) {
-          query.terms.push(new TypeTerm("Token"));
+          query.type("Token");
         }
         return query;
       }
@@ -9599,23 +9847,20 @@ var init_deck_card = __esm({
         if (!this.name) return null;
         let query = this.card ? null : this.token_query();
         if (!query) {
-          query = new Intersection();
-          query.terms.push(new NameTerm(
+          query = new Query();
+          query.name(
             this.unique_names({ name_key: "name" }).join(" // "),
-            ":",
-            false,
-            null,
             !is_nullish(this.card)
-          ));
+          );
           this.display_face().oracle_ids().forEach((id) => {
-            query.terms.push(new OracleIdTerm(id));
+            query.oracle_id(id);
           });
         }
         if (this.language.include_in_search) {
-          query.terms.push(new LanguageTerm(this.language));
+          query.language(this.language);
         }
-        query.terms.push(UniqueTerm.prints());
-        query.terms.push(IncludeTerm.extras());
+        query.include("extras");
+        query.unique("prints");
         return query;
       }
       to_string(format = "1 Name (SET:000?)? *EN*? *F*? *NM*? [Tag]") {
@@ -10268,6 +10513,7 @@ var init_zone = __esm({
     init_designation();
     init_text();
     init_deck();
+    init_range();
     Zone = class _Zone extends Designation {
       constructor(name, codes, config = {}) {
         super(name, codes);
@@ -10286,18 +10532,18 @@ var init_zone = __esm({
       codes;
       config;
       static prefix = "zone";
-      static vanguard = new _Zone("Vanguard", ["vanguard"], { cards: 1, copy_limit: 1, card_types: ["Vanguard"], expanded: true });
+      static vanguard = new _Zone("Vanguard", ["vanguard"], { cards: exactly(1), copy_limit: 1, card_types: ["Vanguard"], expanded: true });
       static conspiracy = new _Zone("Conspiracy", ["conspiracy"], { card_types: ["Conspiracy"], expanded: true });
-      static hero = new _Zone("Hero", ["hero"], { cards: 1, copy_limit: 1, card_types: ["Hero"], expanded: true });
+      static hero = new _Zone("Hero", ["hero"], { cards: exactly(1), copy_limit: 1, card_types: ["Hero"], expanded: true });
       static commander = new _Zone("Commander", ["cmdr", "commanders", "brawlers", "oathbreakers", "signature spells"], { expanded: true });
       static companion = new _Zone("Companion", ["cmpn", "companions"], { expanded: true, filters: [(card) => card.has_keyword("Companion")] });
       static deck = new _Zone("Deck", ["main", "main board", "main deck"]);
       static sideboard = new _Zone("Sideboard", ["sb", "side board", "side"]);
-      static stickers = new _Zone("Sticker Deck", ["stickers"], { cards: [10], copy_limit: 1, card_types: ["Stickers"] });
-      static attractions = new _Zone("Attraction Deck", ["attractions"], { cards: 10, copy_limit: 1, card_types: ["Artifact - Attraction"] });
-      static contraptions = new _Zone("Contraption Deck", ["contraptions"], { cards: [15], copy_limit: 1, card_types: ["Artifact - Contraption"] });
-      static planar = new _Zone("Planar Deck", ["planar", "planes"], { cards: [15], copy_limit: 1, card_types: ["Plane", "Phenomenon"] });
-      static schemes = new _Zone("Scheme Deck", ["schemes", "archenemy"], { cards: [20], copy_limit: 2, card_types: ["Scheme"] });
+      static stickers = new _Zone("Sticker Deck", ["stickers"], { cards: at_least(10), copy_limit: 1, card_types: ["Stickers"] });
+      static attractions = new _Zone("Attraction Deck", ["attractions"], { cards: exactly(10), copy_limit: 1, card_types: ["Artifact - Attraction"] });
+      static contraptions = new _Zone("Contraption Deck", ["contraptions"], { cards: at_least(15), copy_limit: 1, card_types: ["Artifact - Contraption"] });
+      static planar = new _Zone("Planar Deck", ["planar", "planes"], { cards: at_least(15), copy_limit: 1, card_types: ["Plane", "Phenomenon"] });
+      static schemes = new _Zone("Scheme Deck", ["schemes", "archenemy"], { cards: at_least(20), copy_limit: 2, card_types: ["Scheme"] });
       static tokens = new _Zone("Tokens", ["tokens", "emblems", "dungeons"], { card_types: ["Token", "Emblem", "Dungeon", "Card"] });
       static maybeboard = new _Zone("Maybeboard", ["mb", "maybe board", "maybe"]);
       static acquireboard = new _Zone("Acquireboard", ["ab", "acquire", "acquire board"]);
@@ -10312,7 +10558,7 @@ var init_zone = __esm({
         this.deck,
         this.sideboard
       ];
-      cards = [0];
+      cards = at_least(0);
       copy_limit = null;
       card_types = null;
       expanded = false;
@@ -10327,10 +10573,10 @@ var init_zone = __esm({
         return this === _Zone.DEFAULT;
       }
       min_cards() {
-        return (Array.isArray(this.cards) ? this.cards[0] : this.cards) ?? 0;
+        return range_min(this.cards);
       }
       max_cards() {
-        return (Array.isArray(this.cards) ? this.cards[1] : this.cards) ?? Infinity;
+        return range_max(this.cards);
       }
       regexp(code) {
         return new RegExp(`^(${normalise(code).replaceAll(" ", ".?").replaceAll(/s$/g, "s?")})({top})?$`, "i");
@@ -10566,6 +10812,12 @@ var init_deck_view = __esm({
         this.errors = new DeckValidator(deck).validate();
         console.log(this.errors);
         _DeckView.card_views = /* @__PURE__ */ new WeakMap();
+        HTML.span({
+          id: "deck-count"
+        }, [
+          deck.count(),
+          deck.format && HTML.span({ id: "format-count" }, deck.format.min_cards())
+        ]);
         const show_zones = this.BY_ZONE && deck.some((card) => !card.zone.is_default());
         return HTML.div(
           {
@@ -11557,7 +11809,9 @@ var init_deck_panel = __esm({
             value: "",
             ...l10n_value_attributes(Deck.CURRENT.format?.l10n_key()),
             readonly: true,
-            onoptionfocus: ({ value }) => DeckEditField.do("format", value)
+            onoptionfocus: ({ value }) => DeckEditField.do("format", value).replaceable(),
+            onoptionselect: ({ value }) => DeckEditField.do("format", value),
+            synconfocus: true
           },
           [
             {
@@ -11578,7 +11832,9 @@ var init_deck_panel = __esm({
             value: "",
             ...l10n_value_attributes(Deck.CURRENT.game?.l10n_key()),
             readonly: true,
-            onoptionfocus: ({ value }) => DeckEditField.do("game", value)
+            onoptionfocus: ({ value }) => DeckEditField.do("game", value).replaceable(),
+            onoptionselect: ({ value }) => DeckEditField.do("game", value),
+            synconfocus: true
           },
           [
             {
@@ -11596,8 +11852,8 @@ var init_deck_panel = __esm({
       }
       static update() {
         HTML.h2({ id: "deck-title" }, Deck.CURRENT.title);
-        HTML.h2({ id: "deck-format", value: Deck.CURRENT.format?.name ?? "" });
-        HTML.h2({ id: "deck-game", value: Deck.CURRENT.game?.name ?? "" });
+        set_l10n_value(HTML.input({ id: "deck-format" }), Deck.CURRENT.format?.l10n_key(), "");
+        set_l10n_value(HTML.input({ id: "deck-game" }), Deck.CURRENT.game?.l10n_key(), "");
         this.update_background();
       }
       static update_background() {

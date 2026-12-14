@@ -702,9 +702,41 @@ body.dragging #card-panel.collapsed[data-drop=deck]::before {
     background-color: rgba(var(--theme-rgb) / 30%);
 }
 
+#deck-count {
+    margin: 4px 8px;
+    font-size: 20px;
+    align-self: center;
+    display: flex;
+}
+
+#deck-count:has(#format-count) {
+    align-self: stretch;
+    font-size: 16px;
+}
+
+#format-count {
+    font-size: 16px;
+    padding-inline-start: 8px;
+    align-self: end;
+    position: relative;
+}
+
+#format-count::before {
+    content: "";
+    position: absolute;
+    top: -16px;
+    left: 3px;
+    width: 2px;
+    height: 40px;
+    background-color: #ffffff7f;
+    transform: rotate(45deg);
+}
+
 #deck-title {
     flex: 1;
-    margin: 0 4px;
+    margin: 0;
+    padding-inline: 4px;
+    font-size: 20px;
 }
 
 #language {

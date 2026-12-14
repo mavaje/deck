@@ -181,7 +181,7 @@ export const dw: Localisation = {
     'price.usd': 'ᛈᚱᛁᚳᛖ᛫ᚢᛋᛞ',
     'price.eur': 'ᛈᚱᛁᚳᛖ᛫ᛖᚢᚱ',
     'price.tix': 'ᛈᚱᛁᚳᛖ᛫ᛏᛁᛉ',
-    'print': 'ᛈᚱᛁᚾᛏ',
+    'print': 'ᛈᚱᛁᚾᛏᛁᛝ',
     'print.find': 'ᚠᛁᚾᛞ᛫ᛈᚱᛁᚾᛏᛁᛝᛋ',
     'print.clear': 'ᚱᛖᛋᛖᛏ᛫ᛈᚱᛁᚾᛏᛁᛝ',
     'quantity': 'ᚳᚹᚪᚾᛏᛁᛏᚣ',

@@ -1,4 +1,5 @@
 import {Designation} from "./designation/designation";
+import {Game as SFGame} from './scryfall/types';
 
 export class Game extends Designation {
     protected static prefix: string = 'game';
@@ -12,5 +13,9 @@ export class Game extends Designation {
         codes: string[] = [name.toLowerCase().replaceAll(/\s/g, '')],
     ) {
         super(name, codes);
+    }
+
+    code(): SFGame {
+        return super.code() as SFGame;
     }
 }

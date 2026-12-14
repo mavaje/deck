@@ -8,11 +8,8 @@ import {Deck} from "../../deck";
 import {DeckAddCard} from "../../history/deck-add-card";
 import {SearchParser} from "../../search/search-parser";
 import {DeckView} from "../deck/deck-view";
-import {Intersection} from "../../search/search-term/intersection";
-import {FormatTerm} from "../../search/search-term/format-term";
-import {GameTerm} from "../../search/search-term/game-term";
-import {ColorIdentityTerm} from "../../search/search-term/color-identity-term";
 import {SearchQuery} from "../../search/search-term/search-query";
+import {Query} from "../../search/query";
 
 export class Search extends Panel {
     static id: string = 'search-results';
@@ -81,22 +78,11 @@ export class Search extends Panel {
     }
 
     static default_query(): string {
-        const query = new Intersection();
-
-        if (Deck.CURRENT.format) {
-            query.terms.push(new FormatTerm(Deck.CURRENT.format));
-        }
-
-        if (Deck.CURRENT.game) {
-            query.terms.push(new GameTerm(Deck.CURRENT.game));
-        }
-
-        const color_id = Deck.CURRENT.color_identity();
-        if (color_id) {
-            query.terms.push(new ColorIdentityTerm(color_id));
-        }
-
-        return query.to_string();
+        return new Query()
+            .format(Deck.CURRENT.format)
+            .game(Deck.CURRENT.game)
+            .color_identity(Deck.CURRENT.color_identity())
+            .to_string();
     }
 
     static async run(string_or_query: string | SearchQuery): Promise<void> {

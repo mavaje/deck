@@ -24,7 +24,13 @@ import {DeckEditField} from "../../history/deck-edit-field";
 import {Format} from "../../format";
 import {Game} from "../../game";
 import {Language} from "../../designation/language";
-import {change_language, CURRENT_LANGUAGE, l10n_value_attributes, localise} from "../../localisation/localisation";
+import {
+    change_language,
+    CURRENT_LANGUAGE,
+    l10n_value_attributes,
+    localise,
+    set_l10n_value
+} from "../../localisation/localisation";
 
 export class DeckPanel extends Panel {
     static id: string = 'deck-panel';
@@ -173,7 +179,9 @@ export class DeckPanel extends Panel {
                 value: '',
                 ...l10n_value_attributes(Deck.CURRENT.format?.l10n_key()),
                 readonly: true,
-                onoptionfocus: ({value}) => DeckEditField.do('format', value),
+                onoptionfocus: ({value}) => DeckEditField.do('format', value).replaceable(),
+                onoptionselect: ({value}) => DeckEditField.do('format', value),
+                synconfocus: true,
             },
             [
                 {
@@ -195,7 +203,9 @@ export class DeckPanel extends Panel {
                 value: '',
                 ...l10n_value_attributes(Deck.CURRENT.game?.l10n_key()),
                 readonly: true,
-                onoptionfocus: ({value}) => DeckEditField.do('game', value),
+                onoptionfocus: ({value}) => DeckEditField.do('game', value).replaceable(),
+                onoptionselect: ({value}) => DeckEditField.do('game', value),
+                synconfocus: true,
             },
             [
                 {
@@ -214,8 +224,8 @@ export class DeckPanel extends Panel {
 
     static update(): void {
         HTML.h2({id: 'deck-title'}, Deck.CURRENT.title);
-        HTML.h2({id: 'deck-format', value: Deck.CURRENT.format?.name ?? ''});
-        HTML.h2({id: 'deck-game', value: Deck.CURRENT.game?.name ?? ''});
+        set_l10n_value(HTML.input({id: 'deck-format'}), Deck.CURRENT.format?.l10n_key(), '');
+        set_l10n_value(HTML.input({id: 'deck-game'}), Deck.CURRENT.game?.l10n_key(), '');
 
         this.update_background();
     }

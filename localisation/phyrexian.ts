@@ -181,7 +181,7 @@ export const ph: Localisation = {
     'price.usd': '|price,usd.',
     'price.eur': '|price,eur.',
     'price.tix': '|price,tix.',
-    'print': '|print.',
+    'print': '|printing.',
     'print.find': '|printings,find.',
     'print.clear': '|print,reset.',
     'quantity': '|eLFrZ.',

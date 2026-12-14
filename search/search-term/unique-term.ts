@@ -7,18 +7,6 @@ export class UniqueTerm extends SearchTerm<UniqueValue> {
     static keys = ['unique'];
     static operators: SearchTermOperator[] = [':'];
 
-    static cards() {
-        return new UniqueTerm('cards');
-    }
-
-    static prints() {
-        return new UniqueTerm('prints');
-    }
-
-    static art() {
-        return new UniqueTerm('art');
-    }
-
     static parse_value(value: UniqueValue): UniqueValue {
         return value;
     }

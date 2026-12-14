@@ -3,22 +3,23 @@ import {DeckCard} from "../deck-card";
 import {normalise} from "../text";
 import type {LocalisationKey} from "../localisation/localisation";
 import {Deck} from "../deck";
+import {Range, exactly, at_least, range_min, range_max} from "../range";
 
 export class Zone extends Designation {
     protected static prefix: string = 'zone';
 
-    static vanguard = new Zone('Vanguard', ['vanguard'], {cards: 1, copy_limit: 1, card_types: ['Vanguard'], expanded: true});
+    static vanguard = new Zone('Vanguard', ['vanguard'], {cards: exactly(1), copy_limit: 1, card_types: ['Vanguard'], expanded: true});
     static conspiracy = new Zone('Conspiracy', ['conspiracy'], {card_types: ['Conspiracy'], expanded: true});
-    static hero = new Zone('Hero', ['hero'], {cards: 1, copy_limit: 1, card_types: ['Hero'], expanded: true});
+    static hero = new Zone('Hero', ['hero'], {cards: exactly(1), copy_limit: 1, card_types: ['Hero'], expanded: true});
     static commander = new Zone('Commander', ['cmdr', 'commanders', 'brawlers', 'oathbreakers', 'signature spells'], {expanded: true});
     static companion = new Zone('Companion', ['cmpn', 'companions'], {expanded: true, filters: [card => card.has_keyword('Companion')]});
     static deck = new Zone('Deck', ['main', 'main board', 'main deck']);
     static sideboard = new Zone('Sideboard', ['sb', 'side board', 'side']);
-    static stickers = new Zone('Sticker Deck', ['stickers'], {cards: [10], copy_limit: 1, card_types: ['Stickers']});
-    static attractions = new Zone('Attraction Deck', ['attractions'], {cards: 10, copy_limit: 1, card_types: ['Artifact - Attraction']});
-    static contraptions = new Zone('Contraption Deck', ['contraptions'], {cards: [15], copy_limit: 1, card_types: ['Artifact - Contraption']});
-    static planar = new Zone('Planar Deck', ['planar', 'planes'], {cards: [15], copy_limit: 1, card_types: ['Plane', 'Phenomenon']});
-    static schemes = new Zone('Scheme Deck', ['schemes', 'archenemy'], {cards: [20], copy_limit: 2, card_types: ['Scheme']});
+    static stickers = new Zone('Sticker Deck', ['stickers'], {cards: at_least(10), copy_limit: 1, card_types: ['Stickers']});
+    static attractions = new Zone('Attraction Deck', ['attractions'], {cards: exactly(10), copy_limit: 1, card_types: ['Artifact - Attraction']});
+    static contraptions = new Zone('Contraption Deck', ['contraptions'], {cards: at_least(15), copy_limit: 1, card_types: ['Artifact - Contraption']});
+    static planar = new Zone('Planar Deck', ['planar', 'planes'], {cards: at_least(15), copy_limit: 1, card_types: ['Plane', 'Phenomenon']});
+    static schemes = new Zone('Scheme Deck', ['schemes', 'archenemy'], {cards: at_least(20), copy_limit: 2, card_types: ['Scheme']});
     static tokens = new Zone('Tokens', ['tokens', 'emblems', 'dungeons'], {card_types: ['Token', 'Emblem', 'Dungeon', 'Card']});
     static maybeboard = new Zone('Maybeboard', ['mb', 'maybe board', 'maybe']);
     static acquireboard = new Zone('Acquireboard', ['ab', 'acquire', 'acquire board']);
@@ -37,7 +38,7 @@ export class Zone extends Designation {
         this.sideboard,
     ];
 
-    cards: number | [number, number?] = [0];
+    cards: Range = at_least(0);
     copy_limit: number = null;
     card_types: string[] = null;
     expanded: boolean = false;
@@ -73,15 +74,11 @@ export class Zone extends Designation {
     }
 
     min_cards(): number {
-        return (Array.isArray(this.cards)
-            ? this.cards[0]
-            : this.cards) ?? 0;
+        return range_min(this.cards);
     }
 
     max_cards(): number {
-        return (Array.isArray(this.cards)
-            ? this.cards[1]
-            : this.cards) ?? Infinity;
+        return range_max(this.cards);
     }
 
     regexp(code: string): RegExp {
