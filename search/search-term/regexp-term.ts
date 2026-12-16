@@ -19,6 +19,6 @@ export abstract class RegexpTerm extends SearchTerm<string | RegExp> {
             return new RegExp(regexp_match[1], 'gi');
         }
 
-        return this.strip_quotes(value).toLowerCase();
+        return this.strip_quotes(value);
     }
 }

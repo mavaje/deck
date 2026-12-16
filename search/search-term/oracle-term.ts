@@ -8,6 +8,6 @@ export class OracleTerm extends RegexpTerm {
         const oracle = card.oracle();
         return this.negate !== (oracle && (this.value instanceof RegExp
             ? this.value.test(oracle)
-            : oracle.toLowerCase().includes(this.value)));
+            : oracle.toLowerCase().includes(this.value.toLowerCase())));
     }
 }

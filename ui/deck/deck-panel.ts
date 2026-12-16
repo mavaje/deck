@@ -217,6 +217,20 @@ export class DeckPanel extends Panel {
                 })),
             ],
         );
+
+        HTML.input({
+            id: 'show-quantity',
+            onchange: input => {
+                HTML.div({id: 'deck-cards'}).classList.toggle('show-quantity', input.checked);
+            },
+        });
+
+        HTML.input({
+            id: 'compact-mode',
+            onchange: input => {
+                HTML.div({id: 'deck-cards'}).classList.toggle('compact', input.checked);
+            },
+        });
     }
 
     static update(): void {

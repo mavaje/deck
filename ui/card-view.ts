@@ -66,7 +66,7 @@ export class CardView {
         }
 
         const faces: HTMLDivElement[] = [];
-        const face_shadows: HTMLDivElement[] = [];
+        const face_children: HTMLDivElement[][] = [[], []];
 
         switch (card.layout()) {
             case 'transform':
@@ -82,19 +82,19 @@ export class CardView {
                 if (card.has_keyword('Aftermath')) {
                     card_class.add('aftermath');
                     if (face_id === 1) card_class.add('invert');
-                    face_shadows[0] = HTML.div({
+                    face_children[0].push(HTML.div({
                         id: `${id}-face-0-shadow`,
                         class: ['face-shadow', 'aftermath', `face-${face_id ?? 'all'}`],
                         style: null,
-                    });
+                    }));
                 } else {
                     card_class.add('landscape');
                     if (card.card.card_faces.length === 2) {
-                        face_shadows[0] = HTML.div({
+                        face_children[0].push(HTML.div({
                             id: `${id}-face-0-shadow`,
                             class: ['face-shadow', 'split', `face-${face_id ?? 'all'}`],
                             style: null,
-                        });
+                        }));
                     }
                 }
                 break;
@@ -103,27 +103,27 @@ export class CardView {
                 card_class.add('flip');
                 if (face_id === 1) card_class.add('invert');
                 const is_token = card.is_type('Token');
-                face_shadows[0] = HTML.div({
+                face_children[0].push(HTML.div({
                     id: `${id}-face-0-shadow`,
                     class: ['face-shadow', is_token ? 'flip-token' : 'flip', `face-${face_id ?? 'all'}`],
                     style: null,
-                });
+                }));
                 break;
 
             case 'adventure':
-                face_shadows[0] = HTML.div({
+                face_children[0].push(HTML.div({
                     id: `${id}-face-0-shadow`,
                     class: ['face-shadow', 'adventure', `face-${face_id ?? 'all'}`],
                     style: null,
-                });
+                }));
                 break;
 
             case 'prepare':
-                face_shadows[0] = HTML.div({
+                face_children[0].push(HTML.div({
                     id: `${id}-face-0-shadow`,
                     class: ['face-shadow', 'prepare', `face-${face_id ?? 'all'}`],
                     style: null,
-                });
+                }));
                 break;
 
             case 'meld':
@@ -179,9 +179,8 @@ export class CardView {
 
             // Curse of the Fire Penguin // Curse of the Fire Penguin Creature
             case '8d8b9933-d7a2-4adc-85ee-ac62b23e784f':
-                face_shadows[0] = HTML.div({
+                HTML.div({
                     id: `${id}-face-0-shadow`,
-                    class: ['face-shadow', `face-${face_id ?? 'all'}`],
                     style: {
                         background_image: `linear-gradient(
                             to bottom,
@@ -213,10 +212,6 @@ export class CardView {
         }
 
         [0, 1].forEach(face_id => {
-            if (face_id > 0 && !(card.is_double_faced() || card.has_alternative_back())) {
-                return;
-            }
-
             const urls: string[] = [];
             const face_class: Set<string> = new Set();
             if (face_id === 0 || card.is_double_faced()) {
@@ -236,10 +231,12 @@ export class CardView {
                 if (!card.finish.is_default()) {
                     face_class.add(card.finish.name.toLowerCase());
                 }
-            } else if (card.has_alternative_back()) {
+            } else {
                 const back_url = card.back_image_url();
                 if (back_url) {
-                    card_class.add('transform');
+                    if (card.has_alternative_back()) {
+                        card_class.add('transform');
+                    }
                     urls.push(card.back_image_url());
                     urls.push(data_url(skeleton_back()));
                 }
@@ -258,7 +255,7 @@ export class CardView {
                         .join(', '),
                     ...face_style[face_id] ?? {},
                 },
-            }, face_shadows[face_id]));
+            }, face_children[face_id]));
         });
 
         let tilt: HTMLDivElement = null;

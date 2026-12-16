@@ -8529,7 +8529,7 @@ var init_card_view = __esm({
           }
         }
         const faces = [];
-        const face_shadows = [];
+        const face_children = [[], []];
         switch (card.layout()) {
           case "transform":
           case "modal_dfc":
@@ -8543,19 +8543,19 @@ var init_card_view = __esm({
             if (card.has_keyword("Aftermath")) {
               card_class.add("aftermath");
               if (face_id === 1) card_class.add("invert");
-              face_shadows[0] = HTML.div({
+              face_children[0].push(HTML.div({
                 id: `${id}-face-0-shadow`,
                 class: ["face-shadow", "aftermath", `face-${face_id ?? "all"}`],
                 style: null
-              });
+              }));
             } else {
               card_class.add("landscape");
               if (card.card.card_faces.length === 2) {
-                face_shadows[0] = HTML.div({
+                face_children[0].push(HTML.div({
                   id: `${id}-face-0-shadow`,
                   class: ["face-shadow", "split", `face-${face_id ?? "all"}`],
                   style: null
-                });
+                }));
               }
             }
             break;
@@ -8563,25 +8563,25 @@ var init_card_view = __esm({
             card_class.add("flip");
             if (face_id === 1) card_class.add("invert");
             const is_token = card.is_type("Token");
-            face_shadows[0] = HTML.div({
+            face_children[0].push(HTML.div({
               id: `${id}-face-0-shadow`,
               class: ["face-shadow", is_token ? "flip-token" : "flip", `face-${face_id ?? "all"}`],
               style: null
-            });
+            }));
             break;
           case "adventure":
-            face_shadows[0] = HTML.div({
+            face_children[0].push(HTML.div({
               id: `${id}-face-0-shadow`,
               class: ["face-shadow", "adventure", `face-${face_id ?? "all"}`],
               style: null
-            });
+            }));
             break;
           case "prepare":
-            face_shadows[0] = HTML.div({
+            face_children[0].push(HTML.div({
               id: `${id}-face-0-shadow`,
               class: ["face-shadow", "prepare", `face-${face_id ?? "all"}`],
               style: null
-            });
+            }));
             break;
           case "meld":
             const parts = card.card.all_parts;
@@ -8628,9 +8628,8 @@ var init_card_view = __esm({
             break;
           // Curse of the Fire Penguin // Curse of the Fire Penguin Creature
           case "8d8b9933-d7a2-4adc-85ee-ac62b23e784f":
-            face_shadows[0] = HTML.div({
+            HTML.div({
               id: `${id}-face-0-shadow`,
-              class: ["face-shadow", `face-${face_id ?? "all"}`],
               style: {
                 background_image: `linear-gradient(
                             to bottom,
@@ -8658,9 +8657,6 @@ var init_card_view = __esm({
           card_class.add("double");
         }
         [0, 1].forEach((face_id2) => {
-          if (face_id2 > 0 && !(card.is_double_faced() || card.has_alternative_back())) {
-            return;
-          }
           const urls = [];
           const face_class = /* @__PURE__ */ new Set();
           if (face_id2 === 0 || card.is_double_faced()) {
@@ -8677,10 +8673,12 @@ var init_card_view = __esm({
             if (!card.finish.is_default()) {
               face_class.add(card.finish.name.toLowerCase());
             }
-          } else if (card.has_alternative_back()) {
+          } else {
             const back_url = card.back_image_url();
             if (back_url) {
-              card_class.add("transform");
+              if (card.has_alternative_back()) {
+                card_class.add("transform");
+              }
               urls.push(card.back_image_url());
               urls.push(data_url(skeleton_back()));
             }
@@ -8696,7 +8694,7 @@ var init_card_view = __esm({
               background_image: urls.map((url) => `url(${url})`).join(", "),
               ...face_style[face_id2] ?? {}
             }
-          }, face_shadows[face_id2]));
+          }, face_children[face_id2]));
         });
         let tilt = null;
         return HTML.div(
@@ -12045,6 +12043,18 @@ var init_deck_panel = __esm({
             }))
           ]
         );
+        HTML.input({
+          id: "show-quantity",
+          onchange: (input) => {
+            HTML.div({ id: "deck-cards" }).classList.toggle("show-quantity", input.checked);
+          }
+        });
+        HTML.input({
+          id: "compact-mode",
+          onchange: (input) => {
+            HTML.div({ id: "deck-cards" }).classList.toggle("compact", input.checked);
+          }
+        });
       }
       static update() {
         HTML.h2({ id: "deck-title" }, Deck.CURRENT.title);

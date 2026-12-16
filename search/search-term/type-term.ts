@@ -9,6 +9,6 @@ export class TypeTerm extends RegexpTerm {
         if (!type_line) return false;
         return this.negate !== (this.value instanceof RegExp
             ? this.value.test(type_line)
-            : type_line.toLowerCase().includes(this.value));
+            : type_line.toLowerCase().includes(this.value.toLowerCase()));
     }
 }

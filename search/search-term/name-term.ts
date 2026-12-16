@@ -37,8 +37,8 @@ export class NameTerm extends RegexpTerm {
             .some(name => this.value instanceof RegExp
                 ? this.value.test(name)
                 : this.exact
-                    ? name.toLowerCase() === this.value
-                    : name.toLowerCase().includes(this.value));
+                    ? name.toLowerCase() === this.value.toLowerCase()
+                    : name.toLowerCase().includes(this.value.toLowerCase()));
     }
 
     static parse_naked(term: string): NameTerm {

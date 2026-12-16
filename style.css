@@ -85,16 +85,12 @@ body {
     --card-panel-width: min(424px, 100vw);
 
     background-color: #3f0f2f;
-    color: #ffffff;
+    color: white;
     margin: 0;
     height: 100%;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-}
-
-.light {
-    color: #ffffff7f;
 }
 
 .hidden {
@@ -118,6 +114,7 @@ body {
 
 hr {
     width: calc(100% - 8px);
+    border-style: solid;
     border-color: white;
     box-shadow: 0 0 8px 2px var(--theme);
 }
@@ -221,6 +218,11 @@ button:hover {
     text-shadow: 0 0 2px var(--theme);
 }
 
+button:focus-visible > .icon,
+button:hover > .icon {
+    --icon-glow: var(--theme);
+}
+
 input.error,
 button.danger:focus-visible,
 button.danger:hover {
@@ -230,6 +232,11 @@ button.danger:hover {
     text-shadow: 0 0 2px var(--red);
     caret-color: var(--red);
 }
+
+button.danger > .icon {
+    --theme: var(--red);
+}
+
 input.error:hover,
 button.danger:hover {
     background-color: rgba(var(--red-rgb) / 30%);
@@ -241,6 +248,10 @@ button.warning:hover {
     box-shadow: 0 0 4px 1px var(--gold), inset 0 0 4px 1px var(--gold);
     text-shadow: 0 0 2px var(--gold);
     caret-color: var(--gold);
+}
+
+button.warning > .icon {
+    --theme: var(--gold);
 }
 
 button.warning:hover {
@@ -279,6 +290,7 @@ button:disabled {
 }
 
 button:disabled .icon {
+    --icon-glow: transparent;
     opacity: 30%;
 }
 
@@ -937,7 +949,7 @@ body.dragging * {
     min-height: 16px;
     text-transform: capitalize;
     color: white;
-    border-bottom: solid 2px #ffffff;
+    border-bottom: solid 2px white;
     backdrop-filter: blur(4px);
     animation: label-fade-in calc(0.2s * var(--animation-scale)) ease;
 }
@@ -984,12 +996,14 @@ body.dragging * {
 }
 
 .icon {
+    --icon-glow: transparent;
+
     width: 24px;
     height: 24px;
     margin: -4px;
     object-fit: contain;
-    filter: invert(100%);
-    transition-property: opacity;
+    filter: invert(100%) drop-shadow(0 0 2px var(--icon-glow));
+    transition-property: opacity, filter;
 }
 
 .stack {
@@ -1464,11 +1478,11 @@ body.dragging * {
     filter: contrast(30%);
 }
 
-.card.error .card-faces {
+.card.error:not(.select) .card-faces {
     --theme: var(--red);
 }
 
-.card.search-match .card-faces {
+.card.search-match:not(.select) .card-faces {
     --theme: var(--gold);
 }
 
