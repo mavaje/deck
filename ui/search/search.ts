@@ -85,7 +85,7 @@ export class Search extends Panel {
             .to_string();
     }
 
-    static async run(string_or_query: string | SearchQuery): Promise<void> {
+    static async run(string_or_query: string | SearchQuery | Query): Promise<void> {
         let query: SearchQuery;
         let string: string;
 
@@ -93,6 +93,7 @@ export class Search extends Panel {
             query = string_or_query;
             string = query.to_string();
         } else {
+            console.log(string_or_query);
             string = string_or_query
                 .replaceAll(/^\s+|\s+$/g, '')
                 .replaceAll(/\s+/g, ' ');

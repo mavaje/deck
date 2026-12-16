@@ -20,6 +20,7 @@ import {UniqueTerm} from "./search-term/unique-term";
 import {OracleIdTerm} from "./search-term/oracle-id-term";
 import {IsTerm} from "./search-term/is-term";
 import {NotTerm} from "./search-term/not-term";
+import {SetTypeTerm} from "./search-term/set-type-term";
 
 export class SearchParser {
 
@@ -88,6 +89,7 @@ export class SearchParser {
             OracleTerm,
             PowerTerm,
             SetTerm,
+            SetTypeTerm,
             ToughnessTerm,
             TypeTerm,
             IsTerm,

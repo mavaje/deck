@@ -134,6 +134,7 @@
         </div>
         <div id="deck-cards" class="-compact -show-quantity"></div>
         <div id="card-panel" class="collapsed">
+            <div id="card-errors"></div>
             <div id="card-panel-card-container"></div>
             <div>
                 <label
@@ -197,13 +198,14 @@
                     for="set-input"
                     data-l10n="print"
                 >
-                    Print
+                    Printing
                 </label>
                 <input
                     id="set-input"
                     type="text"
                     placeholder="Set"
                     data-l10n-placeholder="set"
+                    data-l10n-tooltip="set"
                 >
                 <label
                     for="collector-number-input"
@@ -217,6 +219,7 @@
                     type="text"
                     placeholder="Number"
                     data-l10n-placeholder="number"
+                    data-l10n-tooltip="collector-number"
                 >
                 <button
                     id="print-search"

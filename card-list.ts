@@ -10,6 +10,10 @@ export class CardList extends Array<DeckCard> {
         }
     }
 
+    flatten(): CardList {
+        return new CardList(this.flatMap(card => Array(card.quantity).fill(card)));
+    }
+
     count(): number {
         return this.reduce((count, card) => count + card.quantity, 0);
     }

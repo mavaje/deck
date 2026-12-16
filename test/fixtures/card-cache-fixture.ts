@@ -1,9 +1,11 @@
 import {Card} from "../../scryfall/types";
-import {DeckCard} from "../../deck-card";
+import {CardCache} from "../../card-cache";
 
 export function load_card_cache() {
-    DeckCard.CACHE.put_all(Object.fromEntries(Object.entries(TEST_FIXTURE)
-        .map(([key, id]) => [key, CARD_FIXTURE[id]])));
+    // CardCache.store_card();
+
+    // DeckCard.CACHE.put_all(Object.fromEntries(Object.entries(TEST_FIXTURE)
+    //     .map(([key, id]) => [key, CARD_FIXTURE[id]])));
 }
 
 const CARD_FIXTURE: Record<string, Card> = {

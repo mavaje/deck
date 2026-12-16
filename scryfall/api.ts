@@ -3,6 +3,7 @@ import {Cache} from "./cache";
 import {normalise} from "../text";
 import {Language} from "../designation/language";
 import {SetCache} from "./set-cache";
+import {CardCache} from "../card-cache";
 
 export class API {
     private static BASE_URL = 'https://api.scryfall.com';
@@ -100,10 +101,10 @@ export class API {
     public static card_url(
         set: string,
         collector_number: string,
-        language?: string,
+        language?: Language,
         parameters: object = {},
     ): string {
-        return this.url(language && language !== Language.DEFAULT.code()
+        return this.url(language?.include_in_search
             ? `cards/${set}/${collector_number}/${language}`
             : `cards/${set}/${collector_number}`, parameters);
     }
@@ -150,7 +151,7 @@ export class API {
     public static card(
         set: string,
         collector_number: string,
-        language?: string,
+        language?: Language,
     ): Promise<Card> {
         return this.get<Card>(this.card_url(set, collector_number, language));
     }
@@ -211,7 +212,11 @@ export class API {
     public static card_search(
         query: string,
     ): Promise<List<Card>> {
-        return this.get<List<Card>>(this.card_search_url(query));
+        return this.get<List<Card>>(this.card_search_url(query))
+            .then(list => {
+                if (list) CardCache.store_cards(list.data);
+                return list;
+            });
     }
 
     public static set(code: string): Promise<Set> {

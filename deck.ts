@@ -12,6 +12,7 @@ import {CardPanel} from "./ui/deck/card-panel";
 import {DeckPanel} from "./ui/deck/deck-panel";
 import {Storage} from "./storage";
 import {DeckValidator} from "./deck-validator";
+import {CardCache} from "./card-cache";
 
 export type JSONDeck = {
     title: string;
@@ -202,7 +203,9 @@ export class Deck extends CardList {
                     Object.keys(i1).length === Object.keys(i2).length &&
                     Object.keys(i1).every(key => i1[key] === i2[key])
                 )) {
-                    cards.forEach(card => card.hydrate(card_list.data[index]).cache());
+                    const card = card_list.data[index];
+                    CardCache.store_card(card);
+                    cards.forEach(c => c.hydrate(card));
                     index++;
                 }
             }
@@ -223,6 +226,7 @@ export class Deck extends CardList {
         if (this === Deck.CURRENT) {
             DeckPanel.update();
             DeckView.render();
+            CardPanel.open();
         }
     }
 

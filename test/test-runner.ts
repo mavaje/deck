@@ -16,7 +16,7 @@ import {SearchParseTest} from "./search-parse-test";
 import {TokenLoadTest} from "./token-load-test";
 
 export async function run_tests() {
-    load_card_cache();
+    // load_card_cache();
     load_api_cache();
 
     await Catalog.load();
@@ -35,7 +35,7 @@ export async function run_tests() {
     ]).finally(() => {
         Test.log();
         API.CACHE.dump();
-        DeckCard.CACHE.dump_by(card => card?.id);
-        DeckCard.CACHE.dump(card => card?.id);
+        // DeckCard.CACHE.dump_by(card => card?.id);
+        // DeckCard.CACHE.dump(card => card?.id);
     });
 }

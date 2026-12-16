@@ -18,7 +18,6 @@ import {TypePrimary} from "../../card-classifier/type-primary";
 import {CardPanel} from "./card-panel";
 import {Panel} from "../panel";
 import {Deck} from "../../deck";
-import {DeckCard} from "../../deck-card";
 import {Dropdown} from "../dropdown";
 import {DeckEditField} from "../../history/deck-edit-field";
 import {Format} from "../../format";
@@ -81,7 +80,6 @@ export class DeckPanel extends Panel {
             id: 'deck-download',
             onclick: () => {
                 console.log(Deck.CURRENT.to_string());
-                DeckCard.CACHE.dump();
             },
         });
 
@@ -126,8 +124,7 @@ export class DeckPanel extends Panel {
                 this.update();
 
                 file.text()
-                    .then(input => Deck.load_current(input, title))
-                    .then(() => DeckCard.CACHE.dump());
+                    .then(input => Deck.load_current(input, title));
             },
         });
 

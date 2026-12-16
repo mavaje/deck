@@ -2,7 +2,6 @@ import {Card, Identifier} from "./scryfall/types";
 import {API} from "./scryfall/api";
 import {format_collector_number, normalise, preserve_case, trigram, words_to_number} from "./text";
 import {Format} from "./format";
-import {Cache} from "./scryfall/cache";
 import {RuleBreak} from "./rule-break";
 import {Language} from "./designation/language";
 import {Zone} from "./designation/zone";
@@ -18,6 +17,7 @@ import {Catalog} from "./scryfall/catalog";
 import {ColorSet} from "./color-set";
 import {is_nullish} from "./value";
 import {Query} from "./search/query";
+import {CardCache} from "./card-cache";
 
 export type JSONCard = {
     qty: number;
@@ -37,8 +37,6 @@ export type DisplayConfig = FaceConfig & {
 
 export class DeckCard extends Face {
 
-    static CACHE = new Cache<Card>();
-
     static BASIC_LAND_REGEXP = /^(snow(.?cover(ed)?).?)?(plains?|island|swamp|mountain|forest|wastes?)$/i;
 
     static LINE_REGEXP: RegExp = null;
@@ -52,9 +50,7 @@ export class DeckCard extends Face {
     ]);
 
     id?: number;
-    raw?: string;
 
-    raw_name?: string = null;
     name?: string = null;
     set?: string = null;
     collector_number?: string = null;
@@ -77,7 +73,6 @@ export class DeckCard extends Face {
     constructor(card: Partial<DeckCard> = {}) {
         super(card.card);
         Object.assign(this, card);
-        this.raw_name ??= this.name;
     }
 
     static regenerate_line_regexp(): void {
@@ -144,10 +139,8 @@ export class DeckCard extends Face {
         }
 
         const card = new DeckCard({
-            raw: input,
             quantity: Number.parseInt(quantity),
             name,
-            raw_name: name,
             set: API.SETS.normalise(set),
             collector_number: format_collector_number(collector_number),
             language: Language.detect(name),
@@ -217,10 +210,9 @@ export class DeckCard extends Face {
         }).hydrate();
 
         deck_card.name = deck_card.display_name();
-
         deck_card.zone = Zone.default_for(deck_card);
 
-        return deck_card.cache();
+        return deck_card;
     }
 
     static from_json(json: JSONCard, id?: number): DeckCard {
@@ -236,44 +228,6 @@ export class DeckCard extends Face {
             zone: Zone.match(json.zone) ?? Zone.DEFAULT,
             tags: new Set(json.tags.map(tag => Tag.match_or_new(tag))),
         });
-    }
-
-    cache_keys(game?: Game): string[] {
-        const keys = new Set<string>();
-
-        if (this.card) {
-            const {set, collector_number, lang} = this.card;
-            keys.add(`(${set}:${collector_number}:${lang})`);
-
-            const names = Object.keys(this.name_map({
-                token_name: this.is_printed_type('Token')
-                    ? this.has_unique_name() ? null : true
-                    : false,
-            }));
-
-            if (!this.is_type('Token') && !(this.set && this.collector_number)) names.push(this.raw_name);
-
-            names
-                .map(name => normalise(name))
-                .forEach(name => {
-                    if (name) ['', ...this.card.games].forEach(game => {
-                        ['', set].forEach(set => {
-                            keys.add(`${name} (${game}:${set}:${lang})`);
-                        });
-                    });
-                });
-        } else {
-            if (this.set && this.collector_number) {
-                keys.add(`(${this.set}:${this.collector_number}:${this.language})`);
-            } else if (this.name) {
-                const name = normalise(this.raw_name);
-                if (name) {
-                    keys.add(`${name} (${game ?? ''}:${this.set ?? ''}:${this.language})`);
-                }
-            }
-        }
-
-        return [...keys];
     }
 
     can_bulk_load(): boolean {
@@ -304,7 +258,26 @@ export class DeckCard extends Face {
 
     load_from_cache(game?: Game): void {
         if (!this.card) {
-            this.card = DeckCard.CACHE.get_any(this.cache_keys(game));
+            const {name, set, collector_number, language} = this;
+
+            const is_alchemy_set = API.SETS.is_alchemy(set);
+
+            if (set && collector_number && !is_alchemy_set) {
+                this.card ??= CardCache.find_by_set_number(set, collector_number, language);
+            }
+
+            if (name) {
+                if (!/[A-Z]/i.test(name) || is_alchemy_set) {
+                    this.card ??= CardCache.find_by_name_search(name, game, set, language);
+                }
+
+                if (!is_alchemy_set && set) {
+                    this.card ??= CardCache.find_by_name(name, set);
+                } else {
+                    this.card ??= CardCache.find_by_name(name);
+                }
+            }
+
             this.hydrate();
         }
     }
@@ -315,13 +288,11 @@ export class DeckCard extends Face {
         const {name, set, collector_number, language} = this;
         let card: Card = this.card;
 
-        const is_alchemy_set = /^y\d\d$/i.test(set);
+        const is_alchemy_set = API.SETS.is_alchemy(set);
 
         if (set && collector_number && !is_alchemy_set) {
-            if (!language.is_default()) {
-                card ??= await API.card(set, collector_number, language.code());
-            }
-            card ??= await API.card(set, collector_number);
+            card ??= await CardCache.remember_by_set_number(set, collector_number, language);
+            card ??= await CardCache.remember_by_set_number(set, collector_number);
         }
 
         if (name) {
@@ -329,39 +300,28 @@ export class DeckCard extends Face {
                 card ??= await this.load_token();
             }
 
-            if (!/[A-Z]/i.test(name)) {
-                let query = `name:'${name}' include:extras`;
-                if (!language.is_default()) query += ` lang:${language}`;
-                card ??= await API.first_card(query);
+            if (!/[A-Z]/i.test(name) || is_alchemy_set) {
+                card ??= await CardCache.remember_by_name_search(name, game, set, language);
             }
 
-            if (is_alchemy_set) {
-                card ??= await API.first_card(`name:'${name}' settype:alchemy`);
-            } else if (set) {
-                card ??= await API.card_named(name, set);
+            if (!is_alchemy_set) {
+                card ??= await CardCache.remember_by_name(name, set);
             }
 
-            card ??= await API.card_named(name);
+            card ??= await CardCache.remember_by_name(name);
         }
 
-        if (card && card.lang !== language.code() && !language.is_default()) {
-            let query = new Face(card)
-                .oracle_ids()
-                .map(id => `oracle_id:${id}`)
-                .join(' ');
-            query += ` lang:${language}`;
-            if (set && !is_alchemy_set) query += ` set:${set}`;
-            card = await API.first_card(query) ?? card;
-        }
-
-        if (card
-            && game
-            && !card.games.includes(game.code())
-        ) {
-            let query = `oracle_id:${card.oracle_id} game:${game}`;
-            if (set) query += ` set:${set}`;
-            if (!language.is_default()) query += ` lang:${language}`;
-            card = await API.first_card(query) ?? card;
+        if (card && (
+            card.lang !== language.code() && !language.is_default()
+            ||
+            game && !card.games.includes(game.code())
+        )) {
+            card = await CardCache.remember_by_oracle_ids(
+                new Face(card).oracle_ids(),
+                game,
+                set,
+                language,
+            ) ?? card;
         }
 
         if (Object.entries({name, set, collector_number, language})
@@ -370,7 +330,7 @@ export class DeckCard extends Face {
             return;
         }
 
-        return this.hydrate(card, undefined, keep_display).cache();
+        return this.hydrate(card, undefined, keep_display);
     }
 
     async load_token(): Promise<Card> {
@@ -434,12 +394,6 @@ export class DeckCard extends Face {
         return this.flush().load(game, keep_display);
     }
 
-    flush(): this {
-        this.raw = null;
-        this.raw_name = null;
-        return super.flush();
-    }
-
     hydrate_printing(card: Card) {
         this.card = this.face = card;
         this.name = this.display_name();
@@ -454,7 +408,7 @@ export class DeckCard extends Face {
         super.hydrate(card, face);
 
         if (card) {
-            if (this.language.code() !== card.lang && this.language.is_default()) {
+            if (card.lang !== this.language.code() && this.language.is_default()) {
                 this.language = Language.match(card.lang);
             }
 
@@ -494,14 +448,6 @@ export class DeckCard extends Face {
         if (this === CardPanel.SELECTED) {
             CardPanel.open(this);
         }
-    }
-
-    cache(): this {
-        if (this.card) {
-            DeckCard.CACHE.put_each(this.cache_keys(), this.card);
-        }
-
-        return this;
     }
 
     invalid_set(): boolean {
@@ -971,7 +917,7 @@ export class DeckCard extends Face {
                     }
                 })
                 .replace(/^(name)\??$/i, (_, name) =>
-                    preserve_case(this.display_name(), name))
+                    preserve_case(this.name, name))
                 .replace(/^(\/+\s+)(back)$/i, (_, slash, back) =>
                     is_nullish(this.display.face_id) ? ''
                         : this.all_names()

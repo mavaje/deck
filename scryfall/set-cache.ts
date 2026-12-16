@@ -44,5 +44,9 @@ export class SetCache extends Cache<Set> {
             && this.get(code)?.[type]
             || code;
     }
+
+    is_alchemy(code: string): boolean {
+        return /^y\d\d$/i.test(code);
+    }
 }
 

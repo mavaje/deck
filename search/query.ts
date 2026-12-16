@@ -23,16 +23,19 @@ import {is_nullish} from "../value";
 import {Union} from "./search-term/union";
 import {SearchQuery} from "./search-term/search-query";
 import {DeckCard} from "../deck-card";
+import {SetTypeTerm} from "./search-term/set-type-term";
 
 type OptionalOperator<T> = [T | string] | [SearchTermOperator, T | string];
 
-export class Query implements SearchQuery {
+export class Query extends SearchQuery {
 
     private negate_next: boolean = false;
 
     constructor(
         private query: Intersection | Union = new Intersection()
-    ) {}
+    ) {
+        super();
+    }
 
     or(callback: (query: Query) => void): this {
         const union = new Query(new Union());
@@ -190,9 +193,18 @@ export class Query implements SearchQuery {
     set(set: string): this;
     set(...sets: string[]): this;
     set(...sets: string[]): this {
+        sets = sets.filter(Boolean);
+        if (sets.length === 0) return this;
         return this.add_term(
             SetTerm,
             [sets],
+        );
+    }
+
+    set_type(type: string): this {
+        return this.add_term(
+            SetTypeTerm,
+            [type],
         );
     }
 

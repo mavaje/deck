@@ -30,7 +30,7 @@ export class DeckValidationTest extends Test {
                 format: Format.modern,
                 input: `59 Forest`,
                 errors: [
-                    {type: 'too-few-cards'},
+                    {type: 'deck.too-few-cards'},
                 ],
             },
             {
@@ -41,7 +41,7 @@ export class DeckValidationTest extends Test {
                     48 Forest
                 `,
                 errors: [
-                    {type: 'too-few-cards'},
+                    {type: 'deck.too-few-cards'},
                 ],
             },
             {
@@ -52,7 +52,7 @@ export class DeckValidationTest extends Test {
                     50 Forest
                 `,
                 errors: [
-                    {type: 'too-many-cards'},
+                    {type: 'deck.too-many-cards'},
                 ],
             },
             {
@@ -65,7 +65,7 @@ export class DeckValidationTest extends Test {
                     Forest
                 `,
                 errors: [
-                    {type: 'too-many-sideboard-cards'},
+                    {type: 'zone.too-many-cards'},
                 ],
             },
             {
@@ -76,7 +76,7 @@ export class DeckValidationTest extends Test {
                     16 Forest
                 `,
                 errors: [
-                    {type: 'too-many-sideboard-cards'},
+                    {type: 'zone.too-many-cards'},
                 ],
             },
             {
@@ -87,14 +87,14 @@ export class DeckValidationTest extends Test {
                     29 Forest
                 `,
                 errors: [
-                    {type: 'too-many-commanders'},
+                    {type: 'zone.too-many-cards'},
                 ],
             },
             {
                 format: Format.commander,
                 input: `100 Forest`,
                 errors: [
-                    {type: 'too-few-commanders'},
+                    {type: 'zone.too-few-cards'},
                 ],
             },
             {
@@ -105,7 +105,7 @@ export class DeckValidationTest extends Test {
                     98 Forest
                 `,
                 errors: [
-                    {type: 'too-many-commanders'},
+                    {type: 'zone.too-many-cards'},
                 ],
             },
             {
@@ -124,7 +124,7 @@ export class DeckValidationTest extends Test {
                     49 Forest
                 `,
                 errors: [
-                    {type: 'illegal-commander'},
+                    {type: 'card.illegal-zone'},
                 ],
             },
             {
@@ -159,7 +159,7 @@ export class DeckValidationTest extends Test {
                     49 Swamp
                 `,
                 errors: [
-                    {type: 'too-many-commanders'},
+                    {type: 'zone.too-many-cards'},
                 ],
             },
             {
@@ -186,7 +186,7 @@ export class DeckValidationTest extends Test {
                     17 Mountain
                 `,
                 errors: [
-                    {type: 'too-many-commanders'},
+                    {type: 'zone.too-many-cards'},
                 ],
             },
             {
@@ -220,7 +220,7 @@ export class DeckValidationTest extends Test {
                     49 Mountain
                 `,
                 errors: [
-                    {type: 'color-identity-error'},
+                    {type: 'card.breaks-color-identity'},
                 ],
             },
             {
@@ -232,7 +232,7 @@ export class DeckValidationTest extends Test {
                     49 Forest
                 `,
                 errors: [
-                    {type: 'illegal-commander'},
+                    {type: 'card.illegal-zone'},
                 ],
             },
             {
@@ -265,7 +265,7 @@ export class DeckValidationTest extends Test {
                     29 Forest
                 `,
                 errors: [
-                    {type: 'too-few-commanders'},
+                    {type: 'zone.too-few-cards'},
                 ],
             },
             {
@@ -278,7 +278,7 @@ export class DeckValidationTest extends Test {
                     28 Forest
                 `,
                 errors: [
-                    {type: 'too-many-commanders'},
+                    {type: 'zone.too-many-cards'},
                 ],
             },
             {
@@ -290,8 +290,8 @@ export class DeckValidationTest extends Test {
                     58 Forest
                 `,
                 errors: [
-                    {type: 'too-many-commanders'},
-                    {type: 'illegal-commander'},
+                    {type: 'zone.too-many-cards'},
+                    {type: 'card.illegal-zone'},
                 ],
             },
             {
@@ -302,8 +302,8 @@ export class DeckValidationTest extends Test {
                     59 Forest
                 `,
                 errors: [
-                    {type: 'too-few-commanders'},
-                    {type: 'illegal-commander'},
+                    {type: 'zone.too-few-cards'},
+                    {type: 'card.illegal-zone'},
                 ],
             },
             {
@@ -316,8 +316,8 @@ export class DeckValidationTest extends Test {
                     28 Forest
                 `,
                 errors: [
-                    {type: 'too-many-commanders'},
-                    {type: 'illegal-commander'},
+                    {type: 'zone.too-many-cards'},
+                    {type: 'card.illegal-zone'},
                 ],
             },
             {
@@ -329,7 +329,7 @@ export class DeckValidationTest extends Test {
                     48 Forest
                 `,
                 errors: [
-                    {type: 'illegal-card', cards: [{name: 'Black Lotus'}]},
+                    {type: 'card.illegal', cards: [{name: 'Black Lotus'}]},
                 ],
             },
             {
@@ -341,7 +341,7 @@ export class DeckValidationTest extends Test {
                     47 Forest
                 `,
                 errors: [
-                    {type: 'too-many-copies'},
+                    {type: 'card.too-many-copies'},
                 ],
             },
             {
@@ -355,7 +355,7 @@ export class DeckValidationTest extends Test {
                     28 Swamp
                 `,
                 errors: [
-                    {type: 'deck-restriction-error', cards: [{name: 'Reflections of Littjara'}]},
+                    {type: 'card.breaks-restriction', cards: [{name: 'Reflections of Littjara'}]},
                 ],
             },
             {
@@ -371,7 +371,7 @@ export class DeckValidationTest extends Test {
                 `,
                 errors: [
                     {
-                        type: 'deck-restriction-error',
+                        type: 'card.breaks-restriction',
                         cards: [
                             {name: 'The Great Henge'},
                             {name: 'Fire // Ice'},
@@ -390,7 +390,7 @@ export class DeckValidationTest extends Test {
                     28 Plains
                 `,
                 errors: [
-                    {type: 'deck-restriction-error', cards: [{name: 'Birds of Paradise'}]},
+                    {type: 'card.breaks-restriction', cards: [{name: 'Birds of Paradise'}]},
                 ],
             },
             {
@@ -403,7 +403,7 @@ export class DeckValidationTest extends Test {
                     28 Island
                 `,
                 errors: [
-                    {type: 'deck-restriction-error', cards: [{name: 'Rampant Growth'}]},
+                    {type: 'card.breaks-restriction', cards: [{name: 'Rampant Growth'}]},
                 ],
             },
             {
@@ -416,7 +416,7 @@ export class DeckValidationTest extends Test {
                     28 Swamp
                 `,
                 errors: [
-                    {type: 'deck-restriction-error', cards: [{name: 'Rhystic Study'}]},
+                    {type: 'card.breaks-restriction', cards: [{name: 'Rhystic Study'}]},
                 ],
             },
             {
@@ -429,7 +429,7 @@ export class DeckValidationTest extends Test {
                     28 Mountain
                 `,
                 errors: [
-                    {type: 'deck-restriction-error', cards: [{name: 'Lightning Bolt'}]},
+                    {type: 'card.breaks-restriction', cards: [{name: 'Lightning Bolt'}]},
                 ],
             },
             {
@@ -442,7 +442,7 @@ export class DeckValidationTest extends Test {
                     28 Mountain
                 `,
                 errors: [
-                    {type: 'deck-restriction-error', cards: [{name: 'Arcane Signet'}]},
+                    {type: 'card.breaks-restriction', cards: [{name: 'Arcane Signet'}]},
                 ],
             },
             {
@@ -456,7 +456,7 @@ export class DeckValidationTest extends Test {
                     28 Forest
                 `,
                 errors: [
-                    {type: 'deck-restriction-error', cards: [{name: 'Arcane Signet'}]},
+                    {type: 'card.breaks-restriction', cards: [{name: 'Arcane Signet'}]},
                 ],
             },
             {
@@ -468,7 +468,7 @@ export class DeckValidationTest extends Test {
                     39 Plains
                 `,
                 errors: [
-                    {type: 'deck-restriction-error'},
+                    {type: 'card.breaks-restriction'},
                 ],
             },
             {
@@ -494,7 +494,7 @@ export class DeckValidationTest extends Test {
                     27 Plains
                 `,
                 errors: [
-                    {type: 'deck-restriction-error', cards: [
+                    {type: 'card.breaks-restriction', cards: [
                         {name: 'Rhythm of the Wild'},
                     ]},
                 ],
@@ -607,7 +607,7 @@ export class DeckValidationTest extends Test {
                     17 Forest
                 `,
                 errors: [
-                    {type: 'color-identity-error', cards: [{name: 'Beacon Bolt'}]},
+                    {type: 'card.breaks-color-identity', cards: [{name: 'Beacon Bolt'}]},
                 ],
             },
             {
@@ -650,7 +650,7 @@ export class DeckValidationTest extends Test {
                     Black Lotus
                 `,
                 errors: [
-                    {type: 'illegal-card', cards: [{name: 'Black Lotus'}]},
+                    {type: 'card.illegal', cards: [{name: 'Black Lotus'}]},
                 ],
             },
             {
@@ -667,7 +667,7 @@ export class DeckValidationTest extends Test {
                     Morphic Tide
                 `,
                 errors: [
-                    {type: 'too-few-cards', zone: Zone.planar},
+                    {type: 'deck.too-few-cards', zone: Zone.planar},
                 ],
             },
             {
@@ -685,7 +685,7 @@ export class DeckValidationTest extends Test {
                     Planewide Disaster
                 `,
                 errors: [
-                    {type: 'planar-deck-error'},
+                    {type: 'card.too-many-copies'},
                 ],
             },
             {
@@ -702,7 +702,7 @@ export class DeckValidationTest extends Test {
                     Morphic Tide
                 `,
                 errors: [
-                    {type: 'too-many-copies', cards: [{name: 'Bant'}]},
+                    {type: 'card.too-many-copies', cards: [{name: 'Bant'}]},
                 ],
             },
             {
@@ -722,7 +722,7 @@ export class DeckValidationTest extends Test {
                     54 Plains
                 `,
                 errors: [
-                    {type: 'too-few-cards'},
+                    {type: 'deck.too-few-cards'},
                 ],
             },
             {
@@ -744,7 +744,7 @@ export class DeckValidationTest extends Test {
                     74 Plains
                 `,
                 errors: [
-                    {type: 'deck-restriction-error'},
+                    {type: 'card.breaks-restriction'},
                 ],
             },
             {
@@ -754,7 +754,7 @@ export class DeckValidationTest extends Test {
                     Plains
                 `,
                 errors: [
-                    {type: 'deck-restriction-error', cards: [{name: 'Plains'}]},
+                    {type: 'card.breaks-restriction', cards: [{name: 'Plains'}]},
                 ],
             },
         ] as {

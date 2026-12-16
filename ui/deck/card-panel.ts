@@ -83,6 +83,16 @@ export class CardPanel extends Panel {
         }
 
         HTML.div(
+            {id: 'card-errors'},
+            DeckView.errors
+                .filter(error => error.cards?.includes(card))
+                .map(error => HTML.div({
+                    id: `card-error.${error.type}`,
+                    class: ['alert', 'error', 'fade-in'],
+                }, error.message)),
+        );
+
+        HTML.div(
             {id: 'card-panel-card-container'},
             CardView.render(card, `card-panel-card`, {location: 'panel'}),
         );
@@ -137,11 +147,10 @@ export class CardPanel extends Panel {
         HTML.input({
             id: 'set-input',
             class: card.invalid_set() && 'error',
-            value: card.set?.toUpperCase() || '',
+            value: card.set || '',
             onchange: input => {
                 const set = API.SETS.normalise(input.value);
                 CardEditFields.do(card, {set: set || null});
-                input.value = set.toUpperCase();
             },
             onkeydown,
         });

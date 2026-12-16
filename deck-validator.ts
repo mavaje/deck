@@ -7,19 +7,17 @@ import {Zone} from "./designation/zone";
 import {RuleBreak} from "./rule-break";
 
 export type DeckErrorType =
-    'too-few-cards' |
-    'too-many-cards' |
-    'too-few-commanders' |
-    'too-many-commanders' |
-    'too-many-sideboard-cards' |
-    'too-many-copies' |
-    'unavailable-card'|
-    'illegal-card'|
-    'illegal-commander' |
-    'illegal-companion' |
-    'color-identity-error' |
-    'deck-restriction-error' |
-    'planar-deck-error';
+    'deck.too-few-cards' |
+    'deck.too-many-cards' |
+    'zone.too-few-cards' |
+    'zone.too-many-cards' |
+    'card.too-many-copies' |
+    'card.unavailable' |
+    'card.not-legal' |
+    'card.banned' |
+    'card.illegal-zone' |
+    'card.breaks-color-identity' |
+    'card.breaks-restriction';
 
 export type DeckError = {
     type: DeckErrorType;
@@ -49,7 +47,7 @@ export class DeckValidator {
             const unavailable_cards = this.deck.filter(card => !card.is_available(game));
             if (unavailable_cards.count() > 0) {
                 errors.push({
-                    type: 'unavailable-card',
+                    type: 'card.unavailable',
                     message: `These cards are unavailable in ${game.name}`,
                     cards: unavailable_cards,
                 });
@@ -70,7 +68,7 @@ export class DeckValidator {
                 .filter(card => card.legality(format) === 'banned');
             if (banned_cards.count() > 0) {
                 errors.push({
-                    type: 'illegal-card',
+                    type: 'card.banned',
                     message: `These cards are banned in this format`,
                     cards: banned_cards,
                 });
@@ -81,7 +79,7 @@ export class DeckValidator {
                 .filter(card => card.legality(format) === 'not_legal');
             if (illegal_cards.count() > 0) {
                 errors.push({
-                    type: 'illegal-card',
+                    type: 'card.not-legal',
                     message: `These cards are not legal in this format`,
                     cards: illegal_cards,
                 });
@@ -93,14 +91,14 @@ export class DeckValidator {
                 this.rulebreaks.forEach(rulebreak => min_cards -= rulebreak.breaks_deck_min());
                 if (card_count < min_cards) {
                     errors.push({
-                        type: 'too-few-cards',
+                        type: 'deck.too-few-cards',
                         message: `You have ${card_count} cards, you need at least ${min_cards}`,
                         zone: Zone.deck,
                     });
                 }
             } else if (card_count > format.max_cards() && !this.rulebreaks.some(rulebreak => rulebreak.breaks_deck_max())) {
                 errors.push({
-                    type: 'too-many-cards',
+                    type: 'deck.too-many-cards',
                     message: `You have ${card_count} cards, you can have up to ${format.max_cards()}`,
                     zone: Zone.deck,
                 });
@@ -109,7 +107,7 @@ export class DeckValidator {
             const sideboard = this.deck.zone(Zone.sideboard);
             if (sideboard.count() > format.sideboard_limit) {
                 errors.push({
-                    type: 'too-many-sideboard-cards',
+                    type: 'zone.too-many-cards',
                     message: `You have ${sideboard.count()} cards in your sideboard, you can have up to ${format.sideboard_limit}`,
                     zone: Zone.sideboard,
                 });
@@ -128,19 +126,19 @@ export class DeckValidator {
                 if (!has_legal_pair) {
                     if (commander_count < 1) {
                         errors.push({
-                            type: 'too-few-commanders',
+                            type: 'zone.too-few-cards',
                             message: `You must have a commander in this format`,
                             zone: Zone.commander,
                         });
                     } else if (commander_count > 1) {
                         errors.push({
-                            type: 'too-many-commanders',
+                            type: 'zone.too-many-cards',
                             message: `You cannot have more than one commander`,
                             zone: Zone.commander,
                         });
                     } else if (format.has_signature_spell) {
                         errors.push({
-                            type: 'too-few-commanders',
+                            type: 'zone.too-few-cards',
                             message: `You must have an oathbreaker and a signature spell`,
                             zone: Zone.commander,
                         });
@@ -150,7 +148,7 @@ export class DeckValidator {
 
                     if (illegal_commanders.count() > 0) {
                         errors.push({
-                            type: 'illegal-commander',
+                            type: 'card.illegal-zone',
                             message: `These cards cannot be commanders in this format`,
                             cards: illegal_commanders,
                         });
@@ -159,7 +157,7 @@ export class DeckValidator {
             } else {
                 if (commander_count > 0) {
                     errors.push({
-                        type: 'too-many-commanders',
+                        type: 'zone.too-many-cards',
                         message: `You cannot have commanders in this format`,
                         zone: Zone.commander,
                     });
@@ -197,7 +195,7 @@ export class DeckValidator {
 
         if (color_identity_breaks.length > 0) {
             errors.push({
-                type: 'color-identity-error',
+                type: 'card.breaks-color-identity',
                 message: `This card is not within your commander color identity`,
                 cards: color_identity_breaks,
             });
@@ -209,7 +207,7 @@ export class DeckValidator {
                 const max = card.copy_limit(format);
                 if (count > max) {
                     errors.push({
-                        type: 'too-many-copies',
+                        type: 'card.too-many-copies',
                         message: `You have ${count} of this card, you can only have ${max}`,
                         cards: [card],
                     });
@@ -225,13 +223,13 @@ export class DeckValidator {
 
             if (zone_cards.count() < zone.min_cards()) {
                 errors.push({
-                    type: 'too-few-cards',
+                    type: 'deck.too-few-cards',
                     message: `You must have at least ${zone.min_cards()} cards in a ${zone.name.toLowerCase()}`,
                     zone: zone,
                 });
             } else if (zone_cards.count() > zone.max_cards()) {
                 errors.push({
-                    type: 'too-many-cards',
+                    type: 'deck.too-many-cards',
                     message: `You can only have ${zone.max_cards()} cards in a ${zone.name.toLowerCase()}`,
                     zone: zone,
                 });
@@ -243,7 +241,7 @@ export class DeckValidator {
 
                 if (too_many.count() > 0) {
                     errors.push({
-                        type: 'too-many-copies',
+                        type: 'card.too-many-copies',
                         message: `You have only ${zone.copy_limit} copy of each card in a ${zone.name}`,
                         cards: too_many,
                     });
@@ -256,7 +254,7 @@ export class DeckValidator {
 
                 if (wrong_type.count() > 0) {
                     errors.push({
-                        type: 'illegal-card',
+                        type: 'card.illegal-zone',
                         message: `A ${zone.name} can contain only ${zone.card_types.join(' or ')} cards`,
                         cards: wrong_type,
                     });
@@ -268,7 +266,7 @@ export class DeckValidator {
             .filter(card => card.is_type('Phenomenon'));
         if (phenomena.count() > 2) {
             errors.push({
-                type: 'planar-deck-error',
+                type: 'card.too-many-copies',
                 message: `You can have up to 2 phenomenon cards in a planar deck`,
                 cards: phenomena,
             });
@@ -308,7 +306,7 @@ export class DeckValidator {
 
                 return deck.count() > 0
                     ? [{
-                        type: 'deck-restriction-error',
+                        type: 'card.breaks-restriction',
                         message: `Only ${description} are allowed in a deck with this companion`,
                         cards: deck,
                     }]
@@ -321,7 +319,7 @@ export class DeckValidator {
 
                 return deck.count() > 0
                     ? [{
-                        type: 'deck-restriction-error',
+                        type: 'card.breaks-restriction',
                         message: `Each card must has unique symbols in its mana cost with this companion`,
                         cards: deck,
                     }]
@@ -338,7 +336,7 @@ export class DeckValidator {
 
                     return deck.count() < format.min_cards() + count
                         ? [{
-                            type: 'deck-restriction-error',
+                            type: 'card.breaks-restriction',
                             message: `You must have ${count} more cards in a deck with this companion`,
                         }]
                         : [];
@@ -370,7 +368,7 @@ export class DeckValidator {
 
                     return deck.count() > 0
                         ? [{
-                            type: 'deck-restriction-error',
+                            type: 'card.breaks-restriction',
                             message: `${each_card} must be a ${joined_types} card with this companion`,
                             cards: deck,
                         }]
@@ -391,7 +389,7 @@ export class DeckValidator {
 
                     return deck.count() > 0
                         ? [{
-                            type: 'deck-restriction-error',
+                            type: 'card.breaks-restriction',
                             message: `${each_card} must have mana value ${mv} or ${dir}`,
                             cards: deck,
                         }]
@@ -403,7 +401,7 @@ export class DeckValidator {
                     deck = deck.filter_by_count(count => count > 1);
                     return deck.count() > 0
                         ? [{
-                            type: 'deck-restriction-error',
+                            type: 'card.breaks-restriction',
                             message: `${each_card} must have a different name`,
                             cards: deck,
                         }]
@@ -427,7 +425,7 @@ export class DeckValidator {
 
                     return deck.count() > 0
                         ? [{
-                            type: 'deck-restriction-error',
+                            type: 'card.breaks-restriction',
                             message: `${each_card} must share a card type`,
                             cards: deck,
                         }]
@@ -440,7 +438,7 @@ export class DeckValidator {
 
                     return deck.count() > 0
                         ? [{
-                            type: 'deck-restriction-error',
+                            type: 'card.breaks-restriction',
                             message: `${each_card} must have an activated ability`,
                             cards: deck,
                         }]
@@ -457,7 +455,7 @@ export class DeckValidator {
 
                 return deck.count() > 0
                     ? [{
-                        type: 'deck-restriction-error',
+                        type: 'card.breaks-restriction',
                         message: `You can't have any ${joined_types} in your deck`,
                         cards: deck,
                     }]

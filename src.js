@@ -466,6 +466,68 @@ var init_cache = __esm({
   }
 });
 
+// scryfall/one-time-loader.ts
+var OneTimeLoader;
+var init_one_time_loader = __esm({
+  "scryfall/one-time-loader.ts"() {
+    OneTimeLoader = class {
+      promise = null;
+      is_loaded = false;
+      async load(callback) {
+        this.promise ??= callback();
+        const result = await this.promise;
+        this.is_loaded = true;
+        return result;
+      }
+    };
+  }
+});
+
+// scryfall/set-cache.ts
+var SetCache;
+var init_set_cache = __esm({
+  "scryfall/set-cache.ts"() {
+    init_one_time_loader();
+    init_cache();
+    init_api();
+    init_text();
+    SetCache = class extends Cache {
+      loader = new OneTimeLoader();
+      async load() {
+        await this.loader.load(async () => {
+          const set_list = await API.sets();
+          set_list?.data.forEach((set) => {
+            this.put(set.code, set);
+            if (set.arena_code) {
+              this.put(set.arena_code, set);
+            }
+            if (set.mtgo_code) {
+              this.put(set.mtgo_code, set);
+            }
+          });
+        });
+      }
+      is_loaded() {
+        return this.loader.is_loaded;
+      }
+      normalise_key(key) {
+        return normalise(
+          key,
+          false,
+          /[^0-9a-z]/g
+        );
+      }
+      normalise(code, type = "code") {
+        code = this.normalise_key(code);
+        return code && this.get(code)?.[type] || code;
+      }
+      is_alchemy(code) {
+        return /^y\d\d$/i.test(code);
+      }
+    };
+  }
+});
+
 // designation/language.ts
 var Language;
 var init_language = __esm({
@@ -528,366 +590,173 @@ var init_language = __esm({
   }
 });
 
-// scryfall/one-time-loader.ts
-var OneTimeLoader;
-var init_one_time_loader = __esm({
-  "scryfall/one-time-loader.ts"() {
-    OneTimeLoader = class {
-      promise = null;
-      is_loaded = false;
-      async load(callback) {
-        this.promise ??= callback();
-        const result = await this.promise;
-        this.is_loaded = true;
-        return result;
-      }
-    };
-  }
-});
-
-// scryfall/set-cache.ts
-var SetCache;
-var init_set_cache = __esm({
-  "scryfall/set-cache.ts"() {
-    init_one_time_loader();
-    init_cache();
-    init_api();
-    init_text();
-    SetCache = class extends Cache {
-      loader = new OneTimeLoader();
-      async load() {
-        await this.loader.load(async () => {
-          const set_list = await API.sets();
-          set_list?.data.forEach((set) => {
-            this.put(set.code, set);
-            if (set.arena_code) {
-              this.put(set.arena_code, set);
-            }
-            if (set.mtgo_code) {
-              this.put(set.mtgo_code, set);
-            }
-          });
-        });
-      }
-      is_loaded() {
-        return this.loader.is_loaded;
-      }
-      normalise_key(key) {
-        return normalise(
-          key,
-          false,
-          /[^0-9a-z]/g
-        );
-      }
-      normalise(code, type = "code") {
-        code = this.normalise_key(code);
-        return code && this.get(code)?.[type] || code;
-      }
-    };
-  }
-});
-
-// scryfall/api.ts
-var API;
-var init_api = __esm({
-  "scryfall/api.ts"() {
-    init_cache();
-    init_text();
-    init_language();
-    init_set_cache();
-    API = class _API {
-      static BASE_URL = "https://api.scryfall.com";
-      static LAST_REQUEST = null;
-      static TOO_MANY_REQUESTS = false;
-      static CACHE = new Cache();
-      static SETS = new SetCache();
-      static {
-        setTimeout(() => this.SETS.load());
-      }
-      static url(path, parameters = {}) {
-        let url = `${this.BASE_URL}/${path}`;
-        const query = new URLSearchParams();
-        Object.entries(parameters).forEach(([key, value]) => {
-          if (value) query.set(key, value);
-        });
-        if (query.size > 0) url += `?${query}`;
-        return url;
-      }
-      static async request(method, url, body) {
-        const get = () => new Promise((done) => {
-          const request = new XMLHttpRequest();
-          request.open(method, url);
-          request.setRequestHeader("Accept", "application/json");
-          request.addEventListener("load", () => {
-            const response = JSON.parse(request.responseText);
-            if (response.object !== "error") {
-              done(response);
-            } else {
-              if (can_cache) this.CACHE.forget(url);
-              console.error(response);
-              done(null);
-            }
-          });
-          request.addEventListener("error", () => {
-            this.TOO_MANY_REQUESTS = true;
-            done(null);
-            setTimeout(() => this.TOO_MANY_REQUESTS = false, 1e4);
-          });
-          if (body) {
-            request.setRequestHeader("Content-Type", "application/json;charset=UTF-8");
-          }
-          const throttle = this.TOO_MANY_REQUESTS ? 1e4 : /\/cards\/(search|named|random|collection)/.test(url) ? 500 : 100;
-          const now = Date.now();
-          const timeout = Math.max(0, _API.LAST_REQUEST - now + throttle);
-          _API.LAST_REQUEST = now + timeout;
-          setTimeout(() => {
-            if (this.TOO_MANY_REQUESTS) {
-              return done(null);
-            }
-            console.log(`${method} ${url}`, body ?? "");
-            request.send(body ? JSON.stringify(body) : null);
-          }, timeout);
-        });
-        const can_cache = method === "GET" && !body;
-        if (can_cache) {
-          if (this.CACHE.has(url)) {
-            console.log(`${method} ${url} (cached)`, body ?? "");
-          }
-          return this.CACHE.remember(url, get);
-        } else {
-          return get();
-        }
-      }
-      static async get(url) {
-        return this.request("GET", url);
-      }
-      static async post(url, payload) {
-        return this.request("POST", url, payload);
-      }
-      static card_url(set, collector_number, language, parameters = {}) {
-        return this.url(language && language !== Language.DEFAULT.code() ? `cards/${set}/${collector_number}/${language}` : `cards/${set}/${collector_number}`, parameters);
-      }
-      static card_named_url(name, set, exact = false, parameters = {}) {
-        name = normalise(name);
-        return this.url(`cards/named`, {
-          [exact ? "exact" : "fuzzy"]: name,
-          set,
-          ...parameters
-        });
-      }
-      static card_random_url(parameters = {}) {
-        return this.url(`cards/random`, parameters);
-      }
-      static card_search_url(query, parameters = {}) {
-        return this.url(`cards/search`, { q: query, ...parameters });
-      }
-      static card_autocomplete_url(name, parameters = {}) {
-        name = normalise(name);
-        return this.url(`cards/autocomplete`, { q: name, ...parameters });
-      }
-      static set_url(code, parameters = {}) {
-        return this.url(`sets/${code}`, parameters);
-      }
-      static sets_url(parameters = {}) {
-        return this.url(`sets`, parameters);
-      }
-      static catalog_url(type, parameters = {}) {
-        return this.url(`catalog/${type}`, parameters);
-      }
-      static card(set, collector_number, language) {
-        return this.get(this.card_url(set, collector_number, language));
-      }
-      static card_named(name, set, exact = false) {
-        if (!normalise(name)) return null;
-        return this.get(this.card_named_url(name, set, exact));
-      }
-      static random_card(query) {
-        return this.get(this.card_random_url({ q: query }));
-      }
-      static first_card(query) {
-        return this.card_search(query).then((list) => list?.data[0]);
-      }
-      static card_autocomplete(name) {
-        return this.get(this.card_autocomplete_url(name));
-      }
-      static CARDS_MAX = 75;
-      static cards(identifiers) {
-        identifiers.forEach((identifier) => {
-          Object.entries({
-            id: String,
-            mtgo_id: Number,
-            multiverse_id: Number,
-            oracle_id: String,
-            illustration_id: String,
-            name: String,
-            set: String,
-            collector_number: String
-          }).forEach(([key, type]) => {
-            if (identifier[key]) {
-              identifier[key] = type(identifier[key]);
-            } else {
-              delete identifier[key];
-            }
-          });
-        });
-        return this.post(this.url(`cards/collection`), { identifiers });
-      }
-      static card_search(query) {
-        return this.get(this.card_search_url(query));
-      }
-      static set(code) {
-        return this.get(this.set_url(code));
-      }
-      static sets() {
-        return this.get(this.sets_url());
-      }
-      static next_page(page) {
-        console.assert(!!page.next_page);
-        return this.get(page.next_page);
-      }
-      static catalog(type) {
-        return this.get(this.catalog_url(type));
-      }
-    };
-  }
-});
-
-// rule-break.ts
-var RuleBreak;
-var init_rule_break = __esm({
-  "rule-break.ts"() {
-    RuleBreak = class _RuleBreak {
-      constructor(no_deck_max = false, deck_min_reduction = 0, extra_colors = 0, types = null, min_mv = 0) {
-        this.no_deck_max = no_deck_max;
-        this.deck_min_reduction = deck_min_reduction;
-        this.extra_colors = extra_colors;
-        this.types = types;
-        this.min_mv = min_mv;
-      }
-      no_deck_max;
-      deck_min_reduction;
-      extra_colors;
-      types;
-      min_mv;
-      static parse_types(types) {
-        return types?.split(" and ").map((t) => t.split(" "));
-      }
-      static additional_color_id(types = null, min_mv) {
-        return new _RuleBreak(
-          void 0,
-          void 0,
-          1,
-          this.parse_types(types),
-          Number.parseInt(min_mv) || 0
-        );
-      }
-      static any_color_id(types, min_mv) {
-        return new _RuleBreak(
-          void 0,
-          void 0,
-          Infinity,
-          this.parse_types(types),
-          Number.parseInt(min_mv) || 0
-        );
-      }
-      static no_deck_max() {
-        return new _RuleBreak(
-          true
-        );
-      }
-      static reduced_deck_min(reduction) {
-        return new _RuleBreak(
-          void 0,
-          reduction
-        );
-      }
-      breaks_color_identity(card) {
-        if (card.front_face().mana_value() < this.min_mv) return false;
-        if (this.types && !card.is_any_type(this.types)) return false;
-        return this.extra_colors > 0;
-      }
-      breaks_deck_max() {
-        return this.no_deck_max;
-      }
-      breaks_deck_min() {
-        return this.deck_min_reduction;
-      }
-      use() {
-        this.extra_colors -= 1;
-      }
-    };
-  }
-});
-
-// designation/condition.ts
-var Condition;
-var init_condition = __esm({
-  "designation/condition.ts"() {
-    init_designation();
-    init_text();
-    Condition = class _Condition extends Designation {
-      static prefix = "cond";
-      static near_mint = new _Condition("Near Mint", ["nm", "new", "mint"]);
-      static slightly_played = new _Condition("Slightly Played", ["sl", "slight played", "slight wear"]);
-      static medium_played = new _Condition("Medium Played", ["mp", "medium wear"]);
-      static heavily_played = new _Condition("Heavily Played", ["hp", "heavy played", "heavy wear"]);
-      regexp(code) {
-        return new RegExp(`^(${normalise(code).replaceAll(" ", ".?").replaceAll(/ed$/g, "(ed)?")})$`, "i");
-      }
-    };
-  }
-});
-
-// designation/finish.ts
-var Finish;
-var init_finish = __esm({
-  "designation/finish.ts"() {
-    init_designation();
-    Finish = class _Finish extends Designation {
-      static prefix = "fin";
-      static nonfoil = new _Finish("Non-Foil", ["nf"]);
-      static foil = new _Finish("Foil", ["f"]);
-      static etched = new _Finish("Etched", ["et"]);
-      static DEFAULT = this.nonfoil;
-      sf_finish() {
-        return this.name.toLowerCase().replaceAll(/[^a-z]/g, "");
-      }
-      is_default() {
-        return this === _Finish.DEFAULT;
-      }
-      static first_for_card(card) {
-        return _Finish.all().find((finish) => card.finishes.includes(finish.sf_finish()));
-      }
-    };
-  }
-});
-
-// designation/tag.ts
-var Tag;
-var init_tag = __esm({
-  "designation/tag.ts"() {
-    init_designation();
-    Tag = class _Tag extends Designation {
-      constructor(tag, codes, hex) {
-        super(tag, codes);
-        this.hex = hex;
-      }
-      hex;
-      static prefix = "tag";
-      static allows_numeric_keys = true;
-      static match_or_new(input, hex) {
-        let tag = _Tag.match(input);
-        if (!tag) {
-          tag = new _Tag(input, void 0, hex?.toLowerCase());
-          this[tag.code()] = tag;
-        }
-        return tag;
-      }
-      to_string(separator = ":") {
-        return this.name + (this.hex ? separator + this.hex : "");
+// search/search-term/search-query.ts
+var SearchQuery;
+var init_search_query = __esm({
+  "search/search-term/search-query.ts"() {
+    SearchQuery = class {
+      can_filter() {
+        return true;
       }
       toString() {
         return this.to_string();
+      }
+    };
+  }
+});
+
+// search/search-term/intersection.ts
+var Intersection;
+var init_intersection = __esm({
+  "search/search-term/intersection.ts"() {
+    init_search_query();
+    Intersection = class _Intersection extends SearchQuery {
+      constructor(terms = []) {
+        super();
+        this.terms = terms;
+      }
+      terms;
+      static of(terms) {
+        terms = terms.filter(Boolean);
+        return terms.length > 1 ? new _Intersection(terms.flatMap((term) => term instanceof _Intersection ? term.terms : [term])) : terms[0] ?? null;
+      }
+      can_filter() {
+        return this.terms.some((term) => term.can_filter());
+      }
+      filter(card) {
+        return this.terms.filter((term) => term.can_filter()).every((term) => term.filter(card));
+      }
+      to_string() {
+        return this.terms.map((term) => term.to_string(true)).filter(Boolean).join(" ");
+      }
+    };
+  }
+});
+
+// search/search-term/search-term.ts
+var SearchTerm;
+var init_search_term = __esm({
+  "search/search-term/search-term.ts"() {
+    init_search_query();
+    init_value();
+    SearchTerm = class extends SearchQuery {
+      constructor(value, operator = ":", negate = false, key) {
+        super();
+        this.value = value;
+        this.operator = operator;
+        this.negate = negate;
+        this.key = key;
+        this.key ??= this.constructor.keys[0];
+      }
+      value;
+      operator;
+      negate;
+      key;
+      static keys;
+      static operators = [":", "=", "!=", "<", ">", "<=", ">="];
+      static default_operator = "=";
+      current_operator() {
+        return this.operator === ":" ? this.constructor.default_operator : this.operator;
+      }
+      compare(card_value) {
+        if (is_nullish(card_value)) return false;
+        switch (this.current_operator()) {
+          case "=":
+            return card_value === this.value;
+          case "!=":
+            return card_value !== this.value;
+          case "<":
+            return card_value < this.value;
+          case ">":
+            return card_value > this.value;
+          case "<=":
+            return card_value <= this.value;
+          case ">=":
+            return card_value >= this.value;
+        }
+      }
+      value_string() {
+        return `${this.value}`;
+      }
+      to_string() {
+        return [
+          this.negate ? "-" : "",
+          this.key,
+          this.operator,
+          this.value_string()
+        ].join("");
+      }
+      static parse(term) {
+        const regexp = new RegExp(
+          `^(?<negate>-)?(?<key>${this.keys.join("|")})(?<operator>${this.operators.join("|")})(?<value>.+)$`,
+          "i"
+        );
+        const match = term.match(regexp);
+        if (match) {
+          let { negate, key, operator, value } = match.groups;
+          return this.from_string(
+            value,
+            operator,
+            Boolean(negate),
+            key
+          );
+        }
+        return null;
+      }
+      static from_string(value, operator, negate = false, key) {
+        value = this.parse_value(value);
+        return !is_nullish(value) ? new this(
+          value,
+          operator,
+          negate,
+          key
+        ) : null;
+      }
+      static parse_value(value) {
+        return value;
+      }
+      static strip_quotes(string) {
+        const string_match = string.match(/^"(.+)"$/) ?? string.match(/^'(.+)'$/) ?? string.match(/^`(.+)`$/);
+        return string_match?.[1] ?? string;
+      }
+    };
+  }
+});
+
+// search/search-term/numeric-term.ts
+var NumericTerm;
+var init_numeric_term = __esm({
+  "search/search-term/numeric-term.ts"() {
+    init_search_term();
+    NumericTerm = class extends SearchTerm {
+      static parse_value(value) {
+        return Number.parseFloat(value) || 0;
+      }
+    };
+  }
+});
+
+// search/search-term/collector-number-term.ts
+var CollectorNumberTerm;
+var init_collector_number_term = __esm({
+  "search/search-term/collector-number-term.ts"() {
+    init_numeric_term();
+    init_search_term();
+    CollectorNumberTerm = class extends SearchTerm {
+      static keys = ["cn", "number"];
+      filter(card) {
+        let collector_number = card.card?.collector_number ?? card.collector_number;
+        if (this.current_operator() !== "=") {
+          collector_number = NumericTerm.parse_value(collector_number);
+        }
+        return this.negate !== this.compare(collector_number);
+      }
+      value_string() {
+        const { value } = this;
+        return typeof value === "number" ? `${value}` : `"${value}"`;
+      }
+      static parse_value(value) {
+        return /\D/.test(value) ? value : NumericTerm.parse_value(value);
       }
     };
   }
@@ -898,85 +767,6 @@ var COLORS;
 var init_types = __esm({
   "scryfall/types.ts"() {
     COLORS = ["W", "U", "B", "R", "G"];
-  }
-});
-
-// scryfall/catalog.ts
-var catalog_exports = {};
-__export(catalog_exports, {
-  Catalog: () => Catalog
-});
-var Catalog;
-var init_catalog = __esm({
-  "scryfall/catalog.ts"() {
-    init_api();
-    init_one_time_loader();
-    Catalog = class _Catalog {
-      constructor(type, extra = []) {
-        this.type = type;
-        this.extra = extra;
-        _Catalog.INSTANCES.push(this);
-      }
-      type;
-      extra;
-      static INSTANCES = [];
-      static LOADER = new OneTimeLoader();
-      static supertypes = new _Catalog("supertypes");
-      static card_types = new _Catalog("card-types", [
-        "Card",
-        "Stickers"
-      ]);
-      static artifact_types = new _Catalog("artifact-types");
-      static battle_types = new _Catalog("battle-types");
-      static creature_types = new _Catalog("creature-types");
-      static enchantment_types = new _Catalog("enchantment-types");
-      static land_types = new _Catalog("land-types");
-      static planeswalker_types = new _Catalog("planeswalker-types");
-      static spell_types = new _Catalog("spell-types");
-      static subtypes = {
-        "Land": _Catalog.land_types,
-        "Artifact": _Catalog.artifact_types,
-        "Enchantment": _Catalog.enchantment_types,
-        "Creature": _Catalog.creature_types,
-        "Kindred": _Catalog.creature_types,
-        "Battle": _Catalog.battle_types,
-        "Planeswalker": _Catalog.planeswalker_types,
-        "Instant": _Catalog.spell_types,
-        "Sorcery": _Catalog.spell_types
-      };
-      static keyword_abilities = new _Catalog("keyword-abilities");
-      loader = new OneTimeLoader();
-      data = [];
-      map = /* @__PURE__ */ new Set();
-      async load() {
-        await this.loader.load(async () => {
-          const catalog = await API.catalog(this.type);
-          if (catalog) {
-            this.data = catalog.data;
-            this.data.push(...this.extra);
-            this.data.forEach((type) => {
-              this.map.add(type);
-              this.map.add(type.toLowerCase());
-            });
-          }
-        });
-      }
-      static async load() {
-        await this.LOADER.load(() => Promise.all(this.INSTANCES.map((catalog) => catalog.load())));
-      }
-      has(type) {
-        return this.map.has(type);
-      }
-      all() {
-        return this.data;
-      }
-      filter(callback) {
-        return this.data.filter(callback);
-      }
-      any(callback) {
-        return this.data.some(callback);
-      }
-    };
   }
 });
 
@@ -1032,6 +822,13 @@ var init_english = __esm({
       "cond.mp": "Medium Played",
       "cond.hp": "Heavily Played",
       "delete": "Delete",
+      "error.card.unavailable": "This card is not available in {game}",
+      "error.card.banned": "This card is banned in {format}",
+      "error.card.not-legal": "This card is not legal in {format}",
+      "error.deck.too-few-cards": "Your deck must have at least {min} cards in {format}",
+      "error.deck.too-many-cards": "Your deck can't have more than {max} cards in {format}",
+      "error.zone.too-few-cards": "Your {zone} must have at least {min} cards",
+      "error.zone.too-many-cards": "Your {zone} can't have more than {max} cards",
       "export": "Export",
       "finish": "Finish",
       "fin.nf": "Non-Foil",
@@ -1300,6 +1097,8 @@ var init_spanish = __esm({
       "format.premodern": "Premodern",
       "format.predh": "PreDH",
       "format.tlr": "Tiny Leaders: Reborn",
+      "format.kitchen_table": "Mesa de cocina",
+      "format.kitchen_commander": "Commander de cocina",
       "game": "Plataforma",
       "game.paper": "Papel",
       "game.mtgo": "Magic Online",
@@ -1440,6 +1239,7 @@ var init_spanish = __esm({
       "zone.conspiracy": "Conspiraci\xF3n",
       "zone.hero": "H\xE9roe",
       "zone.cmdr": "Comandante",
+      "zone.oathbreaker": "Rompejuramentos",
       "zone.cmpn": "Compa\xF1ero",
       "zone.main": "Mazo",
       "zone.sb": "Banquillo",
@@ -1536,6 +1336,8 @@ var init_french = __esm({
       "format.premodern": "Premodern",
       "format.predh": "PreDH",
       "format.tlr": "Tiny Leaders: Reborn",
+      "format.kitchen_table": "Table de cuisine",
+      "format.kitchen_commander": "Commander de cuisine",
       "game": "Plateforme",
       "game.paper": "Papier",
       "game.mtgo": "Magic Online",
@@ -1676,6 +1478,7 @@ var init_french = __esm({
       "zone.conspiracy": "Conspiration",
       "zone.hero": "H\xE9ros",
       "zone.cmdr": "Commandant",
+      "zone.oathbreaker": "Briseur de serment",
       "zone.cmpn": "Compagnon",
       "zone.main": "Deck",
       "zone.sb": "R\xE9serve",
@@ -1772,6 +1575,8 @@ var init_german = __esm({
       "format.premodern": "Premodern",
       "format.predh": "PreDH",
       "format.tlr": "Tiny Leaders: Reborn",
+      "format.kitchen_table": "K\xFCchentisch",
+      "format.kitchen_commander": "K\xFCchentisch-Commander",
       "game": "Plattform",
       "game.paper": "Papier",
       "game.mtgo": "Magic Online",
@@ -1912,6 +1717,7 @@ var init_german = __esm({
       "zone.conspiracy": "Verschw\xF6rung",
       "zone.hero": "Held",
       "zone.cmdr": "Kommandeur",
+      "zone.oathbreaker": "Eidbrecher",
       "zone.cmpn": "Gef\xE4hrte",
       "zone.main": "Deck",
       "zone.sb": "Sideboard",
@@ -2008,6 +1814,8 @@ var init_italian = __esm({
       "format.premodern": "Premodern",
       "format.predh": "PreDH",
       "format.tlr": "Tiny Leaders: Reborn",
+      "format.kitchen_table": "Tavolo da cucina",
+      "format.kitchen_commander": "Commander da cucina",
       "game": "Piattaforma",
       "game.paper": "Cartaceo",
       "game.mtgo": "Magic Online",
@@ -2148,6 +1956,7 @@ var init_italian = __esm({
       "zone.conspiracy": "Cospirazione",
       "zone.hero": "Eroe",
       "zone.cmdr": "Comandante",
+      "zone.oathbreaker": "Spergiuro",
       "zone.cmpn": "Compagno",
       "zone.main": "Mazzo",
       "zone.sb": "Sideboard",
@@ -2244,6 +2053,8 @@ var init_portuguese = __esm({
       "format.premodern": "Premodern",
       "format.predh": "PreDH",
       "format.tlr": "Tiny Leaders: Reborn",
+      "format.kitchen_table": "Mesa de cozinha",
+      "format.kitchen_commander": "Commander de cozinha",
       "game": "Plataforma",
       "game.paper": "Papel",
       "game.mtgo": "Magic Online",
@@ -2384,6 +2195,7 @@ var init_portuguese = __esm({
       "zone.conspiracy": "Conspira\xE7\xE3o",
       "zone.hero": "Her\xF3i",
       "zone.cmdr": "Comandante",
+      "zone.oathbreaker": "Quebra-Juramento",
       "zone.cmpn": "Companheiro",
       "zone.main": "Deck",
       "zone.sb": "Sideboard",
@@ -2480,6 +2292,8 @@ var init_korean = __esm({
       "format.premodern": "\uD504\uB9AC\uBAA8\uB358",
       "format.predh": "\uD504\uB9ACEDH",
       "format.tlr": "\uD0C0\uC774\uB2C8 \uB9AC\uB354\uC2A4: \uB9AC\uBCF8",
+      "format.kitchen_table": "\uD0A4\uCE5C \uD14C\uC774\uBE14",
+      "format.kitchen_commander": "\uD0A4\uCE5C \uCEE4\uB9E8\uB354",
       "game": "\uD50C\uB7AB\uD3FC",
       "game.paper": "\uC2E4\uBB3C",
       "game.mtgo": "\uB9E4\uC9C1 \uC628\uB77C\uC778",
@@ -2620,6 +2434,7 @@ var init_korean = __esm({
       "zone.conspiracy": "\uC74C\uBAA8",
       "zone.hero": "\uC601\uC6C5",
       "zone.cmdr": "\uCEE4\uB9E8\uB354",
+      "zone.oathbreaker": "\uC624\uC4F0\uBE0C\uB808\uC774\uCEE4",
       "zone.cmpn": "\uB2E8\uC9DD",
       "zone.main": "\uB371",
       "zone.sb": "\uC0AC\uC774\uB4DC\uBCF4\uB4DC",
@@ -2716,6 +2531,8 @@ var init_japanese = __esm({
       "format.premodern": "\u30D7\u30EC\u30E2\u30C0\u30F3",
       "format.predh": "\u30D7\u30ECEDH",
       "format.tlr": "\u30BF\u30A4\u30CB\u30FC\u30FB\u30EA\u30FC\u30C0\u30FC\u30BA\uFF1A\u30EA\u30DC\u30FC\u30F3",
+      "format.kitchen_table": "\u30AD\u30C3\u30C1\u30F3\u30C6\u30FC\u30D6\u30EB",
+      "format.kitchen_commander": "\u30AD\u30C3\u30C1\u30F3\u7D71\u7387\u8005\u6226",
       "game": "\u30D7\u30E9\u30C3\u30C8\u30D5\u30A9\u30FC\u30E0",
       "game.paper": "\u7D19",
       "game.mtgo": "\u30DE\u30B8\u30C3\u30AF\u30FB\u30AA\u30F3\u30E9\u30A4\u30F3",
@@ -2856,6 +2673,7 @@ var init_japanese = __esm({
       "zone.conspiracy": "\u7B56\u7565",
       "zone.hero": "\u30D2\u30FC\u30ED\u30FC",
       "zone.cmdr": "\u7D71\u7387\u8005",
+      "zone.oathbreaker": "\u8A93\u7D04\u7834\u308A",
       "zone.cmpn": "\u76F8\u68D2",
       "zone.main": "\u30C7\u30C3\u30AD",
       "zone.sb": "\u30B5\u30A4\u30C9\u30DC\u30FC\u30C9",
@@ -2952,6 +2770,8 @@ var init_traditional_chinese = __esm({
       "format.premodern": "\u524D\u8FD1\u4EE3",
       "format.predh": "\u524DEDH",
       "format.tlr": "\u5C0F\u9818\u8896\uFF1A\u91CD\u751F",
+      "format.kitchen_table": "\u9910\u684C",
+      "format.kitchen_commander": "\u9910\u684C\u6307\u63EE\u5B98",
       "game": "\u5E73\u53F0",
       "game.paper": "\u5BE6\u9AD4",
       "game.mtgo": "\u9B54\u6CD5\u98A8\u96F2\u6703\u7DDA\u4E0A\u7248",
@@ -3092,6 +2912,7 @@ var init_traditional_chinese = __esm({
       "zone.conspiracy": "\u8A6D\u5C40",
       "zone.hero": "\u82F1\u96C4",
       "zone.cmdr": "\u6307\u63EE\u5B98",
+      "zone.oathbreaker": "\u7834\u8A93\u8005",
       "zone.cmpn": "\u884C\u4FB6",
       "zone.main": "\u5957\u724C",
       "zone.sb": "\u5099\u724C",
@@ -3188,6 +3009,8 @@ var init_simplified_chinese = __esm({
       "format.premodern": "\u524D\u8FD1\u4EE3",
       "format.predh": "\u524DEDH",
       "format.tlr": "\u5C0F\u9886\u8896\uFF1A\u91CD\u751F",
+      "format.kitchen_table": "\u9910\u684C",
+      "format.kitchen_commander": "\u9910\u684C\u6307\u6325\u5B98",
       "game": "\u5E73\u53F0",
       "game.paper": "\u5B9E\u4F53",
       "game.mtgo": "\u4E07\u667A\u724C\u5728\u7EBF",
@@ -3328,6 +3151,7 @@ var init_simplified_chinese = __esm({
       "zone.conspiracy": "\u8BE1\u5C40",
       "zone.hero": "\u82F1\u96C4",
       "zone.cmdr": "\u6307\u6325\u5B98",
+      "zone.oathbreaker": "\u7834\u8A93\u8005",
       "zone.cmpn": "\u884C\u4FA3",
       "zone.main": "\u5957\u724C",
       "zone.sb": "\u5907\u724C",
@@ -3424,6 +3248,8 @@ var init_russian = __esm({
       "format.premodern": "\u041F\u0440\u0435\u043C\u043E\u0434\u0435\u0440\u043D",
       "format.predh": "\u041F\u0440\u0435-EDH",
       "format.tlr": "\u0422\u0430\u0439\u043D\u0438 \u041B\u0438\u0434\u0435\u0440\u0441: \u0420\u0435\u0431\u043E\u0440\u043D",
+      "format.kitchen_table": "\u041A\u0443\u0445\u043E\u043D\u043D\u044B\u0439 \u0441\u0442\u043E\u043B",
+      "format.kitchen_commander": "\u041A\u0443\u0445\u043E\u043D\u043D\u044B\u0439 \u041A\u043E\u043C\u0430\u043D\u0434\u0438\u0440",
       "game": "\u041F\u043B\u0430\u0442\u0444\u043E\u0440\u043C\u0430",
       "game.paper": "\u0411\u0443\u043C\u0430\u0436\u043D\u0430\u044F",
       "game.mtgo": "\u041C\u044D\u0434\u0436\u0438\u043A \u041E\u043D\u043B\u0430\u0439\u043D",
@@ -3564,6 +3390,7 @@ var init_russian = __esm({
       "zone.conspiracy": "\u0417\u0430\u0433\u043E\u0432\u043E\u0440",
       "zone.hero": "\u0413\u0435\u0440\u043E\u0439",
       "zone.cmdr": "\u041A\u043E\u043C\u0430\u043D\u0434\u0438\u0440",
+      "zone.oathbreaker": "\u041A\u043B\u044F\u0442\u0432\u043E\u043F\u0440\u0435\u0441\u0442\u0443\u043F\u043D\u0438\u043A",
       "zone.cmpn": "\u041A\u043E\u043C\u043F\u0430\u043D\u044C\u043E\u043D",
       "zone.main": "\u041A\u043E\u043B\u043E\u0434\u0430",
       "zone.sb": "\u0421\u0430\u0439\u0434\u0431\u043E\u0440\u0434",
@@ -3660,6 +3487,8 @@ var init_hebrew = __esm({
       "format.premodern": "\u05E4\u05E8\u05D4\u05BE\u05DE\u05D5\u05D3\u05E8\u05DF",
       "format.predh": "\u05E4\u05E8\u05D4\u05BEEDH",
       "format.tlr": "\u05D8\u05D9\u05D9\u05E0\u05D9 \u05DC\u05D9\u05D3\u05E8\u05E1: \u05E8\u05D9\u05D1\u05D5\u05E8\u05DF",
+      "format.kitchen_table": "\u05E9\u05D5\u05DC\u05D7\u05DF \u05D4\u05DE\u05D8\u05D1\u05D7",
+      "format.kitchen_commander": "\u05E7\u05D5\u05DE\u05E0\u05D3\u05E8 \u05D4\u05DE\u05D8\u05D1\u05D7",
       "game": "\u05DE\u05E9\u05D7\u05E7",
       "game.paper": "\u05E0\u05D9\u05D9\u05E8",
       "game.mtgo": "\u05DE\u05D2\u05F3\u05D9\u05E7 \u05D0\u05D5\u05E0\u05DC\u05D9\u05D9\u05DF",
@@ -3800,6 +3629,7 @@ var init_hebrew = __esm({
       "zone.conspiracy": "\u05E7\u05E0\u05D5\u05E0\u05D9\u05D4",
       "zone.hero": "\u05D2\u05D9\u05D1\u05D5\u05E8",
       "zone.cmdr": "\u05DE\u05E4\u05E7\u05D3",
+      "zone.oathbreaker": "\u05DE\u05E4\u05E8 \u05D4\u05E9\u05D1\u05D5\u05E2\u05D4",
       "zone.cmpn": "\u05D1\u05DF \u05DC\u05D5\u05D5\u05D9\u05D4",
       "zone.main": "\u05D7\u05E4\u05D9\u05E1\u05D4",
       "zone.sb": "\u05D7\u05E4\u05D9\u05E1\u05EA \u05E6\u05D3",
@@ -3896,6 +3726,8 @@ var init_latin = __esm({
       "format.premodern": "Premodern",
       "format.predh": "PreDH",
       "format.tlr": "Tiny Leaders: Reborn",
+      "format.kitchen_table": "Mensa culinae",
+      "format.kitchen_commander": "Commander culinae",
       "game": "Ludus",
       "game.paper": "Charta",
       "game.mtgo": "Magica Interretialis",
@@ -4036,6 +3868,7 @@ var init_latin = __esm({
       "zone.conspiracy": "Coniuratio",
       "zone.hero": "Heros",
       "zone.cmdr": "Dux",
+      "zone.oathbreaker": "Periurus",
       "zone.cmpn": "Comes",
       "zone.main": "Fascis",
       "zone.sb": "Subsidia",
@@ -4132,6 +3965,8 @@ var init_ancient_greek = __esm({
       "format.premodern": "\u03A0\u03C1\u03B5\u03BC\u03CC\u03B4\u03B5\u03C1\u03BD",
       "format.predh": "\u03A0\u03C1\u03B5-EDH",
       "format.tlr": "\u03A4\u03AC\u03B9\u03BD\u03B9 \u039B\u03AF\u03B4\u03B5\u03C1\u03C2: \u1FEC\u03AF\u03B2\u03BF\u03C1\u03BD",
+      "format.kitchen_table": "\u03A4\u03C1\u03AC\u03C0\u03B5\u03B6\u03B1 \u03BC\u03B1\u03B3\u03B5\u03B9\u03C1\u03B5\u03AF\u03BF\u03C5",
+      "format.kitchen_commander": "\u039A\u03BF\u03BC\u03BC\u03AC\u03BD\u03B4\u03B5\u03C1 \u03BC\u03B1\u03B3\u03B5\u03B9\u03C1\u03B5\u03AF\u03BF\u03C5",
       "game": "\u03A0\u03B1\u03B9\u03B4\u03B9\u03AC",
       "game.paper": "\u03A7\u03AC\u03C1\u03C4\u03B7\u03C2",
       "game.mtgo": "\u039C\u03B1\u03B3\u03B5\u03AF\u03B1 \u0394\u03B9\u03B1\u03B4\u03B9\u03BA\u03C4\u03C5\u03B1\u03BA\u03AE",
@@ -4272,6 +4107,7 @@ var init_ancient_greek = __esm({
       "zone.conspiracy": "\u03A3\u03C5\u03BD\u03C9\u03BC\u03BF\u03C3\u03AF\u03B1",
       "zone.hero": "\u1F2D\u03C1\u03C9\u03C2",
       "zone.cmdr": "\u03A3\u03C4\u03C1\u03B1\u03C4\u03B7\u03B3\u03CC\u03C2",
+      "zone.oathbreaker": "\u1F18\u03C0\u03AF\u03BF\u03C1\u03BA\u03BF\u03C2",
       "zone.cmpn": "\u1F19\u03C4\u03B1\u1FD6\u03C1\u03BF\u03C2",
       "zone.main": "\u0394\u03AD\u03C3\u03BC\u03B7",
       "zone.sb": "\u1F18\u03C6\u03B5\u03B4\u03C1\u03B5\u03AF\u03B1",
@@ -4368,6 +4204,8 @@ var init_arabic = __esm({
       "format.premodern": "\u0645\u0627 \u0642\u0628\u0644 \u0627\u0644\u0645\u0648\u062F\u0631\u0646",
       "format.predh": "\u0645\u0627 \u0642\u0628\u0644 EDH",
       "format.tlr": "\u062A\u0627\u064A\u0646\u064A \u0644\u064A\u062F\u0631\u0632: \u0631\u064A\u0628\u0648\u0631\u0646",
+      "format.kitchen_table": "\u0637\u0627\u0648\u0644\u0629 \u0627\u0644\u0645\u0637\u0628\u062E",
+      "format.kitchen_commander": "\u0643\u0648\u0645\u0627\u0646\u062F\u0631 \u0627\u0644\u0645\u0637\u0628\u062E",
       "game": "\u0627\u0644\u0644\u0639\u0628\u0629",
       "game.paper": "\u0648\u0631\u0642\u064A",
       "game.mtgo": "\u0645\u0627\u062C\u064A\u0643 \u0623\u0648\u0646\u0644\u0627\u064A\u0646",
@@ -4508,6 +4346,7 @@ var init_arabic = __esm({
       "zone.conspiracy": "\u0627\u0644\u0645\u0624\u0627\u0645\u0631\u0629",
       "zone.hero": "\u0627\u0644\u0628\u0637\u0644",
       "zone.cmdr": "\u0627\u0644\u0642\u0627\u0626\u062F",
+      "zone.oathbreaker": "\u0646\u0627\u0643\u062B \u0627\u0644\u0642\u0633\u0645",
       "zone.cmpn": "\u0627\u0644\u0631\u0641\u064A\u0642",
       "zone.main": "\u0627\u0644\u0631\u0632\u0645\u0629",
       "zone.sb": "\u0627\u0644\u0631\u0632\u0645\u0629 \u0627\u0644\u062C\u0627\u0646\u0628\u064A\u0629",
@@ -4604,6 +4443,8 @@ var init_sanskrit = __esm({
       "format.premodern": "\u092A\u094D\u0930\u0940\u092E\u0949\u0921\u0930\u094D\u0928",
       "format.predh": "\u092A\u094D\u0930\u0940\u0921\u0940\u090F\u091A",
       "format.tlr": "\u091F\u093E\u0907\u0928\u0940 \u0932\u0940\u0921\u0930\u094D\u0938: \u0930\u0940\u092C\u0949\u0930\u094D\u0928",
+      "format.kitchen_table": "\u092E\u0939\u093E\u0928\u0938\u092A\u0940\u0920\u092E\u094D",
+      "format.kitchen_commander": "\u092E\u0939\u093E\u0928\u0938 \u0915\u092E\u093E\u0923\u094D\u0921\u0930",
       "game": "\u0915\u094D\u0930\u0940\u0921\u093E",
       "game.paper": "\u0915\u0930\u094D\u0917\u0926\u092E\u094D",
       "game.mtgo": "\u092E\u0948\u091C\u093F\u0915 \u0911\u0928\u0932\u093E\u0907\u0928",
@@ -4744,6 +4585,7 @@ var init_sanskrit = __esm({
       "zone.conspiracy": "\u0937\u0921\u094D\u092F\u0928\u094D\u0924\u094D\u0930\u092E\u094D",
       "zone.hero": "\u0935\u0940\u0930\u0903",
       "zone.cmdr": "\u0938\u0947\u0928\u093E\u092A\u0924\u093F\u0903",
+      "zone.oathbreaker": "\u0936\u092A\u0925\u092D\u091E\u094D\u091C\u0915\u0903",
       "zone.cmpn": "\u0938\u0939\u091A\u0930\u0903",
       "zone.main": "\u092A\u0924\u094D\u0930\u0938\u092E\u0942\u0939\u0903",
       "zone.sb": "\u092A\u093E\u0930\u094D\u0936\u094D\u0935\u0938\u092E\u0942\u0939\u0903",
@@ -4840,6 +4682,8 @@ var init_phyrexian = __esm({
       "format.premodern": "|premodern.",
       "format.predh": "|predh.",
       "format.tlr": "|tiny leaders reborn.",
+      "format.kitchen_table": "|kitchen table.",
+      "format.kitchen_commander": "|kitchen commander.",
       "game": "|game.",
       "game.paper": "|paper.",
       "game.mtgo": "|magic online.",
@@ -4980,6 +4824,7 @@ var init_phyrexian = __esm({
       "zone.conspiracy": "|conspiracy.",
       "zone.hero": "|hero.",
       "zone.cmdr": "|ne%mDYsuC.",
+      "zone.oathbreaker": "|oathbreaker.",
       "zone.cmpn": "|companion.",
       "zone.main": "|tuhtZFst.",
       "zone.sb": "|sideboard.",
@@ -5076,6 +4921,8 @@ var init_quenya = __esm({
       "format.premodern": "\uE001\uE020\uE02C\uE044\uE011\uE04A\uE004\uE046\uE014\uE010",
       "format.predh": "\uE001\uE020\uE02C\uE044\uE02E\uE046\uE004\uE00A",
       "format.tlr": "\uE000\uE02A\uE040\uE010\uE044 \uE022\uE02C\uE044\uE004\uE040\uE014\uE024 \uE020\uE02C\uE044\uE005\uE04A\uE014\uE010",
+      "format.kitchen_table": "\uE002\uE044\uE000\uE025\uE046\uE010 \uE000\uE02A\uE046\uE005\uE046\uE022",
+      "format.kitchen_commander": "\uE002\uE044\uE000\uE025\uE046\uE010 \uE002\uE04A\uE011\uE040\uE004\uE040\uE014",
       "game": "\uE000\uE043\uE040\uE022\uE044\uE02E\uE046",
       "game.paper": "\uE028\uE043\uE040\uE022\uE044\uE010",
       "game.mtgo": "\uE011\uE02C\uE040\uE002\uE044\uE002 \uE02E\uE04A\uE010\uE022\uE02A\uE040\uE010",
@@ -5216,6 +5063,7 @@ var init_quenya = __esm({
       "zone.conspiracy": "\uE010\uE04C\uE014\uE000\uE040\uE022\uE046",
       "zone.hero": "\uE002\uE040\uE022\uE051\uE04A",
       "zone.cmdr": "\uE002\uE02C\uE040\uE010\uE04A",
+      "zone.oathbreaker": "\uE015\uE040\uE004\uE040\uE020\uE040\uE002\uE044\uE004\uE04A",
       "zone.cmpn": "\uE011\uE02C\uE040\uE022\uE04A",
       "zone.main": "\uE002\uE04C\uE005\uE046",
       "zone.sb": "\uE001\uE046\uE022\uE051\uE040\uE002\uE04C\uE005\uE046",
@@ -5312,6 +5160,8 @@ var init_dwarvish = __esm({
       "format.premodern": "\u16C8\u16B1\u16D6\u16D7\u16A9\u16DE\u16D6\u16B1\u16BE",
       "format.predh": "\u16C8\u16B1\u16D6\u16DE\u16BB",
       "format.tlr": "\u16CF\u16C1\u16BE\u16A3\u16EB\u16DA\u16E0\u16DE\u16D6\u16B1\u16CB\u16EC\u16B1\u16D6\u16D2\u16A9\u16B1\u16BE",
+      "format.kitchen_table": "\u16B3\u16C1\u16CF\u16B3\u16BB\u16D6\u16BE\u16EB\u16CF\u16AA\u16D2\u16DA\u16D6",
+      "format.kitchen_commander": "\u16B3\u16C1\u16CF\u16B3\u16BB\u16D6\u16BE\u16EB\u16B3\u16A9\u16D7\u16D7\u16AA\u16BE\u16DE\u16D6\u16B1",
       "game": "\u16B7\u16AA\u16D7\u16D6",
       "game.paper": "\u16C8\u16AA\u16C8\u16D6\u16B1",
       "game.mtgo": "\u16D7\u16AA\u16B7\u16C1\u16B3\u16EB\u16A9\u16BE\u16DA\u16C1\u16BE\u16D6",
@@ -5452,6 +5302,7 @@ var init_dwarvish = __esm({
       "zone.conspiracy": "\u16B3\u16A9\u16BE\u16CB\u16C8\u16C1\u16B1\u16AA\u16B3\u16A3",
       "zone.hero": "\u16BB\u16D6\u16B1\u16A9",
       "zone.cmdr": "\u16A2\u16CB\u16D2\u16AA\u16DE",
+      "zone.oathbreaker": "\u16A9\u16AA\u16A6\u16D2\u16B1\u16E0\u16B3\u16D6\u16B1",
       "zone.cmpn": "\u16B3\u16A9\u16D7\u16C8\u16AA\u16BE\u16C1\u16A9\u16BE",
       "zone.main": "\u16DE\u16D6\u16B3",
       "zone.sb": "\u16CB\u16C1\u16DE\u16D6\u16D2\u16A9\u16AA\u16B1\u16DE",
@@ -5548,6 +5399,8 @@ var init_klingon = __esm({
       "format.premodern": "chu'pa'",
       "format.predh": "pIrIDeH",
       "format.tlr": "DevwI'pu' mach: boghqa'pu'",
+      "format.kitchen_table": "vutpa' raS",
+      "format.kitchen_commander": "vutpa' ra'wI'",
       "game": "Quj",
       "game.paper": "nav",
       "game.mtgo": "'IDnar De'wI'Daq",
@@ -5688,6 +5541,7 @@ var init_klingon = __esm({
       "zone.conspiracy": "pegh nab",
       "zone.hero": "SuvwI' quv",
       "zone.cmdr": "ra'wI'",
+      "zone.oathbreaker": "lay'Ha'wI'",
       "zone.cmpn": "jup",
       "zone.main": "navmey",
       "zone.sb": "retlh navmey",
@@ -6028,6 +5882,1191 @@ var init_color_set = __esm({
               G: "var(--green)"
             })[c]);
         }
+      }
+    };
+  }
+});
+
+// search/search-term/color-term.ts
+var ColorTerm;
+var init_color_term = __esm({
+  "search/search-term/color-term.ts"() {
+    init_color_set();
+    init_search_term();
+    ColorTerm = class extends SearchTerm {
+      static keys = ["c", "color"];
+      static default_operator = ">=";
+      static parse_value(value) {
+        value = value.replaceAll(/[^0-9A-Z]/gi, "");
+        if (value.match(/^[0-5]$/)) {
+          return Number.parseInt(value);
+        } else {
+          return ColorSet.from_name(value);
+        }
+      }
+      color_sets(card) {
+        return card.all_faces().map((face) => face.colors());
+      }
+      filter(card) {
+        return this.color_sets(card).some((colors) => {
+          if (typeof this.value === "number") {
+            return this.negate !== this.compare(colors.size);
+          } else if (this.value === ColorSet.colors.gold) {
+            const is_multi = colors.size >= 2;
+            const is_gold = colors === ColorSet.colors.gold;
+            return this.negate !== {
+              "=": is_multi || is_gold,
+              "!=": !is_multi && !is_gold,
+              "<": !is_multi && !is_gold,
+              ">": is_multi && !is_gold,
+              "<=": true,
+              ">=": is_multi || is_gold
+            }[this.current_operator()];
+          } else {
+            return this.negate !== {
+              "=": colors === this.value,
+              "!=": colors !== this.value,
+              "<": colors.within(this.value) && colors !== this.value,
+              ">": colors.contains(this.value) && colors !== this.value,
+              "<=": colors.within(this.value),
+              ">=": colors.contains(this.value)
+            }[this.current_operator()];
+          }
+        });
+      }
+    };
+  }
+});
+
+// search/search-term/color-identity-term.ts
+var ColorIdentityTerm;
+var init_color_identity_term = __esm({
+  "search/search-term/color-identity-term.ts"() {
+    init_color_term();
+    ColorIdentityTerm = class extends ColorTerm {
+      static keys = ["id", "identity"];
+      static default_operator = "<=";
+      color_sets(card) {
+        return [card.color_identity()];
+      }
+    };
+  }
+});
+
+// range.ts
+function exactly(n) {
+  return n;
+}
+function at_least(n) {
+  return [n, Infinity];
+}
+function range_min(range) {
+  return (Array.isArray(range) ? range[0] : range) ?? 0;
+}
+function range_max(range) {
+  return (Array.isArray(range) ? range[1] : range) ?? Infinity;
+}
+var init_range = __esm({
+  "range.ts"() {
+  }
+});
+
+// format.ts
+var Format;
+var init_format = __esm({
+  "format.ts"() {
+    init_designation();
+    init_range();
+    Format = class _Format extends Designation {
+      static prefix = "format";
+      static standard = new _Format("standard", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static future = new _Format("future", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static historic = new _Format("historic", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static timeless = new _Format("timeless", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static gladiator = new _Format("gladiator", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1 });
+      static pioneer = new _Format("pioneer", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static modern = new _Format("modern", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static legacy = new _Format("legacy", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static pauper = new _Format("pauper", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static vintage = new _Format("vintage", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static penny = new _Format("penny", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static commander = new _Format("commander", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1, has_commander: true });
+      static oathbreaker = new _Format("oathbreaker", { cards: exactly(60), sideboard_limit: 0, copy_limit: 1, has_oathbreaker: true, has_signature_spell: true });
+      static standard_brawl = new _Format("standard_brawl", { cards: exactly(60), sideboard_limit: 0, copy_limit: 1, has_brawler: true });
+      static brawl = new _Format("brawl", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1, has_brawler: true });
+      static competitive_brawl = new _Format("competitive_brawl", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1, has_brawler: true });
+      static alchemy = new _Format("alchemy", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static pauper_commander = new _Format("pauper_commander", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1, has_commander: true });
+      static duel = new _Format("duel", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4, has_duel_commander: true });
+      static oldschool = new _Format("oldschool", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static premodern = new _Format("premodern", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static predh = new _Format("predh", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1, has_commander: true });
+      static tlr = new _Format("tlr", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
+      static kitchen_table = new _Format("kitchen_table", { cards: at_least(60), copy_limit: 4, has_scryfall_legality: false });
+      static kitchen_commander = new _Format("kitchen_commander", { cards: exactly(100), copy_limit: 1, has_commander: true, has_scryfall_legality: false });
+      cards;
+      sideboard_limit = Infinity;
+      copy_limit;
+      has_commander = false;
+      has_duel_commander = false;
+      has_brawler = false;
+      has_oathbreaker = false;
+      has_signature_spell = false;
+      has_scryfall_legality = true;
+      constructor(code, format = {}) {
+        super(code);
+        Object.assign(this, format);
+      }
+      min_cards() {
+        return range_min(this.cards);
+      }
+      max_cards() {
+        return range_max(this.cards);
+      }
+      has_command_zone() {
+        return this.has_commander || this.has_brawler || this.has_oathbreaker;
+      }
+    };
+  }
+});
+
+// search/search-term/format-term.ts
+var FormatTerm;
+var init_format_term = __esm({
+  "search/search-term/format-term.ts"() {
+    init_format();
+    init_search_term();
+    FormatTerm = class extends SearchTerm {
+      static keys = ["f", "format"];
+      static operators = [":", "="];
+      static parse_value(value) {
+        return Format.match(value);
+      }
+      filter(card) {
+        return this.negate !== card.is_legal(this.value);
+      }
+      value_string() {
+        return `${this.value.code().replaceAll(/_/g, "")}`;
+      }
+      to_string() {
+        return this.value.has_scryfall_legality ? super.to_string() : null;
+      }
+    };
+  }
+});
+
+// game.ts
+var Game;
+var init_game = __esm({
+  "game.ts"() {
+    init_designation();
+    Game = class _Game extends Designation {
+      static prefix = "game";
+      static paper = new _Game("Paper");
+      static mtgo = new _Game("Magic Online", ["mtgo"]);
+      static arena = new _Game("Arena");
+      constructor(name, codes = [name.toLowerCase().replaceAll(/\s/g, "")]) {
+        super(name, codes);
+      }
+      code() {
+        return super.code();
+      }
+    };
+  }
+});
+
+// search/search-term/game-term.ts
+var GameTerm;
+var init_game_term = __esm({
+  "search/search-term/game-term.ts"() {
+    init_game();
+    init_search_term();
+    GameTerm = class extends SearchTerm {
+      static keys = ["game"];
+      static operators = [":", "="];
+      static parse_value(value) {
+        return Game.match(value);
+      }
+      filter(card) {
+        return this.negate !== card.is_available(this.value);
+      }
+    };
+  }
+});
+
+// search/search-term/language-term.ts
+var LanguageTerm;
+var init_language_term = __esm({
+  "search/search-term/language-term.ts"() {
+    init_search_term();
+    init_language();
+    LanguageTerm = class _LanguageTerm extends SearchTerm {
+      static keys = ["lang", "language"];
+      static operators = [":", "="];
+      static any() {
+        return new _LanguageTerm(null);
+      }
+      static parse_value(value) {
+        return Language.match(value);
+      }
+      value_string() {
+        return `${this.value ?? "any"}`;
+      }
+      filter(card) {
+        return this.negate !== (!this.value || this.value.code() === card.card.lang);
+      }
+    };
+  }
+});
+
+// search/search-term/regexp-term.ts
+var RegexpTerm;
+var init_regexp_term = __esm({
+  "search/search-term/regexp-term.ts"() {
+    init_search_term();
+    RegexpTerm = class extends SearchTerm {
+      static operators = [":", "="];
+      value_string() {
+        if (this.value instanceof RegExp) {
+          return `/${this.value}/`;
+        } else {
+          return /\s/.test(this.value) ? `"${this.value}"` : `${this.value}`;
+        }
+      }
+      static parse_value(value) {
+        const regexp_match = value.match(/^\/(.+)\/$/);
+        if (regexp_match) {
+          return new RegExp(regexp_match[1], "gi");
+        }
+        return this.strip_quotes(value);
+      }
+    };
+  }
+});
+
+// search/search-term/name-term.ts
+var NameTerm;
+var init_name_term = __esm({
+  "search/search-term/name-term.ts"() {
+    init_regexp_term();
+    NameTerm = class _NameTerm extends RegexpTerm {
+      constructor(value, operator = ":", negate = false, key, exact = false) {
+        super(value, operator, negate, key);
+        this.value = value;
+        this.operator = operator;
+        this.negate = negate;
+        this.key = key;
+        this.exact = exact;
+      }
+      value;
+      operator;
+      negate;
+      key;
+      exact;
+      static keys = ["name"];
+      value_string() {
+        return `"${this.value}"`;
+      }
+      to_string() {
+        if (this.exact) {
+          return (this.negate ? "-!" : "!") + this.value_string();
+        } else {
+          return [
+            this.negate ? "-" : "",
+            this.key,
+            this.key && this.operator,
+            this.value_string()
+          ].filter(Boolean).join("");
+        }
+      }
+      filter(card) {
+        return this.negate !== Object.keys(card.name_map()).some((name) => this.value instanceof RegExp ? this.value.test(name) : this.exact ? name.toLowerCase() === this.value.toLowerCase() : name.toLowerCase().includes(this.value.toLowerCase()));
+      }
+      static parse_naked(term) {
+        const match = term.match(new RegExp(`^(?<negate>-)?(?<exact>!)?(?<value>.+)$`, "i"));
+        return new _NameTerm(
+          this.parse_value(match.groups.value),
+          void 0,
+          Boolean(match.groups.negate),
+          void 0,
+          Boolean(match.groups.exact)
+        );
+      }
+    };
+  }
+});
+
+// search/search-term/oracle-id-term.ts
+var OracleIdTerm;
+var init_oracle_id_term = __esm({
+  "search/search-term/oracle-id-term.ts"() {
+    init_search_term();
+    OracleIdTerm = class extends SearchTerm {
+      static keys = ["oracleid"];
+      static operators = [":", "="];
+      filter(card) {
+        return this.negate !== this.compare(card.card?.oracle_id);
+      }
+      static parse_value(value) {
+        return value;
+      }
+    };
+  }
+});
+
+// search/search-term/oracle-term.ts
+var OracleTerm;
+var init_oracle_term = __esm({
+  "search/search-term/oracle-term.ts"() {
+    init_regexp_term();
+    OracleTerm = class extends RegexpTerm {
+      static keys = ["o", "oracle"];
+      filter(card) {
+        const oracle = card.oracle();
+        return this.negate !== (oracle && (this.value instanceof RegExp ? this.value.test(oracle) : oracle.toLowerCase().includes(this.value.toLowerCase())));
+      }
+    };
+  }
+});
+
+// search/search-term/power-term.ts
+var PowerTerm;
+var init_power_term = __esm({
+  "search/search-term/power-term.ts"() {
+    init_numeric_term();
+    PowerTerm = class extends NumericTerm {
+      static keys = ["pow", "power"];
+      filter(card) {
+        return this.negate !== card.all_faces().some((face) => this.compare(NumericTerm.parse_value(face.power())));
+      }
+    };
+  }
+});
+
+// search/search-term/toughness-term.ts
+var ToughnessTerm;
+var init_toughness_term = __esm({
+  "search/search-term/toughness-term.ts"() {
+    init_numeric_term();
+    ToughnessTerm = class extends NumericTerm {
+      static keys = ["tou", "toughness"];
+      filter(card) {
+        return this.negate !== card.all_faces().some((face) => this.compare(NumericTerm.parse_value(face.toughness())));
+      }
+    };
+  }
+});
+
+// search/search-term/set-term.ts
+var SetTerm;
+var init_set_term = __esm({
+  "search/search-term/set-term.ts"() {
+    init_search_term();
+    init_api();
+    SetTerm = class extends SearchTerm {
+      static keys = ["s", "set", "e", "edition"];
+      static operators = [":", "="];
+      static parse_value(value) {
+        return this.strip_quotes(value).split(",").map((set) => API.SETS.normalise(set));
+      }
+      filter(card) {
+        return this.negate !== this.value.includes(card.card?.set ?? card.set);
+      }
+    };
+  }
+});
+
+// search/search-term/type-term.ts
+var TypeTerm;
+var init_type_term = __esm({
+  "search/search-term/type-term.ts"() {
+    init_regexp_term();
+    TypeTerm = class extends RegexpTerm {
+      static keys = ["t", "type"];
+      filter(card) {
+        const type_line = card.printed_type_line();
+        if (!type_line) return false;
+        return this.negate !== (this.value instanceof RegExp ? this.value.test(type_line) : type_line.toLowerCase().includes(this.value.toLowerCase()));
+      }
+    };
+  }
+});
+
+// search/search-term/include-term.ts
+var IncludeTerm;
+var init_include_term = __esm({
+  "search/search-term/include-term.ts"() {
+    init_search_term();
+    IncludeTerm = class extends SearchTerm {
+      static keys = ["include"];
+      static operators = [":"];
+      static parse_value(value) {
+        return "extras";
+      }
+      filter(card) {
+        return true;
+      }
+    };
+  }
+});
+
+// search/search-term/unique-term.ts
+var UniqueTerm;
+var init_unique_term = __esm({
+  "search/search-term/unique-term.ts"() {
+    init_search_term();
+    UniqueTerm = class extends SearchTerm {
+      static keys = ["unique"];
+      static operators = [":"];
+      static parse_value(value) {
+        return value;
+      }
+      filter(card) {
+        return true;
+      }
+    };
+  }
+});
+
+// search/search-term/union.ts
+var Union;
+var init_union = __esm({
+  "search/search-term/union.ts"() {
+    init_search_query();
+    Union = class _Union extends SearchQuery {
+      constructor(terms = []) {
+        super();
+        this.terms = terms;
+      }
+      terms;
+      static of(terms) {
+        terms = terms.filter(Boolean);
+        return terms.length > 1 ? new _Union(terms.flatMap((term) => term instanceof _Union ? term.terms : [term])) : terms[0] ?? null;
+      }
+      can_filter() {
+        return this.terms.some((term) => term.can_filter());
+      }
+      filter(card) {
+        return this.terms.filter((term) => term.can_filter()).some((term) => term.filter(card));
+      }
+      to_string(bracket = false) {
+        const string = this.terms.map((term) => term.to_string()).filter(Boolean).join(" or ");
+        return bracket && this.terms.length > 1 ? `(${string})` : string;
+      }
+    };
+  }
+});
+
+// search/search-term/set-type-term.ts
+var SetTypeTerm;
+var init_set_type_term = __esm({
+  "search/search-term/set-type-term.ts"() {
+    init_search_term();
+    SetTypeTerm = class extends SearchTerm {
+      static keys = ["st", "settype"];
+      static operators = [":", "="];
+      filter(card) {
+        return this.negate !== this.compare(card.card?.set_type);
+      }
+    };
+  }
+});
+
+// search/query.ts
+var Query;
+var init_query = __esm({
+  "search/query.ts"() {
+    init_intersection();
+    init_collector_number_term();
+    init_color_term();
+    init_color_identity_term();
+    init_format_term();
+    init_game_term();
+    init_language_term();
+    init_name_term();
+    init_oracle_id_term();
+    init_oracle_term();
+    init_power_term();
+    init_toughness_term();
+    init_set_term();
+    init_type_term();
+    init_include_term();
+    init_unique_term();
+    init_value();
+    init_union();
+    init_search_query();
+    init_set_type_term();
+    Query = class _Query extends SearchQuery {
+      constructor(query = new Intersection()) {
+        super();
+        this.query = query;
+      }
+      query;
+      negate_next = false;
+      or(callback) {
+        const union = new _Query(new Union());
+        callback(union);
+        this.query.terms.push(union.query);
+        return this;
+      }
+      get not() {
+        this.negate_next = true;
+        return this;
+      }
+      consume_negate() {
+        const negated = this.negate_next;
+        this.negate_next = false;
+        return negated;
+      }
+      add_term(term_class, operator_value, ...args) {
+        let [
+          operator,
+          value
+        ] = {
+          1: [void 0, operator_value[0]],
+          2: operator_value
+        }[operator_value.length];
+        if (typeof value === "string") {
+          value = term_class.parse_value(value);
+        }
+        const negate = this.consume_negate();
+        if (!is_nullish(value)) {
+          this.query.terms.push(new term_class(
+            value,
+            operator,
+            negate,
+            void 0,
+            ...args
+          ));
+        }
+        return this;
+      }
+      collector_number(...args) {
+        return this.add_term(
+          CollectorNumberTerm,
+          args
+        );
+      }
+      color(...args) {
+        return this.add_term(
+          ColorTerm,
+          args
+        );
+      }
+      color_identity(...args) {
+        return this.add_term(
+          ColorIdentityTerm,
+          args
+        );
+      }
+      format(format) {
+        return this.add_term(
+          FormatTerm,
+          [format]
+        );
+      }
+      game(game) {
+        return this.add_term(
+          GameTerm,
+          [game]
+        );
+      }
+      any_language() {
+        this.query.terms.push(new LanguageTerm(null));
+        return this;
+      }
+      language(language) {
+        return this.add_term(
+          LanguageTerm,
+          [language]
+        );
+      }
+      name(name, exact = false) {
+        return this.add_term(
+          NameTerm,
+          [name],
+          exact
+        );
+      }
+      oracle_id(oracle_id) {
+        return this.add_term(
+          OracleIdTerm,
+          [oracle_id]
+        );
+      }
+      oracle_text(text) {
+        return this.add_term(
+          OracleTerm,
+          [text]
+        );
+      }
+      power(...args) {
+        return this.add_term(
+          PowerTerm,
+          args
+        );
+      }
+      toughness(...args) {
+        return this.add_term(
+          ToughnessTerm,
+          args
+        );
+      }
+      set(...sets) {
+        sets = sets.filter(Boolean);
+        if (sets.length === 0) return this;
+        return this.add_term(
+          SetTerm,
+          [sets]
+        );
+      }
+      set_type(type) {
+        return this.add_term(
+          SetTypeTerm,
+          [type]
+        );
+      }
+      type(type) {
+        return this.add_term(
+          TypeTerm,
+          [type]
+        );
+      }
+      include(include) {
+        return this.add_term(
+          IncludeTerm,
+          [include]
+        );
+      }
+      unique(unique) {
+        return this.add_term(
+          UniqueTerm,
+          [unique]
+        );
+      }
+      can_filter() {
+        return this.query.can_filter();
+      }
+      filter(card) {
+        return this.query.filter(card);
+      }
+      to_string() {
+        return this.query.to_string();
+      }
+    };
+  }
+});
+
+// card-cache.ts
+var CardCache;
+var init_card_cache = __esm({
+  "card-cache.ts"() {
+    init_cache();
+    init_language();
+    init_api();
+    init_query();
+    CardCache = class {
+      static CARD_KEY_CACHE = new Cache();
+      static CARD_ID_CACHE = new Cache();
+      static store(key, card) {
+        if (card) {
+          const id = card.id;
+          this.CARD_KEY_CACHE.put(key, id);
+          this.CARD_ID_CACHE.put(id, card);
+        } else {
+          this.CARD_KEY_CACHE.put(key, null);
+        }
+      }
+      static find(key) {
+        const id = this.CARD_KEY_CACHE.get(key);
+        return id && this.CARD_ID_CACHE.get(id);
+      }
+      static async remember(key, get, other_keys) {
+        if (key && this.CARD_KEY_CACHE.has(key)) {
+          const id = this.CARD_KEY_CACHE.get(key);
+          return this.CARD_ID_CACHE.get(id);
+        } else {
+          const card = await get();
+          if (key) this.store(key, card);
+          other_keys?.(card).forEach((key2) => {
+            this.store(key2, card);
+          });
+          return this.store_card(card);
+        }
+      }
+      static store_card(card) {
+        if (!card) return null;
+        const { set, collector_number, lang } = card;
+        const language = Language.match(lang);
+        if (language && !language.include_in_search) {
+          this.store(`(${set}:${collector_number}:)`, card);
+        } else {
+          this.store(`(${set}:${collector_number}:${lang})`, card);
+        }
+        return card;
+      }
+      static store_cards(cards) {
+        cards.forEach((card) => this.store_card(card));
+      }
+      static find_by_set_number(set, collector_number, language) {
+        language = language?.include_in_search ? language : null;
+        return this.find(`(${API.SETS.normalise(set)}:${collector_number}:${language ?? ""})`);
+      }
+      static async remember_by_set_number(set, collector_number, language) {
+        language = language?.include_in_search ? language : null;
+        return this.remember(
+          `(${API.SETS.normalise(set)}:${collector_number}:${language ?? ""})`,
+          () => API.card(set, collector_number, language)
+        );
+      }
+      static find_by_name_search(name, game, set, language) {
+        set = API.SETS.normalise(set);
+        language = language?.include_in_search ? language : null;
+        return this.find(`${name} (${game ?? ""}:${set ?? ""}:${language ?? ""})`);
+      }
+      static async remember_by_name_search(name, game, set, language) {
+        set = API.SETS.normalise(set);
+        language = language?.include_in_search ? language : null;
+        return this.remember(
+          `${name} (${game ?? ""}:${set ?? ""}:${language ?? ""})`,
+          () => {
+            const query = new Query().name(name).game(game).include("extras");
+            if (API.SETS.is_alchemy(set)) {
+              query.set_type("alchemy");
+            } else {
+              query.set(set);
+            }
+            if (language) {
+              query.language(language);
+            } else {
+              query.any_language();
+            }
+            return API.first_card(query.to_string());
+          },
+          (card) => [game, ...card.games].flatMap((game2) => [set, card.set].flatMap((set2) => [language, card.lang].flatMap(
+            (language2) => [`${name} (${game2 ?? ""}:${set2 ?? ""}:${language2 ?? ""})`]
+          )))
+        );
+      }
+      static find_by_name(name, set) {
+        set = API.SETS.normalise(set);
+        return this.find(`${name} (:${set ?? ""}:)`);
+      }
+      static async remember_by_name(name, set) {
+        set = API.SETS.normalise(set);
+        return this.remember(
+          `${name} (:${set ?? ""}:)`,
+          () => API.card_named(name, set),
+          (card) => [null, ...card.games].flatMap((game) => [set, card.set].flatMap((set2) => [null, card.lang].flatMap(
+            (language) => [`${name} (${game ?? ""}:${set2 ?? ""}:${language ?? ""})`]
+          )))
+        );
+      }
+      static async remember_by_oracle_ids(oracle_ids, game, set, language) {
+        set = API.SETS.normalise(set);
+        language = language?.include_in_search ? language : null;
+        return this.remember(
+          null,
+          () => {
+            const query = new Query().game(game).set(set).language(language);
+            oracle_ids.forEach((id) => {
+              query.oracle_id(id);
+            });
+            return API.first_card(query.to_string());
+          }
+        );
+      }
+      static dump() {
+        this.CARD_KEY_CACHE.dump();
+        this.CARD_ID_CACHE.dump();
+      }
+    };
+  }
+});
+
+// scryfall/api.ts
+var API;
+var init_api = __esm({
+  "scryfall/api.ts"() {
+    init_cache();
+    init_text();
+    init_set_cache();
+    init_card_cache();
+    API = class _API {
+      static BASE_URL = "https://api.scryfall.com";
+      static LAST_REQUEST = null;
+      static TOO_MANY_REQUESTS = false;
+      static CACHE = new Cache();
+      static SETS = new SetCache();
+      static {
+        setTimeout(() => this.SETS.load());
+      }
+      static url(path, parameters = {}) {
+        let url = `${this.BASE_URL}/${path}`;
+        const query = new URLSearchParams();
+        Object.entries(parameters).forEach(([key, value]) => {
+          if (value) query.set(key, value);
+        });
+        if (query.size > 0) url += `?${query}`;
+        return url;
+      }
+      static async request(method, url, body) {
+        const get = () => new Promise((done) => {
+          const request = new XMLHttpRequest();
+          request.open(method, url);
+          request.setRequestHeader("Accept", "application/json");
+          request.addEventListener("load", () => {
+            const response = JSON.parse(request.responseText);
+            if (response.object !== "error") {
+              done(response);
+            } else {
+              if (can_cache) this.CACHE.forget(url);
+              console.error(response);
+              done(null);
+            }
+          });
+          request.addEventListener("error", () => {
+            this.TOO_MANY_REQUESTS = true;
+            done(null);
+            setTimeout(() => this.TOO_MANY_REQUESTS = false, 1e4);
+          });
+          if (body) {
+            request.setRequestHeader("Content-Type", "application/json;charset=UTF-8");
+          }
+          const throttle = this.TOO_MANY_REQUESTS ? 1e4 : /\/cards\/(search|named|random|collection)/.test(url) ? 500 : 100;
+          const now = Date.now();
+          const timeout = Math.max(0, _API.LAST_REQUEST - now + throttle);
+          _API.LAST_REQUEST = now + timeout;
+          setTimeout(() => {
+            if (this.TOO_MANY_REQUESTS) {
+              return done(null);
+            }
+            console.log(`${method} ${url}`, body ?? "");
+            request.send(body ? JSON.stringify(body) : null);
+          }, timeout);
+        });
+        const can_cache = method === "GET" && !body;
+        if (can_cache) {
+          if (this.CACHE.has(url)) {
+            console.log(`${method} ${url} (cached)`, body ?? "");
+          }
+          return this.CACHE.remember(url, get);
+        } else {
+          return get();
+        }
+      }
+      static async get(url) {
+        return this.request("GET", url);
+      }
+      static async post(url, payload) {
+        return this.request("POST", url, payload);
+      }
+      static card_url(set, collector_number, language, parameters = {}) {
+        return this.url(language?.include_in_search ? `cards/${set}/${collector_number}/${language}` : `cards/${set}/${collector_number}`, parameters);
+      }
+      static card_named_url(name, set, exact = false, parameters = {}) {
+        name = normalise(name);
+        return this.url(`cards/named`, {
+          [exact ? "exact" : "fuzzy"]: name,
+          set,
+          ...parameters
+        });
+      }
+      static card_random_url(parameters = {}) {
+        return this.url(`cards/random`, parameters);
+      }
+      static card_search_url(query, parameters = {}) {
+        return this.url(`cards/search`, { q: query, ...parameters });
+      }
+      static card_autocomplete_url(name, parameters = {}) {
+        name = normalise(name);
+        return this.url(`cards/autocomplete`, { q: name, ...parameters });
+      }
+      static set_url(code, parameters = {}) {
+        return this.url(`sets/${code}`, parameters);
+      }
+      static sets_url(parameters = {}) {
+        return this.url(`sets`, parameters);
+      }
+      static catalog_url(type, parameters = {}) {
+        return this.url(`catalog/${type}`, parameters);
+      }
+      static card(set, collector_number, language) {
+        return this.get(this.card_url(set, collector_number, language));
+      }
+      static card_named(name, set, exact = false) {
+        if (!normalise(name)) return null;
+        return this.get(this.card_named_url(name, set, exact));
+      }
+      static random_card(query) {
+        return this.get(this.card_random_url({ q: query }));
+      }
+      static first_card(query) {
+        return this.card_search(query).then((list) => list?.data[0]);
+      }
+      static card_autocomplete(name) {
+        return this.get(this.card_autocomplete_url(name));
+      }
+      static CARDS_MAX = 75;
+      static cards(identifiers) {
+        identifiers.forEach((identifier) => {
+          Object.entries({
+            id: String,
+            mtgo_id: Number,
+            multiverse_id: Number,
+            oracle_id: String,
+            illustration_id: String,
+            name: String,
+            set: String,
+            collector_number: String
+          }).forEach(([key, type]) => {
+            if (identifier[key]) {
+              identifier[key] = type(identifier[key]);
+            } else {
+              delete identifier[key];
+            }
+          });
+        });
+        return this.post(this.url(`cards/collection`), { identifiers });
+      }
+      static card_search(query) {
+        return this.get(this.card_search_url(query)).then((list) => {
+          if (list) CardCache.store_cards(list.data);
+          return list;
+        });
+      }
+      static set(code) {
+        return this.get(this.set_url(code));
+      }
+      static sets() {
+        return this.get(this.sets_url());
+      }
+      static next_page(page) {
+        console.assert(!!page.next_page);
+        return this.get(page.next_page);
+      }
+      static catalog(type) {
+        return this.get(this.catalog_url(type));
+      }
+    };
+  }
+});
+
+// rule-break.ts
+var RuleBreak;
+var init_rule_break = __esm({
+  "rule-break.ts"() {
+    RuleBreak = class _RuleBreak {
+      constructor(no_deck_max = false, deck_min_reduction = 0, extra_colors = 0, types = null, min_mv = 0) {
+        this.no_deck_max = no_deck_max;
+        this.deck_min_reduction = deck_min_reduction;
+        this.extra_colors = extra_colors;
+        this.types = types;
+        this.min_mv = min_mv;
+      }
+      no_deck_max;
+      deck_min_reduction;
+      extra_colors;
+      types;
+      min_mv;
+      static parse_types(types) {
+        return types?.split(" and ").map((t) => t.split(" "));
+      }
+      static additional_color_id(types = null, min_mv) {
+        return new _RuleBreak(
+          void 0,
+          void 0,
+          1,
+          this.parse_types(types),
+          Number.parseInt(min_mv) || 0
+        );
+      }
+      static any_color_id(types, min_mv) {
+        return new _RuleBreak(
+          void 0,
+          void 0,
+          Infinity,
+          this.parse_types(types),
+          Number.parseInt(min_mv) || 0
+        );
+      }
+      static no_deck_max() {
+        return new _RuleBreak(
+          true
+        );
+      }
+      static reduced_deck_min(reduction) {
+        return new _RuleBreak(
+          void 0,
+          reduction
+        );
+      }
+      breaks_color_identity(card) {
+        if (card.front_face().mana_value() < this.min_mv) return false;
+        if (this.types && !card.is_any_type(this.types)) return false;
+        return this.extra_colors > 0;
+      }
+      breaks_deck_max() {
+        return this.no_deck_max;
+      }
+      breaks_deck_min() {
+        return this.deck_min_reduction;
+      }
+      use() {
+        this.extra_colors -= 1;
+      }
+    };
+  }
+});
+
+// designation/condition.ts
+var Condition;
+var init_condition = __esm({
+  "designation/condition.ts"() {
+    init_designation();
+    init_text();
+    Condition = class _Condition extends Designation {
+      static prefix = "cond";
+      static near_mint = new _Condition("Near Mint", ["nm", "new", "mint"]);
+      static slightly_played = new _Condition("Slightly Played", ["sl", "slight played", "slight wear"]);
+      static medium_played = new _Condition("Medium Played", ["mp", "medium wear"]);
+      static heavily_played = new _Condition("Heavily Played", ["hp", "heavy played", "heavy wear"]);
+      regexp(code) {
+        return new RegExp(`^(${normalise(code).replaceAll(" ", ".?").replaceAll(/ed$/g, "(ed)?")})$`, "i");
+      }
+    };
+  }
+});
+
+// designation/finish.ts
+var Finish;
+var init_finish = __esm({
+  "designation/finish.ts"() {
+    init_designation();
+    Finish = class _Finish extends Designation {
+      static prefix = "fin";
+      static nonfoil = new _Finish("Non-Foil", ["nf"]);
+      static foil = new _Finish("Foil", ["f"]);
+      static etched = new _Finish("Etched", ["et"]);
+      static DEFAULT = this.nonfoil;
+      sf_finish() {
+        return this.name.toLowerCase().replaceAll(/[^a-z]/g, "");
+      }
+      is_default() {
+        return this === _Finish.DEFAULT;
+      }
+      static first_for_card(card) {
+        return _Finish.all().find((finish) => card.finishes.includes(finish.sf_finish()));
+      }
+    };
+  }
+});
+
+// designation/tag.ts
+var Tag;
+var init_tag = __esm({
+  "designation/tag.ts"() {
+    init_designation();
+    Tag = class _Tag extends Designation {
+      constructor(tag, codes, hex) {
+        super(tag, codes);
+        this.hex = hex;
+      }
+      hex;
+      static prefix = "tag";
+      static allows_numeric_keys = true;
+      static match_or_new(input, hex) {
+        let tag = _Tag.match(input);
+        if (!tag) {
+          tag = new _Tag(input, void 0, hex?.toLowerCase());
+          this[tag.code()] = tag;
+        }
+        return tag;
+      }
+      to_string(separator = ":") {
+        return this.name + (this.hex ? separator + this.hex : "");
+      }
+      toString() {
+        return this.to_string();
+      }
+    };
+  }
+});
+
+// scryfall/catalog.ts
+var catalog_exports = {};
+__export(catalog_exports, {
+  Catalog: () => Catalog
+});
+var Catalog;
+var init_catalog = __esm({
+  "scryfall/catalog.ts"() {
+    init_api();
+    init_one_time_loader();
+    Catalog = class _Catalog {
+      constructor(type, extra = []) {
+        this.type = type;
+        this.extra = extra;
+        _Catalog.INSTANCES.push(this);
+      }
+      type;
+      extra;
+      static INSTANCES = [];
+      static LOADER = new OneTimeLoader();
+      static supertypes = new _Catalog("supertypes");
+      static card_types = new _Catalog("card-types", [
+        "Card",
+        "Stickers"
+      ]);
+      static artifact_types = new _Catalog("artifact-types");
+      static battle_types = new _Catalog("battle-types");
+      static creature_types = new _Catalog("creature-types");
+      static enchantment_types = new _Catalog("enchantment-types");
+      static land_types = new _Catalog("land-types");
+      static planeswalker_types = new _Catalog("planeswalker-types");
+      static spell_types = new _Catalog("spell-types");
+      static subtypes = {
+        "Land": _Catalog.land_types,
+        "Artifact": _Catalog.artifact_types,
+        "Enchantment": _Catalog.enchantment_types,
+        "Creature": _Catalog.creature_types,
+        "Kindred": _Catalog.creature_types,
+        "Battle": _Catalog.battle_types,
+        "Planeswalker": _Catalog.planeswalker_types,
+        "Instant": _Catalog.spell_types,
+        "Sorcery": _Catalog.spell_types
+      };
+      static keyword_abilities = new _Catalog("keyword-abilities");
+      loader = new OneTimeLoader();
+      data = [];
+      map = /* @__PURE__ */ new Set();
+      async load() {
+        await this.loader.load(async () => {
+          const catalog = await API.catalog(this.type);
+          if (catalog) {
+            this.data = catalog.data;
+            this.data.push(...this.extra);
+            this.data.forEach((type) => {
+              this.map.add(type);
+              this.map.add(type.toLowerCase());
+            });
+          }
+        });
+      }
+      static async load() {
+        await this.LOADER.load(() => Promise.all(this.INSTANCES.map((catalog) => catalog.load())));
+      }
+      has(type) {
+        return this.map.has(type);
+      }
+      all() {
+        return this.data;
+      }
+      filter(callback) {
+        return this.data.filter(callback);
+      }
+      any(callback) {
+        return this.data.some(callback);
       }
     };
   }
@@ -7070,375 +8109,6 @@ var init_panel = __esm({
   }
 });
 
-// search/search-term/search-query.ts
-var SearchQuery;
-var init_search_query = __esm({
-  "search/search-term/search-query.ts"() {
-    SearchQuery = class {
-      can_filter() {
-        return true;
-      }
-      toString() {
-        return this.to_string();
-      }
-    };
-  }
-});
-
-// search/search-term/intersection.ts
-var Intersection;
-var init_intersection = __esm({
-  "search/search-term/intersection.ts"() {
-    init_search_query();
-    Intersection = class _Intersection extends SearchQuery {
-      constructor(terms = []) {
-        super();
-        this.terms = terms;
-      }
-      terms;
-      static of(terms) {
-        terms = terms.filter(Boolean);
-        return terms.length > 1 ? new _Intersection(terms.flatMap((term) => term instanceof _Intersection ? term.terms : [term])) : terms[0] ?? null;
-      }
-      can_filter() {
-        return this.terms.some((term) => term.can_filter());
-      }
-      filter(card) {
-        return this.terms.filter((term) => term.can_filter()).every((term) => term.filter(card));
-      }
-      to_string() {
-        return this.terms.map((term) => term.to_string(true)).filter(Boolean).join(" ");
-      }
-    };
-  }
-});
-
-// search/search-term/union.ts
-var Union;
-var init_union = __esm({
-  "search/search-term/union.ts"() {
-    init_search_query();
-    Union = class _Union extends SearchQuery {
-      constructor(terms = []) {
-        super();
-        this.terms = terms;
-      }
-      terms;
-      static of(terms) {
-        terms = terms.filter(Boolean);
-        return terms.length > 1 ? new _Union(terms.flatMap((term) => term instanceof _Union ? term.terms : [term])) : terms[0] ?? null;
-      }
-      can_filter() {
-        return this.terms.some((term) => term.can_filter());
-      }
-      filter(card) {
-        return this.terms.filter((term) => term.can_filter()).some((term) => term.filter(card));
-      }
-      to_string(bracket = false) {
-        const string = this.terms.map((term) => term.to_string()).filter(Boolean).join(" or ");
-        return bracket && this.terms.length > 1 ? `(${string})` : string;
-      }
-    };
-  }
-});
-
-// range.ts
-function exactly(n) {
-  return n;
-}
-function at_least(n) {
-  return [n, Infinity];
-}
-function range_min(range) {
-  return (Array.isArray(range) ? range[0] : range) ?? 0;
-}
-function range_max(range) {
-  return (Array.isArray(range) ? range[1] : range) ?? Infinity;
-}
-var init_range = __esm({
-  "range.ts"() {
-  }
-});
-
-// format.ts
-var Format;
-var init_format = __esm({
-  "format.ts"() {
-    init_designation();
-    init_range();
-    Format = class _Format extends Designation {
-      static prefix = "format";
-      static standard = new _Format("standard", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
-      static future = new _Format("future", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
-      static historic = new _Format("historic", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
-      static timeless = new _Format("timeless", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
-      static gladiator = new _Format("gladiator", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1 });
-      static pioneer = new _Format("pioneer", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
-      static modern = new _Format("modern", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
-      static legacy = new _Format("legacy", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
-      static pauper = new _Format("pauper", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
-      static vintage = new _Format("vintage", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
-      static penny = new _Format("penny", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
-      static commander = new _Format("commander", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1, has_commander: true });
-      static oathbreaker = new _Format("oathbreaker", { cards: exactly(60), sideboard_limit: 0, copy_limit: 1, has_oathbreaker: true, has_signature_spell: true });
-      static standard_brawl = new _Format("standard_brawl", { cards: exactly(60), sideboard_limit: 0, copy_limit: 1, has_brawler: true });
-      static brawl = new _Format("brawl", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1, has_brawler: true });
-      static competitive_brawl = new _Format("competitive_brawl", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1, has_brawler: true });
-      static alchemy = new _Format("alchemy", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
-      static pauper_commander = new _Format("pauper_commander", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1, has_commander: true });
-      static duel = new _Format("duel", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4, has_duel_commander: true });
-      static oldschool = new _Format("oldschool", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
-      static premodern = new _Format("premodern", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
-      static predh = new _Format("predh", { cards: exactly(100), sideboard_limit: 0, copy_limit: 1, has_commander: true });
-      static tlr = new _Format("tlr", { cards: at_least(60), sideboard_limit: 15, copy_limit: 4 });
-      static kitchen_table = new _Format("kitchen_table", { cards: at_least(60), copy_limit: 4, has_scryfall_legality: false });
-      static kitchen_commander = new _Format("kitchen_commander", { cards: exactly(100), copy_limit: 1, has_commander: true, has_scryfall_legality: false });
-      cards;
-      sideboard_limit = Infinity;
-      copy_limit;
-      has_commander = false;
-      has_duel_commander = false;
-      has_brawler = false;
-      has_oathbreaker = false;
-      has_signature_spell = false;
-      has_scryfall_legality = true;
-      constructor(code, format = {}) {
-        super(code);
-        Object.assign(this, format);
-      }
-      min_cards() {
-        return range_min(this.cards);
-      }
-      max_cards() {
-        return range_max(this.cards);
-      }
-      has_command_zone() {
-        return this.has_commander || this.has_brawler || this.has_oathbreaker;
-      }
-    };
-  }
-});
-
-// search/search-term/search-term.ts
-var SearchTerm;
-var init_search_term = __esm({
-  "search/search-term/search-term.ts"() {
-    init_search_query();
-    init_value();
-    SearchTerm = class extends SearchQuery {
-      constructor(value, operator = ":", negate = false, key) {
-        super();
-        this.value = value;
-        this.operator = operator;
-        this.negate = negate;
-        this.key = key;
-        this.key ??= this.constructor.keys[0];
-      }
-      value;
-      operator;
-      negate;
-      key;
-      static keys;
-      static operators = [":", "=", "!=", "<", ">", "<=", ">="];
-      static default_operator = "=";
-      current_operator() {
-        return this.operator === ":" ? this.constructor.default_operator : this.operator;
-      }
-      compare(card_value) {
-        if (is_nullish(card_value)) return false;
-        switch (this.current_operator()) {
-          case "=":
-            return card_value === this.value;
-          case "!=":
-            return card_value !== this.value;
-          case "<":
-            return card_value < this.value;
-          case ">":
-            return card_value > this.value;
-          case "<=":
-            return card_value <= this.value;
-          case ">=":
-            return card_value >= this.value;
-        }
-      }
-      value_string() {
-        return `${this.value}`;
-      }
-      to_string() {
-        return [
-          this.negate ? "-" : "",
-          this.key,
-          this.operator,
-          this.value_string()
-        ].join("");
-      }
-      static parse(term) {
-        const regexp = new RegExp(
-          `^(?<negate>-)?(?<key>${this.keys.join("|")})(?<operator>${this.operators.join("|")})(?<value>.+)$`,
-          "i"
-        );
-        const match = term.match(regexp);
-        if (match) {
-          let { negate, key, operator, value } = match.groups;
-          return this.from_string(
-            value,
-            operator,
-            Boolean(negate),
-            key
-          );
-        }
-        return null;
-      }
-      static from_string(value, operator, negate = false, key) {
-        value = this.parse_value(value);
-        return !is_nullish(value) ? new this(
-          value,
-          operator,
-          negate,
-          key
-        ) : null;
-      }
-      static parse_value(value) {
-        return value;
-      }
-      static strip_quotes(string) {
-        const string_match = string.match(/^"(.+)"$/) ?? string.match(/^'(.+)'$/) ?? string.match(/^`(.+)`$/);
-        return string_match?.[1] ?? string;
-      }
-    };
-  }
-});
-
-// search/search-term/format-term.ts
-var FormatTerm;
-var init_format_term = __esm({
-  "search/search-term/format-term.ts"() {
-    init_format();
-    init_search_term();
-    FormatTerm = class extends SearchTerm {
-      static keys = ["f", "format"];
-      static operators = [":", "="];
-      static parse_value(value) {
-        return Format.match(value);
-      }
-      filter(card) {
-        return this.negate !== card.is_legal(this.value);
-      }
-      value_string() {
-        return `${this.value.code().replaceAll(/_/g, "")}`;
-      }
-      to_string() {
-        return this.value.has_scryfall_legality ? super.to_string() : null;
-      }
-    };
-  }
-});
-
-// game.ts
-var Game;
-var init_game = __esm({
-  "game.ts"() {
-    init_designation();
-    Game = class _Game extends Designation {
-      static prefix = "game";
-      static paper = new _Game("Paper");
-      static mtgo = new _Game("Magic Online", ["mtgo"]);
-      static arena = new _Game("Arena");
-      constructor(name, codes = [name.toLowerCase().replaceAll(/\s/g, "")]) {
-        super(name, codes);
-      }
-      code() {
-        return super.code();
-      }
-    };
-  }
-});
-
-// search/search-term/game-term.ts
-var GameTerm;
-var init_game_term = __esm({
-  "search/search-term/game-term.ts"() {
-    init_game();
-    init_search_term();
-    GameTerm = class extends SearchTerm {
-      static keys = ["game"];
-      static operators = [":", "="];
-      static parse_value(value) {
-        return Game.match(value);
-      }
-      filter(card) {
-        return this.negate !== card.is_available(this.value);
-      }
-    };
-  }
-});
-
-// search/search-term/color-term.ts
-var ColorTerm;
-var init_color_term = __esm({
-  "search/search-term/color-term.ts"() {
-    init_color_set();
-    init_search_term();
-    ColorTerm = class extends SearchTerm {
-      static keys = ["c", "color"];
-      static default_operator = ">=";
-      static parse_value(value) {
-        value = value.replaceAll(/[^0-9A-Z]/gi, "");
-        if (value.match(/^[0-5]$/)) {
-          return Number.parseInt(value);
-        } else {
-          return ColorSet.from_name(value);
-        }
-      }
-      color_sets(card) {
-        return card.all_faces().map((face) => face.colors());
-      }
-      filter(card) {
-        return this.color_sets(card).some((colors) => {
-          if (typeof this.value === "number") {
-            return this.negate !== this.compare(colors.size);
-          } else if (this.value === ColorSet.colors.gold) {
-            const is_multi = colors.size >= 2;
-            const is_gold = colors === ColorSet.colors.gold;
-            return this.negate !== {
-              "=": is_multi || is_gold,
-              "!=": !is_multi && !is_gold,
-              "<": !is_multi && !is_gold,
-              ">": is_multi && !is_gold,
-              "<=": true,
-              ">=": is_multi || is_gold
-            }[this.current_operator()];
-          } else {
-            return this.negate !== {
-              "=": colors === this.value,
-              "!=": colors !== this.value,
-              "<": colors.within(this.value) && colors !== this.value,
-              ">": colors.contains(this.value) && colors !== this.value,
-              "<=": colors.within(this.value),
-              ">=": colors.contains(this.value)
-            }[this.current_operator()];
-          }
-        });
-      }
-    };
-  }
-});
-
-// search/search-term/color-identity-term.ts
-var ColorIdentityTerm;
-var init_color_identity_term = __esm({
-  "search/search-term/color-identity-term.ts"() {
-    init_color_term();
-    ColorIdentityTerm = class extends ColorTerm {
-      static keys = ["id", "identity"];
-      static default_operator = "<=";
-      color_sets(card) {
-        return [card.color_identity()];
-      }
-    };
-  }
-});
-
 // search/search-term/negated-term.ts
 var NegatedTerm;
 var init_negated_term = __esm({
@@ -7463,99 +8133,6 @@ var init_negated_term = __esm({
   }
 });
 
-// search/search-term/regexp-term.ts
-var RegexpTerm;
-var init_regexp_term = __esm({
-  "search/search-term/regexp-term.ts"() {
-    init_search_term();
-    RegexpTerm = class extends SearchTerm {
-      static operators = [":", "="];
-      value_string() {
-        if (this.value instanceof RegExp) {
-          return `/${this.value}/`;
-        } else {
-          return /\s/.test(this.value) ? `"${this.value}"` : `${this.value}`;
-        }
-      }
-      static parse_value(value) {
-        const regexp_match = value.match(/^\/(.+)\/$/);
-        if (regexp_match) {
-          return new RegExp(regexp_match[1], "gi");
-        }
-        return this.strip_quotes(value).toLowerCase();
-      }
-    };
-  }
-});
-
-// search/search-term/type-term.ts
-var TypeTerm;
-var init_type_term = __esm({
-  "search/search-term/type-term.ts"() {
-    init_regexp_term();
-    TypeTerm = class extends RegexpTerm {
-      static keys = ["t", "type"];
-      filter(card) {
-        const type_line = card.printed_type_line();
-        if (!type_line) return false;
-        return this.negate !== (this.value instanceof RegExp ? this.value.test(type_line) : type_line.toLowerCase().includes(this.value));
-      }
-    };
-  }
-});
-
-// search/search-term/name-term.ts
-var NameTerm;
-var init_name_term = __esm({
-  "search/search-term/name-term.ts"() {
-    init_regexp_term();
-    NameTerm = class _NameTerm extends RegexpTerm {
-      constructor(value, operator = ":", negate = false, key, exact = false) {
-        super(value, operator, negate, key);
-        this.value = value;
-        this.operator = operator;
-        this.negate = negate;
-        this.key = key;
-        this.exact = exact;
-      }
-      value;
-      operator;
-      negate;
-      key;
-      exact;
-      static keys = ["name"];
-      value_string() {
-        return `"${this.value}"`;
-      }
-      to_string() {
-        if (this.exact) {
-          return (this.negate ? "-!" : "!") + this.value_string();
-        } else {
-          return [
-            this.negate ? "-" : "",
-            this.key,
-            this.key && this.operator,
-            this.value_string()
-          ].filter(Boolean).join("");
-        }
-      }
-      filter(card) {
-        return this.negate !== Object.keys(card.name_map()).some((name) => this.value instanceof RegExp ? this.value.test(name) : this.exact ? name.toLowerCase() === this.value : name.toLowerCase().includes(this.value));
-      }
-      static parse_naked(term) {
-        const match = term.match(new RegExp(`^(?<negate>-)?(?<exact>!)?(?<value>.+)$`, "i"));
-        return new _NameTerm(
-          this.parse_value(match.groups.value),
-          void 0,
-          Boolean(match.groups.negate),
-          void 0,
-          Boolean(match.groups.exact)
-        );
-      }
-    };
-  }
-});
-
 // search/search-term/unknown-term.ts
 var UnknownTerm;
 var init_unknown_term = __esm({
@@ -7568,186 +8145,6 @@ var init_unknown_term = __esm({
       }
       filter(card) {
         return false;
-      }
-      static parse_value(value) {
-        return value;
-      }
-    };
-  }
-});
-
-// search/search-term/set-term.ts
-var SetTerm;
-var init_set_term = __esm({
-  "search/search-term/set-term.ts"() {
-    init_search_term();
-    init_api();
-    SetTerm = class extends SearchTerm {
-      static keys = ["s", "set", "e", "edition"];
-      static operators = [":", "="];
-      static parse_value(value) {
-        return this.strip_quotes(value).split(",").map((set) => API.SETS.normalise(set));
-      }
-      filter(card) {
-        return this.negate !== this.value.includes(card.card?.set ?? card.set);
-      }
-    };
-  }
-});
-
-// search/search-term/numeric-term.ts
-var NumericTerm;
-var init_numeric_term = __esm({
-  "search/search-term/numeric-term.ts"() {
-    init_search_term();
-    NumericTerm = class extends SearchTerm {
-      static parse_value(value) {
-        return Number.parseFloat(value) || 0;
-      }
-    };
-  }
-});
-
-// search/search-term/power-term.ts
-var PowerTerm;
-var init_power_term = __esm({
-  "search/search-term/power-term.ts"() {
-    init_numeric_term();
-    PowerTerm = class extends NumericTerm {
-      static keys = ["pow", "power"];
-      filter(card) {
-        return this.negate !== card.all_faces().some((face) => this.compare(NumericTerm.parse_value(face.power())));
-      }
-    };
-  }
-});
-
-// search/search-term/toughness-term.ts
-var ToughnessTerm;
-var init_toughness_term = __esm({
-  "search/search-term/toughness-term.ts"() {
-    init_numeric_term();
-    ToughnessTerm = class extends NumericTerm {
-      static keys = ["tou", "toughness"];
-      filter(card) {
-        return this.negate !== card.all_faces().some((face) => this.compare(NumericTerm.parse_value(face.toughness())));
-      }
-    };
-  }
-});
-
-// search/search-term/language-term.ts
-var LanguageTerm;
-var init_language_term = __esm({
-  "search/search-term/language-term.ts"() {
-    init_search_term();
-    init_language();
-    LanguageTerm = class _LanguageTerm extends SearchTerm {
-      static keys = ["lang", "language"];
-      static operators = [":", "="];
-      static any() {
-        return new _LanguageTerm(null);
-      }
-      static parse_value(value) {
-        return Language.match(value);
-      }
-      value_string() {
-        return `${this.value ?? "any"}`;
-      }
-      filter(card) {
-        return this.negate !== (!this.value || this.value.code() === card.card.lang);
-      }
-    };
-  }
-});
-
-// search/search-term/oracle-term.ts
-var OracleTerm;
-var init_oracle_term = __esm({
-  "search/search-term/oracle-term.ts"() {
-    init_regexp_term();
-    OracleTerm = class extends RegexpTerm {
-      static keys = ["o", "oracle"];
-      filter(card) {
-        const oracle = card.oracle();
-        return this.negate !== (oracle && (this.value instanceof RegExp ? this.value.test(oracle) : oracle.toLowerCase().includes(this.value)));
-      }
-    };
-  }
-});
-
-// search/search-term/collector-number-term.ts
-var CollectorNumberTerm;
-var init_collector_number_term = __esm({
-  "search/search-term/collector-number-term.ts"() {
-    init_numeric_term();
-    init_search_term();
-    CollectorNumberTerm = class extends SearchTerm {
-      static keys = ["cn", "number"];
-      filter(card) {
-        let collector_number = card.card?.collector_number ?? card.collector_number;
-        if (this.current_operator() !== "=") {
-          collector_number = NumericTerm.parse_value(collector_number);
-        }
-        return this.negate !== this.compare(collector_number);
-      }
-      value_string() {
-        const { value } = this;
-        return typeof value === "number" ? `${value}` : `"${value}"`;
-      }
-      static parse_value(value) {
-        return /\D/.test(value) ? value : NumericTerm.parse_value(value);
-      }
-    };
-  }
-});
-
-// search/search-term/include-term.ts
-var IncludeTerm;
-var init_include_term = __esm({
-  "search/search-term/include-term.ts"() {
-    init_search_term();
-    IncludeTerm = class extends SearchTerm {
-      static keys = ["include"];
-      static operators = [":"];
-      static parse_value(value) {
-        return "extras";
-      }
-      filter(card) {
-        return true;
-      }
-    };
-  }
-});
-
-// search/search-term/unique-term.ts
-var UniqueTerm;
-var init_unique_term = __esm({
-  "search/search-term/unique-term.ts"() {
-    init_search_term();
-    UniqueTerm = class extends SearchTerm {
-      static keys = ["unique"];
-      static operators = [":"];
-      static parse_value(value) {
-        return value;
-      }
-      filter(card) {
-        return true;
-      }
-    };
-  }
-});
-
-// search/search-term/oracle-id-term.ts
-var OracleIdTerm;
-var init_oracle_id_term = __esm({
-  "search/search-term/oracle-id-term.ts"() {
-    init_search_term();
-    OracleIdTerm = class extends SearchTerm {
-      static keys = ["oracleid"];
-      static operators = [":", "="];
-      filter(card) {
-        return this.negate !== this.compare(card.card?.oracle_id);
       }
       static parse_value(value) {
         return value;
@@ -7844,6 +8241,7 @@ var init_search_parser = __esm({
     init_oracle_id_term();
     init_is_term();
     init_not_term();
+    init_set_type_term();
     SearchParser = class _SearchParser {
       static parse(query) {
         const tokens = _SearchParser.tokenise(query);
@@ -7899,6 +8297,7 @@ var init_search_parser = __esm({
           OracleTerm,
           PowerTerm,
           SetTerm,
+          SetTypeTerm,
           ToughnessTerm,
           TypeTerm,
           IsTerm,
@@ -7910,180 +8309,6 @@ var init_search_parser = __esm({
           if (search_term) return search_term;
         }
         return NameTerm.parse_naked(term);
-      }
-    };
-  }
-});
-
-// search/query.ts
-var Query;
-var init_query = __esm({
-  "search/query.ts"() {
-    init_intersection();
-    init_collector_number_term();
-    init_color_term();
-    init_color_identity_term();
-    init_format_term();
-    init_game_term();
-    init_language_term();
-    init_name_term();
-    init_oracle_id_term();
-    init_oracle_term();
-    init_power_term();
-    init_toughness_term();
-    init_set_term();
-    init_type_term();
-    init_include_term();
-    init_unique_term();
-    init_value();
-    init_union();
-    Query = class _Query {
-      constructor(query = new Intersection()) {
-        this.query = query;
-      }
-      query;
-      negate_next = false;
-      or(callback) {
-        const union = new _Query(new Union());
-        callback(union);
-        this.query.terms.push(union.query);
-        return this;
-      }
-      get not() {
-        this.negate_next = true;
-        return this;
-      }
-      consume_negate() {
-        const negated = this.negate_next;
-        this.negate_next = false;
-        return negated;
-      }
-      add_term(term_class, operator_value, ...args) {
-        let [
-          operator,
-          value
-        ] = {
-          1: [void 0, operator_value[0]],
-          2: operator_value
-        }[operator_value.length];
-        if (typeof value === "string") {
-          value = term_class.parse_value(value);
-        }
-        const negate = this.consume_negate();
-        if (!is_nullish(value)) {
-          this.query.terms.push(new term_class(
-            value,
-            operator,
-            negate,
-            void 0,
-            ...args
-          ));
-        }
-        return this;
-      }
-      collector_number(...args) {
-        return this.add_term(
-          CollectorNumberTerm,
-          args
-        );
-      }
-      color(...args) {
-        return this.add_term(
-          ColorTerm,
-          args
-        );
-      }
-      color_identity(...args) {
-        return this.add_term(
-          ColorIdentityTerm,
-          args
-        );
-      }
-      format(format) {
-        return this.add_term(
-          FormatTerm,
-          [format]
-        );
-      }
-      game(game) {
-        return this.add_term(
-          GameTerm,
-          [game]
-        );
-      }
-      any_language() {
-        this.query.terms.push(new LanguageTerm(null));
-        return this;
-      }
-      language(language) {
-        return this.add_term(
-          LanguageTerm,
-          [language]
-        );
-      }
-      name(name, exact = false) {
-        return this.add_term(
-          NameTerm,
-          [name],
-          exact
-        );
-      }
-      oracle_id(oracle_id) {
-        return this.add_term(
-          OracleIdTerm,
-          [oracle_id]
-        );
-      }
-      oracle_text(text) {
-        return this.add_term(
-          OracleTerm,
-          [text]
-        );
-      }
-      power(...args) {
-        return this.add_term(
-          PowerTerm,
-          args
-        );
-      }
-      toughness(...args) {
-        return this.add_term(
-          ToughnessTerm,
-          args
-        );
-      }
-      set(...sets) {
-        return this.add_term(
-          SetTerm,
-          [sets]
-        );
-      }
-      type(type) {
-        return this.add_term(
-          TypeTerm,
-          [type]
-        );
-      }
-      include(include) {
-        return this.add_term(
-          IncludeTerm,
-          [include]
-        );
-      }
-      unique(unique) {
-        return this.add_term(
-          UniqueTerm,
-          [unique]
-        );
-      }
-      can_filter() {
-        return this.query.can_filter();
-      }
-      filter(card) {
-        return this.query.filter(card);
-      }
-      to_string() {
-        return this.query.to_string();
       }
     };
   }
@@ -8168,6 +8393,7 @@ var init_search = __esm({
           query = string_or_query;
           string = query.to_string();
         } else {
+          console.log(string_or_query);
           string = string_or_query.replaceAll(/^\s+|\s+$/g, "").replaceAll(/\s+/g, " ");
           query = SearchParser.parse(string);
         }
@@ -8954,6 +9180,13 @@ var init_card_panel = __esm({
           _CardPanel.element().scrollTo({ top: 0, behavior: "smooth" });
         }
         HTML.div(
+          { id: "card-errors" },
+          DeckView.errors.filter((error) => error.cards?.includes(card)).map((error) => HTML.div({
+            id: `card-error.${error.type}`,
+            class: ["alert", "error", "fade-in"]
+          }, error.message))
+        );
+        HTML.div(
           { id: "card-panel-card-container" },
           CardView.render(card, `card-panel-card`, { location: "panel" })
         );
@@ -9002,11 +9235,10 @@ var init_card_panel = __esm({
         HTML.input({
           id: "set-input",
           class: card.invalid_set() && "error",
-          value: card.set?.toUpperCase() || "",
+          value: card.set || "",
           onchange: (input) => {
             const set = API.SETS.normalise(input.value);
             CardEditFields.do(card, { set: set || null });
-            input.value = set.toUpperCase();
           },
           onkeydown
         });
@@ -9194,7 +9426,6 @@ var init_deck_card = __esm({
   "deck-card.ts"() {
     init_api();
     init_text();
-    init_cache();
     init_rule_break();
     init_language();
     init_zone();
@@ -9208,8 +9439,8 @@ var init_deck_card = __esm({
     init_color_set();
     init_value();
     init_query();
+    init_card_cache();
     DeckCard = class _DeckCard extends Face {
-      static CACHE = new Cache();
       static BASIC_LAND_REGEXP = /^(snow(.?cover(ed)?).?)?(plains?|island|swamp|mountain|forest|wastes?)$/i;
       static LINE_REGEXP = null;
       static BRACKET_WORDS = /* @__PURE__ */ new Set([
@@ -9220,8 +9451,6 @@ var init_deck_card = __esm({
         "Theme"
       ]);
       id;
-      raw;
-      raw_name = null;
       name = null;
       set = null;
       collector_number = null;
@@ -9240,7 +9469,6 @@ var init_deck_card = __esm({
       constructor(card = {}) {
         super(card.card);
         Object.assign(this, card);
-        this.raw_name ??= this.name;
       }
       static regenerate_line_regexp() {
         this.LINE_REGEXP = new RegExp([
@@ -9291,10 +9519,8 @@ var init_deck_card = __esm({
           } = match2?.groups ?? {});
         }
         const card = new _DeckCard({
-          raw: input,
           quantity: Number.parseInt(quantity),
           name,
-          raw_name: name,
           set: API.SETS.normalise(set),
           collector_number: format_collector_number(collector_number),
           language: Language.detect(name),
@@ -9349,7 +9575,7 @@ var init_deck_card = __esm({
         }).hydrate();
         deck_card.name = deck_card.display_name();
         deck_card.zone = Zone.default_for(deck_card);
-        return deck_card.cache();
+        return deck_card;
       }
       static from_json(json, id) {
         return new _DeckCard({
@@ -9364,34 +9590,6 @@ var init_deck_card = __esm({
           zone: Zone.match(json.zone) ?? Zone.DEFAULT,
           tags: new Set(json.tags.map((tag) => Tag.match_or_new(tag)))
         });
-      }
-      cache_keys(game) {
-        const keys = /* @__PURE__ */ new Set();
-        if (this.card) {
-          const { set, collector_number, lang } = this.card;
-          keys.add(`(${set}:${collector_number}:${lang})`);
-          const names = Object.keys(this.name_map({
-            token_name: this.is_printed_type("Token") ? this.has_unique_name() ? null : true : false
-          }));
-          if (!this.is_type("Token") && !(this.set && this.collector_number)) names.push(this.raw_name);
-          names.map((name) => normalise(name)).forEach((name) => {
-            if (name) ["", ...this.card.games].forEach((game2) => {
-              ["", set].forEach((set2) => {
-                keys.add(`${name} (${game2}:${set2}:${lang})`);
-              });
-            });
-          });
-        } else {
-          if (this.set && this.collector_number) {
-            keys.add(`(${this.set}:${this.collector_number}:${this.language})`);
-          } else if (this.name) {
-            const name = normalise(this.raw_name);
-            if (name) {
-              keys.add(`${name} (${game ?? ""}:${this.set ?? ""}:${this.language})`);
-            }
-          }
-        }
-        return [...keys];
       }
       can_bulk_load() {
         return [
@@ -9414,7 +9612,21 @@ var init_deck_card = __esm({
       }
       load_from_cache(game) {
         if (!this.card) {
-          this.card = _DeckCard.CACHE.get_any(this.cache_keys(game));
+          const { name, set, collector_number, language } = this;
+          const is_alchemy_set = API.SETS.is_alchemy(set);
+          if (set && collector_number && !is_alchemy_set) {
+            this.card ??= CardCache.find_by_set_number(set, collector_number, language);
+          }
+          if (name) {
+            if (!/[A-Z]/i.test(name) || is_alchemy_set) {
+              this.card ??= CardCache.find_by_name_search(name, game, set, language);
+            }
+            if (!is_alchemy_set && set) {
+              this.card ??= CardCache.find_by_name(name, set);
+            } else {
+              this.card ??= CardCache.find_by_name(name);
+            }
+          }
           this.hydrate();
         }
       }
@@ -9422,45 +9634,35 @@ var init_deck_card = __esm({
         this.load_from_cache(game);
         const { name, set, collector_number, language } = this;
         let card = this.card;
-        const is_alchemy_set = /^y\d\d$/i.test(set);
+        const is_alchemy_set = API.SETS.is_alchemy(set);
         if (set && collector_number && !is_alchemy_set) {
-          if (!language.is_default()) {
-            card ??= await API.card(set, collector_number, language.code());
-          }
-          card ??= await API.card(set, collector_number);
+          card ??= await CardCache.remember_by_set_number(set, collector_number, language);
+          card ??= await CardCache.remember_by_set_number(set, collector_number);
         }
         if (name) {
           if (this.has_token_name()) {
             card ??= await this.load_token();
           }
-          if (!/[A-Z]/i.test(name)) {
-            let query = `name:'${name}' include:extras`;
-            if (!language.is_default()) query += ` lang:${language}`;
-            card ??= await API.first_card(query);
+          if (!/[A-Z]/i.test(name) || is_alchemy_set) {
+            card ??= await CardCache.remember_by_name_search(name, game, set, language);
           }
-          if (is_alchemy_set) {
-            card ??= await API.first_card(`name:'${name}' settype:alchemy`);
-          } else if (set) {
-            card ??= await API.card_named(name, set);
+          if (!is_alchemy_set) {
+            card ??= await CardCache.remember_by_name(name, set);
           }
-          card ??= await API.card_named(name);
+          card ??= await CardCache.remember_by_name(name);
         }
-        if (card && card.lang !== language.code() && !language.is_default()) {
-          let query = new Face(card).oracle_ids().map((id) => `oracle_id:${id}`).join(" ");
-          query += ` lang:${language}`;
-          if (set && !is_alchemy_set) query += ` set:${set}`;
-          card = await API.first_card(query) ?? card;
-        }
-        if (card && game && !card.games.includes(game.code())) {
-          let query = `oracle_id:${card.oracle_id} game:${game}`;
-          if (set) query += ` set:${set}`;
-          if (!language.is_default()) query += ` lang:${language}`;
-          card = await API.first_card(query) ?? card;
+        if (card && (card.lang !== language.code() && !language.is_default() || game && !card.games.includes(game.code()))) {
+          card = await CardCache.remember_by_oracle_ids(
+            new Face(card).oracle_ids(),
+            game,
+            set,
+            language
+          ) ?? card;
         }
         if (Object.entries({ name, set, collector_number, language }).some(([key, field]) => this[key] !== field)) {
           return;
         }
-        return this.hydrate(card, void 0, keep_display).cache();
+        return this.hydrate(card, void 0, keep_display);
       }
       async load_token() {
         await Catalog.load();
@@ -9505,11 +9707,6 @@ var init_deck_card = __esm({
       async reload(game, keep_display = false) {
         return this.flush().load(game, keep_display);
       }
-      flush() {
-        this.raw = null;
-        this.raw_name = null;
-        return super.flush();
-      }
       hydrate_printing(card) {
         this.card = this.face = card;
         this.name = this.display_name();
@@ -9522,7 +9719,7 @@ var init_deck_card = __esm({
       hydrate(card = this.card, face, keep_display) {
         super.hydrate(card, face);
         if (card) {
-          if (this.language.code() !== card.lang && this.language.is_default()) {
+          if (card.lang !== this.language.code() && this.language.is_default()) {
             this.language = Language.match(card.lang);
           }
           if (this.name && !keep_display) {
@@ -9551,12 +9748,6 @@ var init_deck_card = __esm({
         if (this === CardPanel.SELECTED) {
           CardPanel.open(this);
         }
-      }
-      cache() {
-        if (this.card) {
-          _DeckCard.CACHE.put_each(this.cache_keys(), this.card);
-        }
-        return this;
       }
       invalid_set() {
         if (!this.set || !this.card) return false;
@@ -9880,7 +10071,7 @@ var init_deck_card = __esm({
             } else {
               return full;
             }
-          }).replace(/^(name)\??$/i, (_, name) => preserve_case(this.display_name(), name)).replace(/^(\/+\s+)(back)$/i, (_, slash, back) => is_nullish(this.display.face_id) ? "" : this.all_names().filter((_2, i) => i !== this.display.face_id).map((face) => slash + preserve_case(face, back)).join("")).replace(/^(set)(\?)?$/i, (_, set, opt) => opt && !(this.card?.set ?? this.set) ? "" : preserve_case(this.card?.set ?? this.set, set))
+          }).replace(/^(name)\??$/i, (_, name) => preserve_case(this.name, name)).replace(/^(\/+\s+)(back)$/i, (_, slash, back) => is_nullish(this.display.face_id) ? "" : this.all_names().filter((_2, i) => i !== this.display.face_id).map((face) => slash + preserve_case(face, back)).join("")).replace(/^(set)(\?)?$/i, (_, set, opt) => opt && !(this.card?.set ?? this.set) ? "" : preserve_case(this.card?.set ?? this.set, set))
         ).replaceAll(/\s+/g, " ").replaceAll(/^\s|\s$/g, "");
       }
       toString() {
@@ -9915,6 +10106,9 @@ var init_card_list = __esm({
         } else {
           super(cards);
         }
+      }
+      flatten() {
+        return new _CardList(this.flatMap((card) => Array(card.quantity).fill(card)));
       }
       count() {
         return this.reduce((count, card) => count + card.quantity, 0);
@@ -9971,7 +10165,7 @@ var init_deck_validator = __esm({
           const unavailable_cards = this.deck.filter((card) => !card.is_available(game));
           if (unavailable_cards.count() > 0) {
             errors.push({
-              type: "unavailable-card",
+              type: "card.unavailable",
               message: `These cards are unavailable in ${game.name}`,
               cards: unavailable_cards
             });
@@ -9986,7 +10180,7 @@ var init_deck_validator = __esm({
           const banned_cards = this.deck.zone(...Zone.STANDARD).filter((card) => card.legality(format) === "banned");
           if (banned_cards.count() > 0) {
             errors.push({
-              type: "illegal-card",
+              type: "card.banned",
               message: `These cards are banned in this format`,
               cards: banned_cards
             });
@@ -9994,7 +10188,7 @@ var init_deck_validator = __esm({
           const illegal_cards = this.deck.zone(...Zone.STANDARD).filter((card) => card.legality(format) === "not_legal");
           if (illegal_cards.count() > 0) {
             errors.push({
-              type: "illegal-card",
+              type: "card.not-legal",
               message: `These cards are not legal in this format`,
               cards: illegal_cards
             });
@@ -10005,14 +10199,14 @@ var init_deck_validator = __esm({
             this.rulebreaks.forEach((rulebreak) => min_cards -= rulebreak.breaks_deck_min());
             if (card_count < min_cards) {
               errors.push({
-                type: "too-few-cards",
+                type: "deck.too-few-cards",
                 message: `You have ${card_count} cards, you need at least ${min_cards}`,
                 zone: Zone.deck
               });
             }
           } else if (card_count > format.max_cards() && !this.rulebreaks.some((rulebreak) => rulebreak.breaks_deck_max())) {
             errors.push({
-              type: "too-many-cards",
+              type: "deck.too-many-cards",
               message: `You have ${card_count} cards, you can have up to ${format.max_cards()}`,
               zone: Zone.deck
             });
@@ -10020,7 +10214,7 @@ var init_deck_validator = __esm({
           const sideboard = this.deck.zone(Zone.sideboard);
           if (sideboard.count() > format.sideboard_limit) {
             errors.push({
-              type: "too-many-sideboard-cards",
+              type: "zone.too-many-cards",
               message: `You have ${sideboard.count()} cards in your sideboard, you can have up to ${format.sideboard_limit}`,
               zone: Zone.sideboard
             });
@@ -10034,19 +10228,19 @@ var init_deck_validator = __esm({
             if (!has_legal_pair) {
               if (commander_count < 1) {
                 errors.push({
-                  type: "too-few-commanders",
+                  type: "zone.too-few-cards",
                   message: `You must have a commander in this format`,
                   zone: Zone.commander
                 });
               } else if (commander_count > 1) {
                 errors.push({
-                  type: "too-many-commanders",
+                  type: "zone.too-many-cards",
                   message: `You cannot have more than one commander`,
                   zone: Zone.commander
                 });
               } else if (format.has_signature_spell) {
                 errors.push({
-                  type: "too-few-commanders",
+                  type: "zone.too-few-cards",
                   message: `You must have an oathbreaker and a signature spell`,
                   zone: Zone.commander
                 });
@@ -10054,7 +10248,7 @@ var init_deck_validator = __esm({
               const illegal_commanders = commanders.filter((card) => !card.can_command(format));
               if (illegal_commanders.count() > 0) {
                 errors.push({
-                  type: "illegal-commander",
+                  type: "card.illegal-zone",
                   message: `These cards cannot be commanders in this format`,
                   cards: illegal_commanders
                 });
@@ -10063,7 +10257,7 @@ var init_deck_validator = __esm({
           } else {
             if (commander_count > 0) {
               errors.push({
-                type: "too-many-commanders",
+                type: "zone.too-many-cards",
                 message: `You cannot have commanders in this format`,
                 zone: Zone.commander
               });
@@ -10092,7 +10286,7 @@ var init_deck_validator = __esm({
         });
         if (color_identity_breaks.length > 0) {
           errors.push({
-            type: "color-identity-error",
+            type: "card.breaks-color-identity",
             message: `This card is not within your commander color identity`,
             cards: color_identity_breaks
           });
@@ -10101,7 +10295,7 @@ var init_deck_validator = __esm({
           const max = card.copy_limit(format);
           if (count > max) {
             errors.push({
-              type: "too-many-copies",
+              type: "card.too-many-copies",
               message: `You have ${count} of this card, you can only have ${max}`,
               cards: [card]
             });
@@ -10112,13 +10306,13 @@ var init_deck_validator = __esm({
           if (zone_cards.count() === 0) return;
           if (zone_cards.count() < zone.min_cards()) {
             errors.push({
-              type: "too-few-cards",
+              type: "deck.too-few-cards",
               message: `You must have at least ${zone.min_cards()} cards in a ${zone.name.toLowerCase()}`,
               zone
             });
           } else if (zone_cards.count() > zone.max_cards()) {
             errors.push({
-              type: "too-many-cards",
+              type: "deck.too-many-cards",
               message: `You can only have ${zone.max_cards()} cards in a ${zone.name.toLowerCase()}`,
               zone
             });
@@ -10127,7 +10321,7 @@ var init_deck_validator = __esm({
             const too_many = zone_cards.filter_by_count((count) => count > zone.copy_limit);
             if (too_many.count() > 0) {
               errors.push({
-                type: "too-many-copies",
+                type: "card.too-many-copies",
                 message: `You have only ${zone.copy_limit} copy of each card in a ${zone.name}`,
                 cards: too_many
               });
@@ -10137,7 +10331,7 @@ var init_deck_validator = __esm({
             const wrong_type = zone_cards.filter((card) => !zone.can_include(card));
             if (wrong_type.count() > 0) {
               errors.push({
-                type: "illegal-card",
+                type: "card.illegal-zone",
                 message: `A ${zone.name} can contain only ${zone.card_types.join(" or ")} cards`,
                 cards: wrong_type
               });
@@ -10147,7 +10341,7 @@ var init_deck_validator = __esm({
         const phenomena = this.deck.zone(Zone.planar).filter((card) => card.is_type("Phenomenon"));
         if (phenomena.count() > 2) {
           errors.push({
-            type: "planar-deck-error",
+            type: "card.too-many-copies",
             message: `You can have up to 2 phenomenon cards in a planar deck`,
             cards: phenomena
           });
@@ -10177,7 +10371,7 @@ var init_deck_validator = __esm({
               deck = deck.filter((card2) => !card2.is_type("Land"));
             }
             return deck.count() > 0 ? [{
-              type: "deck-restriction-error",
+              type: "card.breaks-restriction",
               message: `Only ${description} are allowed in a deck with this companion`,
               cards: deck
             }] : [];
@@ -10186,7 +10380,7 @@ var init_deck_validator = __esm({
           if (unique_mana_symbol_match) {
             deck = deck.filter((card2) => card2.card.mana_cost.match(/(\{[^}]+}).*\1/));
             return deck.count() > 0 ? [{
-              type: "deck-restriction-error",
+              type: "card.breaks-restriction",
               message: `Each card must has unique symbols in its mana cost with this companion`,
               cards: deck
             }] : [];
@@ -10198,7 +10392,7 @@ var init_deck_validator = __esm({
               let count = words_to_number(count_string) ?? Number.parseInt(count_string);
               this.rulebreaks.forEach((rulebreak) => count -= rulebreak.breaks_deck_min());
               return deck.count() < format.min_cards() + count ? [{
-                type: "deck-restriction-error",
+                type: "card.breaks-restriction",
                 message: `You must have ${count} more cards in a deck with this companion`
               }] : [];
             }
@@ -10223,7 +10417,7 @@ var init_deck_validator = __esm({
               const types = joined_types.split(/, or |, /g);
               deck = deck.filter((card2) => !card2.is_any_type(types));
               return deck.count() > 0 ? [{
-                type: "deck-restriction-error",
+                type: "card.breaks-restriction",
                 message: `${each_card} must be a ${joined_types} card with this companion`,
                 cards: deck
               }] : [];
@@ -10239,7 +10433,7 @@ var init_deck_validator = __esm({
                 }
               }
               return deck.count() > 0 ? [{
-                type: "deck-restriction-error",
+                type: "card.breaks-restriction",
                 message: `${each_card} must have mana value ${mv} or ${dir}`,
                 cards: deck
               }] : [];
@@ -10248,7 +10442,7 @@ var init_deck_validator = __esm({
             if (unique_match) {
               deck = deck.filter_by_count((count) => count > 1);
               return deck.count() > 0 ? [{
-                type: "deck-restriction-error",
+                type: "card.breaks-restriction",
                 message: `${each_card} must have a different name`,
                 cards: deck
               }] : [];
@@ -10267,7 +10461,7 @@ var init_deck_validator = __esm({
                 }
               });
               return deck.count() > 0 ? [{
-                type: "deck-restriction-error",
+                type: "card.breaks-restriction",
                 message: `${each_card} must share a card type`,
                 cards: deck
               }] : [];
@@ -10276,7 +10470,7 @@ var init_deck_validator = __esm({
             if (activated_ability_match) {
               deck = deck.filter((card2) => !card2.has_activate_ability());
               return deck.count() > 0 ? [{
-                type: "deck-restriction-error",
+                type: "card.breaks-restriction",
                 message: `${each_card} must have an activated ability`,
                 cards: deck
               }] : [];
@@ -10289,7 +10483,7 @@ var init_deck_validator = __esm({
             const types = joined_types.split(/ /g);
             deck = deck.filter((card2) => card2.is_type(...types));
             return deck.count() > 0 ? [{
-              type: "deck-restriction-error",
+              type: "card.breaks-restriction",
               message: `You can't have any ${joined_types} in your deck`,
               cards: deck
             }] : [];
@@ -10323,6 +10517,7 @@ var init_deck = __esm({
     init_deck_panel();
     init_storage();
     init_deck_validator();
+    init_card_cache();
     Deck = class _Deck extends CardList {
       static CURRENT = new _Deck();
       raw;
@@ -10454,7 +10649,9 @@ var init_deck = __esm({
             if (!card_list.not_found.some(
               (i2) => Object.keys(i1).length === Object.keys(i2).length && Object.keys(i1).every((key) => i1[key] === i2[key])
             )) {
-              cards.forEach((card) => card.hydrate(card_list.data[index]).cache());
+              const card = card_list.data[index];
+              CardCache.store_card(card);
+              cards.forEach((c) => c.hydrate(card));
               index++;
             }
           }
@@ -10471,6 +10668,7 @@ var init_deck = __esm({
         if (this === _Deck.CURRENT) {
           DeckPanel.update();
           DeckView.render();
+          CardPanel.open();
         }
       }
       zone(...zones) {
@@ -11671,7 +11869,6 @@ var init_deck_panel = __esm({
     init_card_panel();
     init_panel();
     init_deck();
-    init_deck_card();
     init_dropdown();
     init_deck_edit_field();
     init_format();
@@ -11722,7 +11919,6 @@ var init_deck_panel = __esm({
           id: "deck-download",
           onclick: () => {
             console.log(Deck.CURRENT.to_string());
-            DeckCard.CACHE.dump();
           }
         });
         new Dropdown(
@@ -11761,7 +11957,7 @@ var init_deck_panel = __esm({
             const file = input.files[0];
             const [title] = file.name.split(".");
             this.update();
-            file.text().then((input2) => Deck.load_current(input2, title)).then(() => DeckCard.CACHE.dump());
+            file.text().then((input2) => Deck.load_current(input2, title));
           }
         });
         HTML.input({
