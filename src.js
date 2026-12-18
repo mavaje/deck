@@ -8641,7 +8641,7 @@ var init_search = __esm({
         });
       }
       static reset() {
-        HTML.input({ id: "search-query", value: this.default_query() + " " });
+        HTML.input({ id: "search-query", value: `${this.default_query()} ` });
         this.update_current_query(null);
       }
       static clear() {
@@ -8657,7 +8657,7 @@ var init_search = __esm({
         super.close();
       }
       static default_query() {
-        return new Query().format(Deck.CURRENT.format).game(Deck.CURRENT.game).color_identity(Deck.CURRENT.color_identity()).to_string();
+        return new Query().format(Deck.CURRENT.format).game(Deck.CURRENT.game).color_identity(Deck.CURRENT.color_identity());
       }
       static async run(string_or_query) {
         let query;
@@ -9442,6 +9442,7 @@ var init_card_panel = __esm({
     init_localisation();
     init_text();
     init_query();
+    init_deck();
     CardPanel = class _CardPanel extends Panel {
       static id = "card-panel";
       static SELECTED = null;
@@ -9566,7 +9567,7 @@ var init_card_panel = __esm({
           disabled: !card.name,
           onclick: () => {
             const query = card.print_query();
-            if (query) Search.run(query);
+            if (query) Search.run(query.game(Deck.CURRENT.game));
           }
         });
         HTML.button({

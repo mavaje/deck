@@ -20,6 +20,7 @@ import {CardEditTags} from "../../history/card-edit-tags";
 import {l10n_value_attributes} from "../../localisation/localisation";
 import {format_collector_number} from "../../text";
 import {Query} from "../../search/query";
+import {Deck} from "../../deck";
 
 export class CardPanel extends Panel {
     static id: string = 'card-panel';
@@ -171,7 +172,7 @@ export class CardPanel extends Panel {
             disabled: !card.name,
             onclick: () => {
                 const query = card.print_query();
-                if (query) Search.run(query);
+                if (query) Search.run(query.game(Deck.CURRENT.game));
             },
         });
 

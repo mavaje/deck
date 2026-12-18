@@ -58,7 +58,7 @@ export class Search extends Panel {
     }
 
     static reset() {
-        HTML.input({id: 'search-query', value: this.default_query() + ' '});
+        HTML.input({id: 'search-query', value: `${this.default_query()} `});
         this.update_current_query(null);
     }
 
@@ -77,15 +77,14 @@ export class Search extends Panel {
         super.close();
     }
 
-    static default_query(): string {
+    static default_query(): Query {
         return new Query()
             .format(Deck.CURRENT.format)
             .game(Deck.CURRENT.game)
-            .color_identity(Deck.CURRENT.color_identity())
-            .to_string();
+            .color_identity(Deck.CURRENT.color_identity());
     }
 
-    static async run(string_or_query: string | SearchQuery | Query): Promise<void> {
+    static async run(string_or_query: string | Query): Promise<void> {
         let query: SearchQuery;
         let string: string;
 
