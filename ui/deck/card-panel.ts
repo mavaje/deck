@@ -334,7 +334,7 @@ export class CardPanel extends Panel {
                     true,
                 );
             } else {
-                name.split(/\s+/g).forEach(word => {
+                new Set(name.split(/\s+/g)).forEach(word => {
                     query.name(word);
                 });
             }

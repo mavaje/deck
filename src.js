@@ -816,6 +816,8 @@ var init_english = __esm({
       "color.wubrg": "Five-Color",
       "color.gold": "Gold",
       "color.pink": "Pink",
+      "compact-mode": "Compact Mode",
+      "compact-mode.desc": "Orient all cards the same way, even if the text is sideways",
       "condition": "Condition",
       "cond.nm": "Near Mint",
       "cond.sl": "Slightly Played",
@@ -956,7 +958,10 @@ var init_english = __esm({
       "mtg.dune-brood": "Dune-Brood",
       "mtg.ink-treader": "Ink-Treader",
       "mtg.witch-maw": "Witch-Maw",
+      "new-deck": "New Deck",
       "name": "Name",
+      "name-overlays": "Name Overlays",
+      "name-overlays.desc": "Show card names where the card name isn't visible",
       "none": "None",
       "number": "Number",
       "order-by": "Order By",
@@ -984,6 +989,8 @@ var init_english = __esm({
       "search.reset": "Reset Search",
       "search.clear": "Clear Search",
       "set": "Set",
+      "show-quantity": "Show Quantities",
+      "show-quantity.desc": "Collapse multiple cards into one and show a count",
       "tag": "Tag",
       "tag.none": "Untagged",
       "tag.add": "Add a Tag",
@@ -1062,12 +1069,21 @@ var init_spanish = __esm({
       "color.wubrg": "Cinco colores",
       "color.gold": "Dorado",
       "color.pink": "Rosa",
+      "compact-mode": "Modo compacto",
+      "compact-mode.desc": "Orientar todas las cartas igual, aunque el texto quede de lado",
       "condition": "Estado",
       "cond.nm": "Casi nueva",
       "cond.sl": "Ligeramente jugada",
       "cond.mp": "Moderadamente jugada",
       "cond.hp": "Muy jugada",
       "delete": "Eliminar",
+      "error.card.unavailable": "Esta carta no est\xE1 disponible en {game}",
+      "error.card.banned": "Esta carta est\xE1 prohibida en {format}",
+      "error.card.not-legal": "Esta carta no es legal en {format}",
+      "error.deck.too-few-cards": "Tu mazo debe tener al menos {min} cartas en {format}",
+      "error.deck.too-many-cards": "Tu mazo no puede tener m\xE1s de {max} cartas en {format}",
+      "error.zone.too-few-cards": "Tu {zone} debe tener al menos {min} cartas",
+      "error.zone.too-many-cards": "Tu {zone} no puede tener m\xE1s de {max} cartas",
       "export": "Exportar",
       "finish": "Acabado",
       "fin.nf": "No foil",
@@ -1195,7 +1211,10 @@ var init_spanish = __esm({
       "mtg.dune-brood": "Progenie de arena",
       "mtg.ink-treader": "Pisada oscura",
       "mtg.witch-maw": "Devorabrujas",
+      "new-deck": "Nuevo mazo",
       "name": "Nombre",
+      "name-overlays": "Nombres superpuestos",
+      "name-overlays.desc": "Mostrar el nombre de la carta cuando no se ve",
       "none": "Ninguno",
       "number": "N\xFAmero",
       "order-by": "Ordenar por",
@@ -1223,6 +1242,8 @@ var init_spanish = __esm({
       "search.reset": "Restablecer b\xFAsqueda",
       "search.clear": "Borrar b\xFAsqueda",
       "set": "Edici\xF3n",
+      "show-quantity": "Mostrar cantidades",
+      "show-quantity.desc": "Agrupar las copias en una sola carta y mostrar la cantidad",
       "tag": "Etiqueta",
       "tag.none": "Sin etiqueta",
       "tag.add": "A\xF1adir etiqueta",
@@ -1301,12 +1322,21 @@ var init_french = __esm({
       "color.wubrg": "Cinq couleurs",
       "color.gold": "Dor\xE9",
       "color.pink": "Rose",
+      "compact-mode": "Mode compact",
+      "compact-mode.desc": "Orienter toutes les cartes dans le m\xEAme sens, m\xEAme si le texte est de c\xF4t\xE9",
       "condition": "\xC9tat",
       "cond.nm": "Quasi neuve",
       "cond.sl": "L\xE9g\xE8rement jou\xE9e",
       "cond.mp": "Moyennement jou\xE9e",
       "cond.hp": "Tr\xE8s jou\xE9e",
       "delete": "Supprimer",
+      "error.card.unavailable": "Cette carte n'est pas disponible sur {game}",
+      "error.card.banned": "Cette carte est bannie en {format}",
+      "error.card.not-legal": "Cette carte n'est pas l\xE9gale en {format}",
+      "error.deck.too-few-cards": "Votre deck doit contenir au moins {min} cartes en {format}",
+      "error.deck.too-many-cards": "Votre deck ne peut pas contenir plus de {max} cartes en {format}",
+      "error.zone.too-few-cards": "Votre {zone} doit contenir au moins {min} cartes",
+      "error.zone.too-many-cards": "Votre {zone} ne peut pas contenir plus de {max} cartes",
       "export": "Exporter",
       "finish": "Finition",
       "fin.nf": "Non foil",
@@ -1434,7 +1464,10 @@ var init_french = __esm({
       "mtg.dune-brood": "G\xE9niteur des dunes",
       "mtg.ink-treader": "Piaffencre",
       "mtg.witch-maw": "Go\xE9tiophage",
+      "new-deck": "Nouveau deck",
       "name": "Nom",
+      "name-overlays": "Noms superpos\xE9s",
+      "name-overlays.desc": "Afficher le nom de la carte quand il n'est pas visible",
       "none": "Aucun",
       "number": "Num\xE9ro",
       "order-by": "Trier par",
@@ -1462,6 +1495,8 @@ var init_french = __esm({
       "search.reset": "R\xE9initialiser la recherche",
       "search.clear": "Effacer la recherche",
       "set": "Extension",
+      "show-quantity": "Afficher les quantit\xE9s",
+      "show-quantity.desc": "Regrouper les exemplaires en une seule carte et afficher le nombre",
       "tag": "\xC9tiquette",
       "tag.none": "Sans \xE9tiquette",
       "tag.add": "Ajouter une \xE9tiquette",
@@ -1540,12 +1575,21 @@ var init_german = __esm({
       "color.wubrg": "F\xFCnffarbig",
       "color.gold": "Gold",
       "color.pink": "Rosa",
+      "compact-mode": "Kompaktmodus",
+      "compact-mode.desc": "Alle Karten gleich ausrichten, auch wenn der Text seitlich steht",
       "condition": "Zustand",
       "cond.nm": "Nahezu neuwertig",
       "cond.sl": "Leicht bespielt",
       "cond.mp": "M\xE4\xDFig bespielt",
       "cond.hp": "Stark bespielt",
       "delete": "L\xF6schen",
+      "error.card.unavailable": "Diese Karte ist auf {game} nicht verf\xFCgbar",
+      "error.card.banned": "Diese Karte ist in {format} verboten",
+      "error.card.not-legal": "Diese Karte ist in {format} nicht legal",
+      "error.deck.too-few-cards": "Dein Deck muss in {format} mindestens {min} Karten enthalten",
+      "error.deck.too-many-cards": "Dein Deck darf in {format} h\xF6chstens {max} Karten enthalten",
+      "error.zone.too-few-cards": "In \u201E{zone}\u201C m\xFCssen mindestens {min} Karten sein",
+      "error.zone.too-many-cards": "In \u201E{zone}\u201C d\xFCrfen h\xF6chstens {max} Karten sein",
       "export": "Exportieren",
       "finish": "Ausf\xFChrung",
       "fin.nf": "Nicht-Foil",
@@ -1673,7 +1717,10 @@ var init_german = __esm({
       "mtg.dune-brood": "D\xFCnenbr\xFCter",
       "mtg.ink-treader": "Tintenspur",
       "mtg.witch-maw": "Hexenmaul",
+      "new-deck": "Neues Deck",
       "name": "Name",
+      "name-overlays": "Namen einblenden",
+      "name-overlays.desc": "Kartennamen anzeigen, wo der Name nicht sichtbar ist",
       "none": "Keine",
       "number": "Nummer",
       "order-by": "Sortieren nach",
@@ -1701,6 +1748,8 @@ var init_german = __esm({
       "search.reset": "Suche zur\xFCcksetzen",
       "search.clear": "Suche leeren",
       "set": "Set",
+      "show-quantity": "Anzahl anzeigen",
+      "show-quantity.desc": "Mehrere Exemplare zu einer Karte zusammenfassen und die Anzahl anzeigen",
       "tag": "Tag",
       "tag.none": "Ohne Tag",
       "tag.add": "Tag hinzuf\xFCgen",
@@ -1779,12 +1828,21 @@ var init_italian = __esm({
       "color.wubrg": "Cinque colori",
       "color.gold": "Oro",
       "color.pink": "Rosa",
+      "compact-mode": "Modalit\xE0 compatta",
+      "compact-mode.desc": "Orienta tutte le carte allo stesso modo, anche se il testo risulta di lato",
       "condition": "Condizione",
       "cond.nm": "Quasi perfetta",
       "cond.sl": "Leggermente giocata",
       "cond.mp": "Mediamente giocata",
       "cond.hp": "Molto giocata",
       "delete": "Elimina",
+      "error.card.unavailable": "Questa carta non \xE8 disponibile su {game}",
+      "error.card.banned": "Questa carta \xE8 bandita in {format}",
+      "error.card.not-legal": "Questa carta non \xE8 legale in {format}",
+      "error.deck.too-few-cards": "Il tuo mazzo deve contenere almeno {min} carte in {format}",
+      "error.deck.too-many-cards": "Il tuo mazzo non pu\xF2 contenere pi\xF9 di {max} carte in {format}",
+      "error.zone.too-few-cards": "{zone} deve contenere almeno {min} carte",
+      "error.zone.too-many-cards": "{zone} non pu\xF2 contenere pi\xF9 di {max} carte",
       "export": "Esporta",
       "finish": "Finitura",
       "fin.nf": "Non foil",
@@ -1912,7 +1970,10 @@ var init_italian = __esm({
       "mtg.dune-brood": "Dunecreato",
       "mtg.ink-treader": "Sbaffainchiostro",
       "mtg.witch-maw": "Stregafauci",
+      "new-deck": "Nuovo mazzo",
       "name": "Nome",
+      "name-overlays": "Nomi sovrapposti",
+      "name-overlays.desc": "Mostra il nome della carta quando non \xE8 visibile",
       "none": "Nessuno",
       "number": "Numero",
       "order-by": "Ordina per",
@@ -1940,6 +2001,8 @@ var init_italian = __esm({
       "search.reset": "Ripristina ricerca",
       "search.clear": "Cancella ricerca",
       "set": "Espansione",
+      "show-quantity": "Mostra quantit\xE0",
+      "show-quantity.desc": "Raggruppa le copie in un'unica carta e mostra il numero",
       "tag": "Tag",
       "tag.none": "Senza tag",
       "tag.add": "Aggiungi tag",
@@ -2018,12 +2081,21 @@ var init_portuguese = __esm({
       "color.wubrg": "Cinco cores",
       "color.gold": "Dourado",
       "color.pink": "Rosa",
+      "compact-mode": "Modo compacto",
+      "compact-mode.desc": "Orientar todos os cards da mesma forma, mesmo que o texto fique de lado",
       "condition": "Estado",
       "cond.nm": "Praticamente nova",
       "cond.sl": "Pouco jogada",
       "cond.mp": "Moderadamente jogada",
       "cond.hp": "Muito jogada",
       "delete": "Excluir",
+      "error.card.unavailable": "Este card n\xE3o est\xE1 dispon\xEDvel em {game}",
+      "error.card.banned": "Este card est\xE1 banido em {format}",
+      "error.card.not-legal": "Este card n\xE3o \xE9 legal em {format}",
+      "error.deck.too-few-cards": "Seu deck deve ter pelo menos {min} cards em {format}",
+      "error.deck.too-many-cards": "Seu deck n\xE3o pode ter mais de {max} cards em {format}",
+      "error.zone.too-few-cards": "{zone} deve ter pelo menos {min} cards",
+      "error.zone.too-many-cards": "{zone} n\xE3o pode ter mais de {max} cards",
       "export": "Exportar",
       "finish": "Acabamento",
       "fin.nf": "N\xE3o foil",
@@ -2151,7 +2223,10 @@ var init_portuguese = __esm({
       "mtg.dune-brood": "Desova-Duna",
       "mtg.ink-treader": "Rastro de Tinta",
       "mtg.witch-maw": "Bucho de Bruxo",
+      "new-deck": "Novo deck",
       "name": "Nome",
+      "name-overlays": "Nomes sobrepostos",
+      "name-overlays.desc": "Mostrar o nome do card quando ele n\xE3o estiver vis\xEDvel",
       "none": "Nenhum",
       "number": "N\xFAmero",
       "order-by": "Ordenar por",
@@ -2179,6 +2254,8 @@ var init_portuguese = __esm({
       "search.reset": "Redefinir busca",
       "search.clear": "Limpar busca",
       "set": "Cole\xE7\xE3o",
+      "show-quantity": "Mostrar quantidades",
+      "show-quantity.desc": "Agrupar v\xE1rias c\xF3pias em um s\xF3 card e mostrar a quantidade",
       "tag": "Tag",
       "tag.none": "Sem tag",
       "tag.add": "Adicionar tag",
@@ -2257,12 +2334,21 @@ var init_korean = __esm({
       "color.wubrg": "5\uC0C9",
       "color.gold": "\uAE08\uC0C9",
       "color.pink": "\uBD84\uD64D\uC0C9",
+      "compact-mode": "\uCEF4\uD329\uD2B8 \uBAA8\uB4DC",
+      "compact-mode.desc": "\uD14D\uC2A4\uD2B8\uAC00 \uC606\uC73C\uB85C \uB204\uC6CC\uB3C4 \uBAA8\uB4E0 \uCE74\uB4DC\uB97C \uAC19\uC740 \uBC29\uD5A5\uC73C\uB85C \uD45C\uC2DC\uD569\uB2C8\uB2E4",
       "condition": "\uC0C1\uD0DC",
       "cond.nm": "\uAC70\uC758 \uC0C8\uAC83",
       "cond.sl": "\uC57D\uAC04 \uC0AC\uC6A9\uAC10",
       "cond.mp": "\uBCF4\uD1B5 \uC0AC\uC6A9\uAC10",
       "cond.hp": "\uB9CE\uC740 \uC0AC\uC6A9\uAC10",
       "delete": "\uC0AD\uC81C",
+      "error.card.unavailable": "\uC774 \uCE74\uB4DC\uB294 {game}\uC5D0\uC11C \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+      "error.card.banned": "\uC774 \uCE74\uB4DC\uB294 {format}\uC5D0\uC11C \uAE08\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4",
+      "error.card.not-legal": "\uC774 \uCE74\uB4DC\uB294 {format}\uC5D0\uC11C \uC801\uBC95\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
+      "error.deck.too-few-cards": "{format}\uC5D0\uC11C\uB294 \uB371\uC5D0 \uCE74\uB4DC\uAC00 {min}\uC7A5 \uC774\uC0C1 \uC788\uC5B4\uC57C \uD569\uB2C8\uB2E4",
+      "error.deck.too-many-cards": "{format}\uC5D0\uC11C\uB294 \uB371\uC5D0 \uCE74\uB4DC\uB97C {max}\uC7A5\uAE4C\uC9C0 \uB123\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
+      "error.zone.too-few-cards": "{zone}\uC5D0 \uCE74\uB4DC\uAC00 {min}\uC7A5 \uC774\uC0C1 \uC788\uC5B4\uC57C \uD569\uB2C8\uB2E4",
+      "error.zone.too-many-cards": "{zone}\uC5D0\uB294 \uCE74\uB4DC\uB97C {max}\uC7A5\uAE4C\uC9C0 \uB123\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
       "export": "\uB0B4\uBCF4\uB0B4\uAE30",
       "finish": "\uB9C8\uAC10",
       "fin.nf": "\uB17C\uD3EC\uC77C",
@@ -2390,7 +2476,10 @@ var init_korean = __esm({
       "mtg.dune-brood": "\uBAA8\uB798\uC5B8\uB355 \uD0DC\uC0DD",
       "mtg.ink-treader": "\uBA39\uBB3C \uBC1F\uB294 \uC790",
       "mtg.witch-maw": "\uB9C8\uB140\uC758 \uC544\uAC00\uB9AC",
+      "new-deck": "\uC0C8 \uB371",
       "name": "\uC774\uB984",
+      "name-overlays": "\uC774\uB984 \uC624\uBC84\uB808\uC774",
+      "name-overlays.desc": "\uCE74\uB4DC \uC774\uB984\uC774 \uBCF4\uC774\uC9C0 \uC54A\uB294 \uACF3\uC5D0 \uCE74\uB4DC \uC774\uB984\uC744 \uD45C\uC2DC\uD569\uB2C8\uB2E4",
       "none": "\uC5C6\uC74C",
       "number": "\uBC88\uD638",
       "order-by": "\uC815\uB82C \uAE30\uC900",
@@ -2418,6 +2507,8 @@ var init_korean = __esm({
       "search.reset": "\uAC80\uC0C9 \uCD08\uAE30\uD654",
       "search.clear": "\uAC80\uC0C9\uC5B4 \uC9C0\uC6B0\uAE30",
       "set": "\uC138\uD2B8",
+      "show-quantity": "\uC218\uB7C9 \uD45C\uC2DC",
+      "show-quantity.desc": "\uC5EC\uB7EC \uC7A5\uC758 \uCE74\uB4DC\uB97C \uD558\uB098\uB85C \uBB36\uACE0 \uC218\uB7C9\uC744 \uD45C\uC2DC\uD569\uB2C8\uB2E4",
       "tag": "\uD0DC\uADF8",
       "tag.none": "\uD0DC\uADF8 \uC5C6\uC74C",
       "tag.add": "\uD0DC\uADF8 \uCD94\uAC00",
@@ -2496,12 +2587,21 @@ var init_japanese = __esm({
       "color.wubrg": "5\u8272",
       "color.gold": "\u91D1\u8272",
       "color.pink": "\u6843\u8272",
+      "compact-mode": "\u30B3\u30F3\u30D1\u30AF\u30C8\u8868\u793A",
+      "compact-mode.desc": "\u30C6\u30AD\u30B9\u30C8\u304C\u6A2A\u5411\u304D\u306B\u306A\u3063\u3066\u3082\u3001\u3059\u3079\u3066\u306E\u30AB\u30FC\u30C9\u3092\u540C\u3058\u5411\u304D\u3067\u8868\u793A\u3057\u307E\u3059",
       "condition": "\u72B6\u614B",
       "cond.nm": "\u30CB\u30A2\u30DF\u30F3\u30C8",
       "cond.sl": "\u8EFD\u5EA6\u306E\u30D7\u30EC\u30A4\u8DE1",
       "cond.mp": "\u4E2D\u7A0B\u5EA6\u306E\u30D7\u30EC\u30A4\u8DE1",
       "cond.hp": "\u91CD\u5EA6\u306E\u30D7\u30EC\u30A4\u8DE1",
       "delete": "\u524A\u9664",
+      "error.card.unavailable": "\u3053\u306E\u30AB\u30FC\u30C9\u306F{game}\u3067\u306F\u5229\u7528\u3067\u304D\u307E\u305B\u3093",
+      "error.card.banned": "\u3053\u306E\u30AB\u30FC\u30C9\u306F{format}\u3067\u7981\u6B62\u3055\u308C\u3066\u3044\u307E\u3059",
+      "error.card.not-legal": "\u3053\u306E\u30AB\u30FC\u30C9\u306F{format}\u3067\u306F\u9069\u6B63\u3067\u306F\u3042\u308A\u307E\u305B\u3093",
+      "error.deck.too-few-cards": "{format}\u3067\u306F\u30C7\u30C3\u30AD\u306B{min}\u679A\u4EE5\u4E0A\u306E\u30AB\u30FC\u30C9\u304C\u5FC5\u8981\u3067\u3059",
+      "error.deck.too-many-cards": "{format}\u3067\u306F\u30C7\u30C3\u30AD\u306E\u30AB\u30FC\u30C9\u306F{max}\u679A\u307E\u3067\u3067\u3059",
+      "error.zone.too-few-cards": "{zone}\u306B\u306F{min}\u679A\u4EE5\u4E0A\u306E\u30AB\u30FC\u30C9\u304C\u5FC5\u8981\u3067\u3059",
+      "error.zone.too-many-cards": "{zone}\u306E\u30AB\u30FC\u30C9\u306F{max}\u679A\u307E\u3067\u3067\u3059",
       "export": "\u30A8\u30AF\u30B9\u30DD\u30FC\u30C8",
       "finish": "\u4ED5\u4E0A\u3052",
       "fin.nf": "\u975E\u30D5\u30A9\u30A4\u30EB",
@@ -2629,7 +2729,10 @@ var init_japanese = __esm({
       "mtg.dune-brood": "\u7802\u4E18\u751F\u307F",
       "mtg.ink-treader": "\u58A8\u6D41\u3057",
       "mtg.witch-maw": "\u9B54\u5973\u306E\u8151",
+      "new-deck": "\u65B0\u3057\u3044\u30C7\u30C3\u30AD",
       "name": "\u540D\u524D",
+      "name-overlays": "\u30AB\u30FC\u30C9\u540D\u3092\u91CD\u306D\u3066\u8868\u793A",
+      "name-overlays.desc": "\u30AB\u30FC\u30C9\u540D\u304C\u898B\u3048\u306A\u3044\u5834\u6240\u306B\u30AB\u30FC\u30C9\u540D\u3092\u8868\u793A\u3057\u307E\u3059",
       "none": "\u306A\u3057",
       "number": "\u756A\u53F7",
       "order-by": "\u4E26\u3079\u66FF\u3048",
@@ -2657,6 +2760,8 @@ var init_japanese = __esm({
       "search.reset": "\u691C\u7D22\u3092\u30EA\u30BB\u30C3\u30C8",
       "search.clear": "\u691C\u7D22\u3092\u30AF\u30EA\u30A2",
       "set": "\u30BB\u30C3\u30C8",
+      "show-quantity": "\u679A\u6570\u3092\u8868\u793A",
+      "show-quantity.desc": "\u540C\u3058\u30AB\u30FC\u30C9\u30921\u679A\u306B\u307E\u3068\u3081\u3001\u679A\u6570\u3092\u8868\u793A\u3057\u307E\u3059",
       "tag": "\u30BF\u30B0",
       "tag.none": "\u30BF\u30B0\u306A\u3057",
       "tag.add": "\u30BF\u30B0\u3092\u8FFD\u52A0",
@@ -2735,12 +2840,21 @@ var init_traditional_chinese = __esm({
       "color.wubrg": "\u4E94\u8272",
       "color.gold": "\u91D1\u8272",
       "color.pink": "\u7C89\u7D05\u8272",
+      "compact-mode": "\u7DCA\u6E4A\u6A21\u5F0F",
+      "compact-mode.desc": "\u5C07\u6240\u6709\u724C\u671D\u540C\u4E00\u65B9\u5411\u64FA\u653E\uFF0C\u5373\u4F7F\u6587\u5B57\u6703\u6A6B\u7F6E",
       "condition": "\u54C1\u76F8",
       "cond.nm": "\u8FD1\u5168\u65B0",
       "cond.sl": "\u8F15\u5EA6\u4F7F\u7528",
       "cond.mp": "\u4E2D\u5EA6\u4F7F\u7528",
       "cond.hp": "\u91CD\u5EA6\u4F7F\u7528",
       "delete": "\u522A\u9664",
+      "error.card.unavailable": "\u6B64\u724C\u5728{game}\u4E2D\u7121\u6CD5\u4F7F\u7528",
+      "error.card.banned": "\u6B64\u724C\u5728{format}\u4E2D\u88AB\u7981\u7528",
+      "error.card.not-legal": "\u6B64\u724C\u5728{format}\u4E2D\u4E0D\u5408\u6CD5",
+      "error.deck.too-few-cards": "\u5728{format}\u4E2D\uFF0C\u5957\u724C\u81F3\u5C11\u9700\u8981{min}\u5F35\u724C",
+      "error.deck.too-many-cards": "\u5728{format}\u4E2D\uFF0C\u5957\u724C\u6700\u591A\u53EA\u80FD\u6709{max}\u5F35\u724C",
+      "error.zone.too-few-cards": "{zone}\u81F3\u5C11\u9700\u8981{min}\u5F35\u724C",
+      "error.zone.too-many-cards": "{zone}\u6700\u591A\u53EA\u80FD\u6709{max}\u5F35\u724C",
       "export": "\u532F\u51FA",
       "finish": "\u5DE5\u85DD",
       "fin.nf": "\u975E\u9583",
@@ -2868,7 +2982,10 @@ var init_traditional_chinese = __esm({
       "mtg.dune-brood": "\u6C99\u88D4",
       "mtg.ink-treader": "\u8E0F\u58A8",
       "mtg.witch-maw": "\u5DEB\u984E",
+      "new-deck": "\u65B0\u5957\u724C",
       "name": "\u540D\u7A31",
+      "name-overlays": "\u540D\u7A31\u8986\u84CB",
+      "name-overlays.desc": "\u5728\u770B\u4E0D\u5230\u724C\u540D\u7684\u5730\u65B9\u986F\u793A\u724C\u540D",
       "none": "\u7121",
       "number": "\u7DE8\u865F",
       "order-by": "\u6392\u5E8F\u65B9\u5F0F",
@@ -2896,6 +3013,8 @@ var init_traditional_chinese = __esm({
       "search.reset": "\u91CD\u8A2D\u641C\u5C0B",
       "search.clear": "\u6E05\u9664\u641C\u5C0B",
       "set": "\u7CFB\u5217",
+      "show-quantity": "\u986F\u793A\u6578\u91CF",
+      "show-quantity.desc": "\u5C07\u591A\u5F35\u76F8\u540C\u7684\u724C\u5408\u4F75\u70BA\u4E00\u5F35\u4E26\u986F\u793A\u6578\u91CF",
       "tag": "\u6A19\u7C64",
       "tag.none": "\u7121\u6A19\u7C64",
       "tag.add": "\u65B0\u589E\u6A19\u7C64",
@@ -2974,12 +3093,21 @@ var init_simplified_chinese = __esm({
       "color.wubrg": "\u4E94\u8272",
       "color.gold": "\u91D1\u8272",
       "color.pink": "\u7C89\u8272",
+      "compact-mode": "\u7D27\u51D1\u6A21\u5F0F",
+      "compact-mode.desc": "\u5C06\u6240\u6709\u724C\u671D\u540C\u4E00\u65B9\u5411\u6446\u653E\uFF0C\u5373\u4F7F\u6587\u5B57\u4F1A\u6A2A\u7F6E",
       "condition": "\u54C1\u76F8",
       "cond.nm": "\u8FD1\u5168\u65B0",
       "cond.sl": "\u8F7B\u5EA6\u4F7F\u7528",
       "cond.mp": "\u4E2D\u5EA6\u4F7F\u7528",
       "cond.hp": "\u91CD\u5EA6\u4F7F\u7528",
       "delete": "\u5220\u9664",
+      "error.card.unavailable": "\u6B64\u724C\u5728{game}\u4E2D\u4E0D\u53EF\u7528",
+      "error.card.banned": "\u6B64\u724C\u5728{format}\u4E2D\u88AB\u7981\u7528",
+      "error.card.not-legal": "\u6B64\u724C\u5728{format}\u4E2D\u4E0D\u5408\u6CD5",
+      "error.deck.too-few-cards": "\u5728{format}\u4E2D\uFF0C\u5957\u724C\u81F3\u5C11\u9700\u8981{min}\u5F20\u724C",
+      "error.deck.too-many-cards": "\u5728{format}\u4E2D\uFF0C\u5957\u724C\u6700\u591A\u53EA\u80FD\u6709{max}\u5F20\u724C",
+      "error.zone.too-few-cards": "{zone}\u81F3\u5C11\u9700\u8981{min}\u5F20\u724C",
+      "error.zone.too-many-cards": "{zone}\u6700\u591A\u53EA\u80FD\u6709{max}\u5F20\u724C",
       "export": "\u5BFC\u51FA",
       "finish": "\u5DE5\u827A",
       "fin.nf": "\u975E\u95EA",
@@ -3107,7 +3235,10 @@ var init_simplified_chinese = __esm({
       "mtg.dune-brood": "\u821E\u7802",
       "mtg.ink-treader": "\u6620\u58A8",
       "mtg.witch-maw": "\u996E\u5492",
+      "new-deck": "\u65B0\u5957\u724C",
       "name": "\u540D\u79F0",
+      "name-overlays": "\u540D\u79F0\u8986\u76D6",
+      "name-overlays.desc": "\u5728\u770B\u4E0D\u5230\u724C\u540D\u7684\u5730\u65B9\u663E\u793A\u724C\u540D",
       "none": "\u65E0",
       "number": "\u7F16\u53F7",
       "order-by": "\u6392\u5E8F\u65B9\u5F0F",
@@ -3135,6 +3266,8 @@ var init_simplified_chinese = __esm({
       "search.reset": "\u91CD\u7F6E\u641C\u7D22",
       "search.clear": "\u6E05\u9664\u641C\u7D22",
       "set": "\u7CFB\u5217",
+      "show-quantity": "\u663E\u793A\u6570\u91CF",
+      "show-quantity.desc": "\u5C06\u591A\u5F20\u76F8\u540C\u7684\u724C\u5408\u5E76\u4E3A\u4E00\u5F20\u5E76\u663E\u793A\u6570\u91CF",
       "tag": "\u6807\u7B7E",
       "tag.none": "\u65E0\u6807\u7B7E",
       "tag.add": "\u6DFB\u52A0\u6807\u7B7E",
@@ -3213,12 +3346,21 @@ var init_russian = __esm({
       "color.wubrg": "\u041F\u044F\u0442\u0438\u0446\u0432\u0435\u0442\u043D\u044B\u0439",
       "color.gold": "\u0417\u043E\u043B\u043E\u0442\u043E\u0439",
       "color.pink": "\u0420\u043E\u0437\u043E\u0432\u044B\u0439",
+      "compact-mode": "\u041A\u043E\u043C\u043F\u0430\u043A\u0442\u043D\u044B\u0439 \u0440\u0435\u0436\u0438\u043C",
+      "compact-mode.desc": "\u0420\u0430\u0441\u043F\u043E\u043B\u0430\u0433\u0430\u0442\u044C \u0432\u0441\u0435 \u043A\u0430\u0440\u0442\u044B \u043E\u0434\u0438\u043D\u0430\u043A\u043E\u0432\u043E, \u0434\u0430\u0436\u0435 \u0435\u0441\u043B\u0438 \u0442\u0435\u043A\u0441\u0442 \u043E\u043A\u0430\u0436\u0435\u0442\u0441\u044F \u0431\u043E\u043A\u043E\u043C",
       "condition": "\u0421\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435",
       "cond.nm": "\u041F\u043E\u0447\u0442\u0438 \u043D\u043E\u0432\u0430\u044F",
       "cond.sl": "\u0421\u043B\u0435\u0433\u043A\u0430 \u0438\u0433\u0440\u0430\u043D\u043D\u0430\u044F",
       "cond.mp": "\u0423\u043C\u0435\u0440\u0435\u043D\u043D\u043E \u0438\u0433\u0440\u0430\u043D\u043D\u0430\u044F",
       "cond.hp": "\u0421\u0438\u043B\u044C\u043D\u043E \u0438\u0433\u0440\u0430\u043D\u043D\u0430\u044F",
       "delete": "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
+      "error.card.unavailable": "\u042D\u0442\u0430 \u043A\u0430\u0440\u0442\u0430 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u0432 {game}",
+      "error.card.banned": "\u042D\u0442\u0430 \u043A\u0430\u0440\u0442\u0430 \u0437\u0430\u043F\u0440\u0435\u0449\u0435\u043D\u0430 \u0432 \u0444\u043E\u0440\u043C\u0430\u0442\u0435 {format}",
+      "error.card.not-legal": "\u042D\u0442\u0430 \u043A\u0430\u0440\u0442\u0430 \u043D\u0435 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0430 \u0432 \u0444\u043E\u0440\u043C\u0430\u0442\u0435 {format}",
+      "error.deck.too-few-cards": "\u0412 \u0444\u043E\u0440\u043C\u0430\u0442\u0435 {format} \u0432 \u043A\u043E\u043B\u043E\u0434\u0435 \u0434\u043E\u043B\u0436\u043D\u043E \u0431\u044B\u0442\u044C \u043D\u0435 \u043C\u0435\u043D\u0435\u0435 {min} \u043A\u0430\u0440\u0442",
+      "error.deck.too-many-cards": "\u0412 \u0444\u043E\u0440\u043C\u0430\u0442\u0435 {format} \u0432 \u043A\u043E\u043B\u043E\u0434\u0435 \u043C\u043E\u0436\u0435\u0442 \u0431\u044B\u0442\u044C \u043D\u0435 \u0431\u043E\u043B\u0435\u0435 {max} \u043A\u0430\u0440\u0442",
+      "error.zone.too-few-cards": "\u0412 \u0437\u043E\u043D\u0435 \xAB{zone}\xBB \u0434\u043E\u043B\u0436\u043D\u043E \u0431\u044B\u0442\u044C \u043D\u0435 \u043C\u0435\u043D\u0435\u0435 {min} \u043A\u0430\u0440\u0442",
+      "error.zone.too-many-cards": "\u0412 \u0437\u043E\u043D\u0435 \xAB{zone}\xBB \u043C\u043E\u0436\u0435\u0442 \u0431\u044B\u0442\u044C \u043D\u0435 \u0431\u043E\u043B\u0435\u0435 {max} \u043A\u0430\u0440\u0442",
       "export": "\u042D\u043A\u0441\u043F\u043E\u0440\u0442",
       "finish": "\u041F\u043E\u043A\u0440\u044B\u0442\u0438\u0435",
       "fin.nf": "\u041D\u0435 \u0444\u043E\u0439\u043B",
@@ -3346,7 +3488,10 @@ var init_russian = __esm({
       "mtg.dune-brood": "\u041F\u043E\u0440\u043E\u0436\u0434\u0435\u043D\u0438\u0435 \u0434\u044E\u043D",
       "mtg.ink-treader": "\u0421 \u0447\u0435\u0440\u043D\u0438\u043B\u044C\u043D\u044B\u043C \u0441\u043B\u0435\u0434\u043E\u043C",
       "mtg.witch-maw": "\u0421 \u043C\u0430\u0433\u0438\u0447\u0435\u0441\u043A\u043E\u0439 \u043F\u0430\u0441\u0442\u044C\u044E",
+      "new-deck": "\u041D\u043E\u0432\u0430\u044F \u043A\u043E\u043B\u043E\u0434\u0430",
       "name": "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435",
+      "name-overlays": "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u044F \u043F\u043E\u0432\u0435\u0440\u0445 \u043A\u0430\u0440\u0442",
+      "name-overlays.desc": "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u043A\u0430\u0440\u0442\u044B, \u043A\u043E\u0433\u0434\u0430 \u043E\u043D\u043E \u043D\u0435 \u0432\u0438\u0434\u043D\u043E",
       "none": "\u041D\u0435\u0442",
       "number": "\u041D\u043E\u043C\u0435\u0440",
       "order-by": "\u0421\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043F\u043E",
@@ -3374,6 +3519,8 @@ var init_russian = __esm({
       "search.reset": "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u043F\u043E\u0438\u0441\u043A",
       "search.clear": "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u043F\u043E\u0438\u0441\u043A",
       "set": "\u0412\u044B\u043F\u0443\u0441\u043A",
+      "show-quantity": "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E",
+      "show-quantity.desc": "\u041E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u0442\u044C \u043A\u043E\u043F\u0438\u0438 \u0432 \u043E\u0434\u043D\u0443 \u043A\u0430\u0440\u0442\u0443 \u0438 \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E",
       "tag": "\u041C\u0435\u0442\u043A\u0430",
       "tag.none": "\u0411\u0435\u0437 \u043C\u0435\u0442\u043A\u0438",
       "tag.add": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043C\u0435\u0442\u043A\u0443",
@@ -3452,12 +3599,21 @@ var init_hebrew = __esm({
       "color.wubrg": "\u05D7\u05DE\u05D9\u05E9\u05D4 \u05E6\u05D1\u05E2\u05D9\u05DD",
       "color.gold": "\u05D6\u05D4\u05D5\u05D1",
       "color.pink": "\u05D5\u05E8\u05D5\u05D3",
+      "compact-mode": "\u05DE\u05E6\u05D1 \u05D3\u05D7\u05D5\u05E1",
+      "compact-mode.desc": "\u05DB\u05D9\u05D5\u05D5\u05DF \u05DB\u05DC \u05D4\u05E7\u05DC\u05E4\u05D9\u05DD \u05D1\u05D0\u05D5\u05EA\u05D5 \u05D0\u05D5\u05E4\u05DF, \u05D2\u05DD \u05D0\u05DD \u05D4\u05D8\u05E7\u05E1\u05D8 \u05DE\u05D5\u05E6\u05D2 \u05E2\u05DC \u05D4\u05E6\u05D3",
       "condition": "\u05DE\u05E6\u05D1",
       "cond.nm": "\u05DB\u05DE\u05E2\u05D8 \u05D7\u05D3\u05E9",
       "cond.sl": "\u05DE\u05E9\u05D5\u05DE\u05E9 \u05DE\u05E2\u05D8",
       "cond.mp": "\u05DE\u05E9\u05D5\u05DE\u05E9 \u05D1\u05DE\u05D9\u05D3\u05D4 \u05D1\u05D9\u05E0\u05D5\u05E0\u05D9\u05EA",
       "cond.hp": "\u05DE\u05E9\u05D5\u05DE\u05E9 \u05DE\u05D0\u05D5\u05D3",
       "delete": "\u05DE\u05D7\u05D9\u05E7\u05D4",
+      "error.card.unavailable": "\u05E7\u05DC\u05E3 \u05D6\u05D4 \u05D0\u05D9\u05E0\u05D5 \u05D6\u05DE\u05D9\u05DF \u05D1\u05BE{game}",
+      "error.card.banned": "\u05E7\u05DC\u05E3 \u05D6\u05D4 \u05D0\u05E1\u05D5\u05E8 \u05D1\u05BE{format}",
+      "error.card.not-legal": "\u05E7\u05DC\u05E3 \u05D6\u05D4 \u05D0\u05D9\u05E0\u05D5 \u05D7\u05D5\u05E7\u05D9 \u05D1\u05BE{format}",
+      "error.deck.too-few-cards": "\u05D4\u05D7\u05E4\u05D9\u05E1\u05D4 \u05E9\u05DC\u05DA \u05D7\u05D9\u05D9\u05D1\u05EA \u05DC\u05D4\u05DB\u05D9\u05DC \u05DC\u05E4\u05D7\u05D5\u05EA {min} \u05E7\u05DC\u05E4\u05D9\u05DD \u05D1\u05BE{format}",
+      "error.deck.too-many-cards": "\u05D4\u05D7\u05E4\u05D9\u05E1\u05D4 \u05E9\u05DC\u05DA \u05DC\u05D0 \u05D9\u05DB\u05D5\u05DC\u05D4 \u05DC\u05D4\u05DB\u05D9\u05DC \u05D9\u05D5\u05EA\u05E8 \u05DE\u05BE{max} \u05E7\u05DC\u05E4\u05D9\u05DD \u05D1\u05BE{format}",
+      "error.zone.too-few-cards": "\u05D1\u05BE{zone} \u05D7\u05D9\u05D9\u05D1\u05D9\u05DD \u05DC\u05D4\u05D9\u05D5\u05EA \u05DC\u05E4\u05D7\u05D5\u05EA {min} \u05E7\u05DC\u05E4\u05D9\u05DD",
+      "error.zone.too-many-cards": "\u05D1\u05BE{zone} \u05DC\u05D0 \u05D9\u05DB\u05D5\u05DC\u05D9\u05DD \u05DC\u05D4\u05D9\u05D5\u05EA \u05D9\u05D5\u05EA\u05E8 \u05DE\u05BE{max} \u05E7\u05DC\u05E4\u05D9\u05DD",
       "export": "\u05D9\u05D9\u05E6\u05D5\u05D0",
       "finish": "\u05D2\u05D9\u05DE\u05D5\u05E8",
       "fin.nf": "\u05DC\u05DC\u05D0 \u05E4\u05D5\u05D9\u05DC",
@@ -3585,7 +3741,10 @@ var init_hebrew = __esm({
       "mtg.dune-brood": "\u05D3\u05D9\u05D5\u05DF\u05BE\u05D1\u05E8\u05D5\u05D3",
       "mtg.ink-treader": "\u05D0\u05D9\u05E0\u05E7\u05BE\u05D8\u05E8\u05D3\u05E8",
       "mtg.witch-maw": "\u05D5\u05D5\u05D9\u05E5\u05F3\u05BE\u05DE\u05D5",
+      "new-deck": "\u05D7\u05E4\u05D9\u05E1\u05D4 \u05D7\u05D3\u05E9\u05D4",
       "name": "\u05E9\u05DD",
+      "name-overlays": "\u05E9\u05DE\u05D5\u05EA \u05E2\u05DC \u05D2\u05D1\u05D9 \u05D4\u05E7\u05DC\u05E4\u05D9\u05DD",
+      "name-overlays.desc": "\u05D4\u05E6\u05D2\u05EA \u05E9\u05DE\u05D5\u05EA \u05D4\u05E7\u05DC\u05E4\u05D9\u05DD \u05D1\u05DE\u05E7\u05D5\u05DE\u05D5\u05EA \u05E9\u05D1\u05D4\u05DD \u05D4\u05E9\u05DD \u05D0\u05D9\u05E0\u05D5 \u05E0\u05E8\u05D0\u05D4",
       "none": "\u05DC\u05DC\u05D0",
       "number": "\u05DE\u05E1\u05E4\u05E8",
       "order-by": "\u05DE\u05D9\u05D5\u05DF \u05DC\u05E4\u05D9",
@@ -3613,6 +3772,8 @@ var init_hebrew = __esm({
       "search.reset": "\u05D0\u05D9\u05E4\u05D5\u05E1 \u05D7\u05D9\u05E4\u05D5\u05E9",
       "search.clear": "\u05E0\u05D9\u05E7\u05D5\u05D9 \u05D7\u05D9\u05E4\u05D5\u05E9",
       "set": "\u05E1\u05D8",
+      "show-quantity": "\u05D4\u05E6\u05D2\u05EA \u05DB\u05DE\u05D5\u05D9\u05D5\u05EA",
+      "show-quantity.desc": "\u05D0\u05D9\u05D7\u05D5\u05D3 \u05E2\u05D5\u05EA\u05E7\u05D9\u05DD \u05DC\u05E7\u05DC\u05E3 \u05D0\u05D7\u05D3 \u05D5\u05D4\u05E6\u05D2\u05EA \u05DE\u05E1\u05E4\u05E8\u05DD",
       "tag": "\u05EA\u05D2\u05D9\u05EA",
       "tag.none": "\u05DC\u05DC\u05D0 \u05EA\u05D2\u05D9\u05EA",
       "tag.add": "\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05D2\u05D9\u05EA",
@@ -3691,12 +3852,21 @@ var init_latin = __esm({
       "color.wubrg": "Quinque colorum",
       "color.gold": "Aureus",
       "color.pink": "Roseus",
+      "compact-mode": "Modus compactus",
+      "compact-mode.desc": "Omnes chartas eodem modo verte, etiam si textus transversus est",
       "condition": "Condicio",
       "cond.nm": "Paene integra",
       "cond.sl": "Leviter usa",
       "cond.mp": "Mediocriter usa",
       "cond.hp": "Graviter usa",
       "delete": "Dele",
+      "error.card.unavailable": "Haec charta in {game} non praesto est",
+      "error.card.banned": "Haec charta in {format} interdicta est",
+      "error.card.not-legal": "Haec charta in {format} non licet",
+      "error.deck.too-few-cards": "Fascis tuus in {format} saltem {min} chartas habere debet",
+      "error.deck.too-many-cards": "Fascis tuus in {format} plus quam {max} chartas habere non potest",
+      "error.zone.too-few-cards": "{zone} saltem {min} chartas habere debet",
+      "error.zone.too-many-cards": "{zone} plus quam {max} chartas habere non potest",
       "export": "Exporta",
       "finish": "Superficies",
       "fin.nf": "Non bracteata",
@@ -3824,7 +3994,10 @@ var init_latin = __esm({
       "mtg.dune-brood": "Proles Harenarum",
       "mtg.ink-treader": "Calcator Atramenti",
       "mtg.witch-maw": "Fauces Sagae",
+      "new-deck": "Novus fascis",
       "name": "Nomen",
+      "name-overlays": "Nomina superposita",
+      "name-overlays.desc": "Nomina chartarum monstra ubi nomen non videtur",
       "none": "Nullum",
       "number": "Numerus",
       "order-by": "Ordina secundum",
@@ -3852,6 +4025,8 @@ var init_latin = __esm({
       "search.reset": "Quaestionem restitue",
       "search.clear": "Quaestionem dele",
       "set": "Editio",
+      "show-quantity": "Quantitates monstra",
+      "show-quantity.desc": "Plures chartas in unam contrahe et numerum monstra",
       "tag": "Nota",
       "tag.none": "Sine nota",
       "tag.add": "Adde notam",
@@ -3930,12 +4105,21 @@ var init_ancient_greek = __esm({
       "color.wubrg": "\u03A0\u03B5\u03BD\u03C4\u03AC\u03C7\u03C1\u03C9\u03BC\u03BF\u03BD",
       "color.gold": "\u03A7\u03C1\u03C5\u03C3\u03BF\u1FE6\u03BD",
       "color.pink": "\u1FEC\u03CC\u03B4\u03B9\u03BD\u03BF\u03BD",
+      "compact-mode": "\u03A3\u03C5\u03BD\u03B5\u03C0\u03C4\u03C5\u03B3\u03BC\u03AD\u03BD\u03B7 \u1F44\u03C8\u03B9\u03C2",
+      "compact-mode.desc": "\u03A0\u03AC\u03BD\u03C4\u03B1\u03C2 \u03C4\u03BF\u1F7A\u03C2 \u03C7\u03AC\u03C1\u03C4\u03B1\u03C2 \u1F61\u03C3\u03B1\u03CD\u03C4\u03C9\u03C2 \u03C4\u03C1\u03AD\u03C8\u03BF\u03BD, \u03BA\u03B1\u1F76 \u03B5\u1F30 \u03C4\u1F70 \u03B3\u03C1\u03AC\u03BC\u03BC\u03B1\u03C4\u03B1 \u03C0\u03BB\u03AC\u03B3\u03B9\u03B1 \u03B3\u03AF\u03B3\u03BD\u03B5\u03C4\u03B1\u03B9",
       "condition": "\u039A\u03B1\u03C4\u03AC\u03C3\u03C4\u03B1\u03C3\u03B9\u03C2",
       "cond.nm": "\u03A3\u03C7\u03B5\u03B4\u1F78\u03BD \u1F00\u03BA\u03AD\u03C1\u03B1\u03B9\u03BF\u03BD",
       "cond.sl": "\u1F48\u03BB\u03AF\u03B3\u03BF\u03BD \u03C4\u03B5\u03C4\u03C1\u03B9\u03BC\u03BC\u03AD\u03BD\u03BF\u03BD",
       "cond.mp": "\u039C\u03B5\u03C4\u03C1\u03AF\u03C9\u03C2 \u03C4\u03B5\u03C4\u03C1\u03B9\u03BC\u03BC\u03AD\u03BD\u03BF\u03BD",
       "cond.hp": "\u03A3\u03C6\u03CC\u03B4\u03C1\u03B1 \u03C4\u03B5\u03C4\u03C1\u03B9\u03BC\u03BC\u03AD\u03BD\u03BF\u03BD",
       "delete": "\u1F18\u03BE\u03AC\u03BB\u03B5\u03B9\u03C8\u03BF\u03BD",
+      "error.card.unavailable": "\u039F\u1F57\u03C4\u03BF\u03C2 \u1F41 \u03C7\u03AC\u03C1\u03C4\u03B7\u03C2 \u03BF\u1F50 \u03C0\u03AC\u03C1\u03B5\u03C3\u03C4\u03B9\u03BD \u1F10\u03BD {game}",
+      "error.card.banned": "\u039F\u1F57\u03C4\u03BF\u03C2 \u1F41 \u03C7\u03AC\u03C1\u03C4\u03B7\u03C2 \u1F00\u03C0\u03B5\u03AF\u03C1\u03B7\u03C4\u03B1\u03B9 \u1F10\u03BD {format}",
+      "error.card.not-legal": "\u039F\u1F57\u03C4\u03BF\u03C2 \u1F41 \u03C7\u03AC\u03C1\u03C4\u03B7\u03C2 \u03BF\u1F50\u03BA \u1F14\u03BE\u03B5\u03C3\u03C4\u03B9\u03BD \u1F10\u03BD {format}",
+      "error.deck.too-few-cards": "\u0394\u03B5\u1FD6 \u03C4\u1F74\u03BD \u03B4\u03AD\u03C3\u03BC\u03B7\u03BD \u03C3\u03BF\u03C5 \u1F10\u03BD {format} \u1F14\u03C7\u03B5\u03B9\u03BD \u03C4\u03BF\u1F50\u03BB\u03AC\u03C7\u03B9\u03C3\u03C4\u03BF\u03BD {min} \u03C7\u03AC\u03C1\u03C4\u03B1\u03C2",
+      "error.deck.too-many-cards": "\u039F\u1F50\u03BA \u1F14\u03BE\u03B5\u03C3\u03C4\u03B9 \u03C4\u1FC7 \u03B4\u03AD\u03C3\u03BC\u1FC3 \u03C3\u03BF\u03C5 \u1F10\u03BD {format} \u03C0\u03BB\u03B5\u03AF\u03BF\u03C5\u03C2 \u03C4\u1FF6\u03BD {max} \u03C7\u03B1\u03C1\u03C4\u1FF6\u03BD \u1F14\u03C7\u03B5\u03B9\u03BD",
+      "error.zone.too-few-cards": "\u0394\u03B5\u1FD6 \u1F10\u03BD {zone} \u03B5\u1F36\u03BD\u03B1\u03B9 \u03C4\u03BF\u1F50\u03BB\u03AC\u03C7\u03B9\u03C3\u03C4\u03BF\u03BD {min} \u03C7\u03AC\u03C1\u03C4\u03B1\u03C2",
+      "error.zone.too-many-cards": "\u039F\u1F50\u03BA \u1F14\u03BE\u03B5\u03C3\u03C4\u03B9\u03BD \u1F10\u03BD {zone} \u03B5\u1F36\u03BD\u03B1\u03B9 \u03C0\u03BB\u03B5\u03AF\u03BF\u03C5\u03C2 \u03C4\u1FF6\u03BD {max} \u03C7\u03B1\u03C1\u03C4\u1FF6\u03BD",
       "export": "\u1F18\u03BE\u03AC\u03B3\u03B5",
       "finish": "\u1F18\u03C0\u03B9\u03C6\u03AC\u03BD\u03B5\u03B9\u03B1",
       "fin.nf": "\u039C\u1F74 \u03C3\u03C4\u03B9\u03BB\u03C0\u03BD\u03CC\u03BD",
@@ -4063,7 +4247,10 @@ var init_ancient_greek = __esm({
       "mtg.dune-brood": "\u0393\u03AD\u03BD\u03BD\u03B1 \u03C4\u1FF6\u03BD \u03B8\u03B9\u03BD\u1FF6\u03BD",
       "mtg.ink-treader": "\u039C\u03B5\u03BB\u03B1\u03BD\u03BF\u03C0\u03AC\u03C4\u03B7\u03C2",
       "mtg.witch-maw": "\u03A3\u03C4\u03CC\u03BC\u03B1 \u03C6\u03B1\u03C1\u03BC\u03B1\u03BA\u03AF\u03B4\u03BF\u03C2",
+      "new-deck": "\u039D\u03AD\u03B1 \u03B4\u03AD\u03C3\u03BC\u03B7",
       "name": "\u1F4C\u03BD\u03BF\u03BC\u03B1",
+      "name-overlays": "\u1F48\u03BD\u03CC\u03BC\u03B1\u03C4\u03B1 \u1F10\u03C0\u03B9\u03BA\u03B5\u03AF\u03BC\u03B5\u03BD\u03B1",
+      "name-overlays.desc": "\u0394\u03B5\u1FD6\u03BE\u03BF\u03BD \u03C4\u1F70 \u1F40\u03BD\u03CC\u03BC\u03B1\u03C4\u03B1 \u03C4\u1FF6\u03BD \u03C7\u03B1\u03C1\u03C4\u1FF6\u03BD \u1F45\u03C0\u03BF\u03C5 \u03C4\u1F78 \u1F44\u03BD\u03BF\u03BC\u03B1 \u03BF\u1F50\u03C7 \u1F41\u03C1\u1FB6\u03C4\u03B1\u03B9",
       "none": "\u039F\u1F50\u03B4\u03AD\u03BD",
       "number": "\u1F08\u03C1\u03B9\u03B8\u03BC\u03CC\u03C2",
       "order-by": "\u03A4\u03AC\u03BE\u03BF\u03BD \u03BA\u03B1\u03C4\u03AC",
@@ -4091,6 +4278,8 @@ var init_ancient_greek = __esm({
       "search.reset": "\u1F08\u03C0\u03BF\u03BA\u03B1\u03C4\u03AC\u03C3\u03C4\u03B7\u03C3\u03BF\u03BD \u03C4\u1F74\u03BD \u03B6\u03AE\u03C4\u03B7\u03C3\u03B9\u03BD",
       "search.clear": "\u1F18\u03BE\u03AC\u03BB\u03B5\u03B9\u03C8\u03BF\u03BD \u03C4\u1F74\u03BD \u03B6\u03AE\u03C4\u03B7\u03C3\u03B9\u03BD",
       "set": "\u1F1C\u03BA\u03B4\u03BF\u03C3\u03B9\u03C2",
+      "show-quantity": "\u0394\u03B5\u1FD6\u03BE\u03BF\u03BD \u03C0\u03BF\u03C3\u03CC\u03C4\u03B7\u03C4\u03B1\u03C2",
+      "show-quantity.desc": "\u03A3\u03CD\u03BD\u03B1\u03B3\u03B5 \u03C0\u03BF\u03BB\u03BB\u03BF\u1F7A\u03C2 \u03C7\u03AC\u03C1\u03C4\u03B1\u03C2 \u03B5\u1F30\u03C2 \u1F15\u03BD\u03B1 \u03BA\u03B1\u1F76 \u03B4\u03B5\u1FD6\u03BE\u03BF\u03BD \u03C4\u1F78\u03BD \u1F00\u03C1\u03B9\u03B8\u03BC\u03CC\u03BD",
       "tag": "\u03A3\u03B7\u03BC\u03B5\u1FD6\u03BF\u03BD",
       "tag.none": "\u1F0C\u03BD\u03B5\u03C5 \u03C3\u03B7\u03BC\u03B5\u03AF\u03BF\u03C5",
       "tag.add": "\u03A0\u03C1\u03CC\u03C3\u03B8\u03B5\u03C2 \u03C3\u03B7\u03BC\u03B5\u1FD6\u03BF\u03BD",
@@ -4169,12 +4358,21 @@ var init_arabic = __esm({
       "color.wubrg": "\u062E\u0645\u0627\u0633\u064A \u0627\u0644\u0623\u0644\u0648\u0627\u0646",
       "color.gold": "\u0630\u0647\u0628\u064A",
       "color.pink": "\u0648\u0631\u062F\u064A",
+      "compact-mode": "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0645\u0636\u063A\u0648\u0637",
+      "compact-mode.desc": "\u062A\u0648\u062C\u064A\u0647 \u062C\u0645\u064A\u0639 \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062A \u0628\u0627\u0644\u0627\u062A\u062C\u0627\u0647 \u0646\u0641\u0633\u0647\u060C \u062D\u062A\u0649 \u0644\u0648 \u0643\u0627\u0646 \u0627\u0644\u0646\u0635 \u062C\u0627\u0646\u0628\u064A\u064B\u0627",
       "condition": "\u0627\u0644\u062D\u0627\u0644\u0629",
       "cond.nm": "\u0634\u0628\u0647 \u062C\u062F\u064A\u062F\u0629",
       "cond.sl": "\u0645\u0633\u062A\u0639\u0645\u0644\u0629 \u0642\u0644\u064A\u0644\u0627\u064B",
       "cond.mp": "\u0645\u0633\u062A\u0639\u0645\u0644\u0629 \u0628\u0634\u0643\u0644 \u0645\u062A\u0648\u0633\u0637",
       "cond.hp": "\u0645\u0633\u062A\u0639\u0645\u0644\u0629 \u0628\u0643\u062B\u0631\u0629",
       "delete": "\u062D\u0630\u0641",
+      "error.card.unavailable": "\u0647\u0630\u0647 \u0627\u0644\u0628\u0637\u0627\u0642\u0629 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D\u0629 \u0641\u064A {game}",
+      "error.card.banned": "\u0647\u0630\u0647 \u0627\u0644\u0628\u0637\u0627\u0642\u0629 \u0645\u062D\u0638\u0648\u0631\u0629 \u0641\u064A {format}",
+      "error.card.not-legal": "\u0647\u0630\u0647 \u0627\u0644\u0628\u0637\u0627\u0642\u0629 \u063A\u064A\u0631 \u0645\u0633\u0645\u0648\u062D \u0628\u0647\u0627 \u0641\u064A {format}",
+      "error.deck.too-few-cards": "\u064A\u062C\u0628 \u0623\u0644\u0627 \u064A\u0642\u0644 \u0639\u062F\u062F \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062A \u0641\u064A \u0631\u0632\u0645\u062A\u0643 \u0639\u0646 {min} \u0641\u064A {format}",
+      "error.deck.too-many-cards": "\u0644\u0627 \u064A\u0645\u0643\u0646 \u0623\u0646 \u064A\u0632\u064A\u062F \u0639\u062F\u062F \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062A \u0641\u064A \u0631\u0632\u0645\u062A\u0643 \u0639\u0646 {max} \u0641\u064A {format}",
+      "error.zone.too-few-cards": "\u064A\u062C\u0628 \u0623\u0644\u0627 \u064A\u0642\u0644 \u0639\u062F\u062F \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062A \u0641\u064A {zone} \u0639\u0646 {min}",
+      "error.zone.too-many-cards": "\u0644\u0627 \u064A\u0645\u0643\u0646 \u0623\u0646 \u064A\u0632\u064A\u062F \u0639\u062F\u062F \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062A \u0641\u064A {zone} \u0639\u0646 {max}",
       "export": "\u062A\u0635\u062F\u064A\u0631",
       "finish": "\u0627\u0644\u0637\u0644\u0627\u0621",
       "fin.nf": "\u063A\u064A\u0631 \u0644\u0627\u0645\u0639",
@@ -4302,7 +4500,10 @@ var init_arabic = __esm({
       "mtg.dune-brood": "\u062F\u064A\u0648\u0646-\u0628\u0631\u0648\u062F",
       "mtg.ink-treader": "\u0625\u0646\u0643-\u062A\u0631\u064A\u062F\u0631",
       "mtg.witch-maw": "\u0648\u064A\u062A\u0634-\u0645\u0627\u0648",
+      "new-deck": "\u0631\u0632\u0645\u0629 \u062C\u062F\u064A\u062F\u0629",
       "name": "\u0627\u0644\u0627\u0633\u0645",
+      "name-overlays": "\u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0641\u0648\u0642 \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062A",
+      "name-overlays.desc": "\u0625\u0638\u0647\u0627\u0631 \u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062A \u062D\u064A\u062B \u0644\u0627 \u064A\u0643\u0648\u0646 \u0627\u0644\u0627\u0633\u0645 \u0638\u0627\u0647\u0631\u064B\u0627",
       "none": "\u0644\u0627 \u0634\u064A\u0621",
       "number": "\u0627\u0644\u0631\u0642\u0645",
       "order-by": "\u062A\u0631\u062A\u064A\u0628 \u062D\u0633\u0628",
@@ -4330,6 +4531,8 @@ var init_arabic = __esm({
       "search.reset": "\u0625\u0639\u0627\u062F\u0629 \u062A\u0639\u064A\u064A\u0646 \u0627\u0644\u0628\u062D\u062B",
       "search.clear": "\u0645\u0633\u062D \u0627\u0644\u0628\u062D\u062B",
       "set": "\u0627\u0644\u0625\u0635\u062F\u0627\u0631",
+      "show-quantity": "\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u0643\u0645\u064A\u0627\u062A",
+      "show-quantity.desc": "\u062F\u0645\u062C \u0627\u0644\u0646\u0633\u062E \u0627\u0644\u0645\u062A\u0639\u062F\u062F\u0629 \u0641\u064A \u0628\u0637\u0627\u0642\u0629 \u0648\u0627\u062D\u062F\u0629 \u0648\u0625\u0638\u0647\u0627\u0631 \u0639\u062F\u062F\u0647\u0627",
       "tag": "\u0648\u0633\u0645",
       "tag.none": "\u0628\u0644\u0627 \u0648\u0633\u0645",
       "tag.add": "\u0625\u0636\u0627\u0641\u0629 \u0648\u0633\u0645",
@@ -4408,12 +4611,21 @@ var init_sanskrit = __esm({
       "color.wubrg": "\u092A\u091E\u094D\u091A\u0935\u0930\u094D\u0923\u0903",
       "color.gold": "\u0938\u094C\u0935\u0930\u094D\u0923\u0903",
       "color.pink": "\u092A\u093E\u091F\u0932\u0903",
+      "compact-mode": "\u0938\u0902\u0915\u094D\u0937\u093F\u092A\u094D\u0924\u0926\u0943\u0936\u094D\u092F\u092E\u094D",
+      "compact-mode.desc": "\u0938\u0930\u094D\u0935\u093E\u0923\u093F \u092A\u0924\u094D\u0930\u093E\u0923\u093F \u0938\u092E\u0926\u093F\u0936\u093F \u0938\u094D\u0925\u093E\u092A\u092F, \u092F\u0926\u094D\u092F\u092A\u093F \u0932\u0947\u0916\u0903 \u0924\u093F\u0930\u094D\u092F\u0915\u094D \u092D\u0935\u0924\u093F",
       "condition": "\u0905\u0935\u0938\u094D\u0925\u093E",
       "cond.nm": "\u092A\u094D\u0930\u093E\u092F\u0903 \u0928\u0942\u0924\u0928\u092E\u094D",
       "cond.sl": "\u0908\u0937\u0924\u094D\u092A\u094D\u0930\u092F\u0941\u0915\u094D\u0924\u092E\u094D",
       "cond.mp": "\u092E\u0927\u094D\u092F\u092E\u092A\u094D\u0930\u092F\u0941\u0915\u094D\u0924\u092E\u094D",
       "cond.hp": "\u092C\u0939\u0941\u092A\u094D\u0930\u092F\u0941\u0915\u094D\u0924\u092E\u094D",
       "delete": "\u0932\u094B\u092A\u092F",
+      "error.card.unavailable": "\u0907\u0926\u0902 \u092A\u0924\u094D\u0930\u0902 {game} \u092E\u0927\u094D\u092F\u0947 \u0928 \u0932\u092D\u094D\u092F\u0924\u0947",
+      "error.card.banned": "\u0907\u0926\u0902 \u092A\u0924\u094D\u0930\u0902 {format} \u092E\u0927\u094D\u092F\u0947 \u0928\u093F\u0937\u093F\u0926\u094D\u0927\u092E\u094D",
+      "error.card.not-legal": "\u0907\u0926\u0902 \u092A\u0924\u094D\u0930\u0902 {format} \u092E\u0927\u094D\u092F\u0947 \u0928 \u0935\u093F\u0939\u093F\u0924\u092E\u094D",
+      "error.deck.too-few-cards": "{format} \u092E\u0927\u094D\u092F\u0947 \u092D\u0935\u0924\u0903 \u092A\u0924\u094D\u0930\u0938\u092E\u0942\u0939\u0947 \u0928\u094D\u092F\u0942\u0928\u093E\u0924\u093F\u0928\u094D\u092F\u0942\u0928\u0902 {min} \u092A\u0924\u094D\u0930\u093E\u0923\u093F \u092D\u0935\u0947\u092F\u0941\u0903",
+      "error.deck.too-many-cards": "{format} \u092E\u0927\u094D\u092F\u0947 \u092D\u0935\u0924\u0903 \u092A\u0924\u094D\u0930\u0938\u092E\u0942\u0939\u0947 {max} \u092A\u0924\u094D\u0930\u0947\u092D\u094D\u092F\u0903 \u0905\u0927\u093F\u0915\u093E\u0928\u093F \u0928 \u092D\u0935\u0947\u092F\u0941\u0903",
+      "error.zone.too-few-cards": "{zone} \u092E\u0927\u094D\u092F\u0947 \u0928\u094D\u092F\u0942\u0928\u093E\u0924\u093F\u0928\u094D\u092F\u0942\u0928\u0902 {min} \u092A\u0924\u094D\u0930\u093E\u0923\u093F \u092D\u0935\u0947\u092F\u0941\u0903",
+      "error.zone.too-many-cards": "{zone} \u092E\u0927\u094D\u092F\u0947 {max} \u092A\u0924\u094D\u0930\u0947\u092D\u094D\u092F\u0903 \u0905\u0927\u093F\u0915\u093E\u0928\u093F \u0928 \u092D\u0935\u0947\u092F\u0941\u0903",
       "export": "\u0928\u093F\u0930\u094D\u092F\u093E\u0924\u0903",
       "finish": "\u092A\u0930\u093F\u0937\u094D\u0915\u093E\u0930\u0903",
       "fin.nf": "\u0905\u0926\u0940\u092A\u094D\u0924\u092E\u094D",
@@ -4541,7 +4753,10 @@ var init_sanskrit = __esm({
       "mtg.dune-brood": "\u0921\u094D\u092F\u0942\u0928-\u092C\u094D\u0930\u0942\u0921",
       "mtg.ink-treader": "\u0907\u0919\u094D\u0915-\u091F\u094D\u0930\u0947\u0921\u0930",
       "mtg.witch-maw": "\u0935\u093F\u091A-\u092E\u0949",
+      "new-deck": "\u0928\u0942\u0924\u0928\u0903 \u092A\u0924\u094D\u0930\u0938\u092E\u0942\u0939\u0903",
       "name": "\u0928\u093E\u092E",
+      "name-overlays": "\u0909\u092A\u0930\u093F\u0938\u094D\u0925\u0928\u093E\u092E\u093E\u0928\u093F",
+      "name-overlays.desc": "\u092F\u0924\u094D\u0930 \u092A\u0924\u094D\u0930\u0928\u093E\u092E \u0928 \u0926\u0943\u0936\u094D\u092F\u0924\u0947 \u0924\u0924\u094D\u0930 \u092A\u0924\u094D\u0930\u0928\u093E\u092E \u0926\u0930\u094D\u0936\u092F",
       "none": "\u0928 \u0915\u093F\u092E\u092A\u093F",
       "number": "\u0938\u0919\u094D\u0916\u094D\u092F\u093E",
       "order-by": "\u0905\u0928\u0941\u0938\u093E\u0930\u0902 \u0915\u094D\u0930\u092E\u092F",
@@ -4569,6 +4784,8 @@ var init_sanskrit = __esm({
       "search.reset": "\u0905\u0928\u094D\u0935\u0947\u0937\u0923\u0902 \u092A\u0941\u0928\u0903\u0938\u094D\u0925\u093E\u092A\u092F",
       "search.clear": "\u0905\u0928\u094D\u0935\u0947\u0937\u0923\u0902 \u092E\u093E\u0930\u094D\u091C\u092F",
       "set": "\u0938\u0919\u094D\u0917\u094D\u0930\u0939\u0903",
+      "show-quantity": "\u092A\u0930\u093F\u092E\u093E\u0923\u093E\u0928\u093F \u0926\u0930\u094D\u0936\u092F",
+      "show-quantity.desc": "\u0905\u0928\u0947\u0915\u093E\u0928\u093F \u092A\u0924\u094D\u0930\u093E\u0923\u093F \u090F\u0915\u0938\u094D\u092E\u093F\u0928\u094D \u0938\u0902\u0917\u0943\u0939\u094D\u092F \u0938\u0919\u094D\u0916\u094D\u092F\u093E\u0902 \u0926\u0930\u094D\u0936\u092F",
       "tag": "\u091A\u093F\u0939\u094D\u0928\u092E\u094D",
       "tag.none": "\u0905\u091A\u093F\u0939\u094D\u0928\u093F\u0924\u092E\u094D",
       "tag.add": "\u091A\u093F\u0939\u094D\u0928\u0902 \u092F\u094B\u091C\u092F",
@@ -4647,12 +4864,21 @@ var init_phyrexian = __esm({
       "color.wubrg": "|five,LopgEht.",
       "color.gold": "|gold.",
       "color.pink": "|pink.",
+      "compact-mode": "|compact,mode.",
+      "compact-mode.desc": "|GvEng,orient,same.",
       "condition": "|condition.",
       "cond.nm": "|near mint.",
       "cond.sl": "|slightly played.",
       "cond.mp": "|medium played.",
       "cond.hp": "|heavily played.",
       "delete": "|CebYD.",
+      "error.card.unavailable": "|GvEng,{game},unavailable.",
+      "error.card.banned": "|GvEng,{format},banned.",
+      "error.card.not-legal": "|GvEng,{format},not,legal.",
+      "error.deck.too-few-cards": "|tuhtZFst,{format},{min},GvEng,minimum.",
+      "error.deck.too-many-cards": "|tuhtZFst,{format},{max},GvEng,maximum.",
+      "error.zone.too-few-cards": "|{zone},{min},GvEng,minimum.",
+      "error.zone.too-many-cards": "|{zone},{max},GvEng,maximum.",
       "export": "|export.",
       "finish": "|finish.",
       "fin.nf": "|FsfDhEtl.",
@@ -4780,7 +5006,10 @@ var init_phyrexian = __esm({
       "mtg.dune-brood": "|dune-brood.",
       "mtg.ink-treader": "|ink-treader.",
       "mtg.witch-maw": "|witch-maw.",
+      "new-deck": "|tuhtZFst,new.",
       "name": "|name.",
+      "name-overlays": "|name,overlays.",
+      "name-overlays.desc": "|GvEng,name,hidden,show.",
       "none": "|none.",
       "number": "|eLFrZ.",
       "order-by": "|order by.",
@@ -4808,6 +5037,8 @@ var init_phyrexian = __esm({
       "search.reset": "|SEDFtLsn,reset.",
       "search.clear": "|SEDFtLsn,clear.",
       "set": "|set.",
+      "show-quantity": "|eLFrZ,show.",
+      "show-quantity.desc": "|GvEng,collapse,eLFrZ,show.",
       "tag": "|tag.",
       "tag.none": "|Fstagged.",
       "tag.add": "|tag,bebYk.",
@@ -4886,12 +5117,21 @@ var init_quenya = __esm({
       "color.wubrg": "\uE022\uE046\uE00D\uE046\uE003\uE044\uE022\uE046\uE02E\uE040",
       "color.gold": "\uE022\uE02B\uE040\uE020\uE046\uE02E\uE040",
       "color.pink": "\uE010\uE044\uE00F\uE044\uE002\uE040\uE014\uE010\uE046",
+      "compact-mode": "\uE025\uE040\uE006\uE040 \uE022\uE02C\uE046",
+      "compact-mode.desc": "\uE003\uE046\uE020\uE040 \uE02E\uE044\uE022\uE043\uE046 \uE022\uE040\uE027\uE044 \uE015\uE046 \uE02E\uE046\uE014 \uE02C\uE04A\uE011\uE04C \uE000\uE046\uE002\uE044\uE02E\uE046 \uE010\uE02C\uE040 \uE000\uE040\uE014\uE017\uE040",
       "condition": "\uE024\uE02C\uE04A\uE011\uE046",
       "cond.nm": "\uE028\uE040\uE020\uE046 \uE015\uE044\uE010\uE043\uE040",
       "cond.sl": "\uE001\uE044\uE000\uE043\uE040\uE015\uE046 \uE016\uE043\uE04C\uE00A\uE000\uE02A\uE040\uE010\uE040",
       "cond.mp": "\uE02E\uE046\uE004\uE046\uE02E\uE040\uE015\uE046 \uE016\uE043\uE04C\uE00A\uE000\uE02A\uE040\uE010\uE040",
       "cond.hp": "\uE022\uE04C\uE006\uE040\uE015\uE046 \uE016\uE043\uE04C\uE00A\uE000\uE02A\uE040\uE010\uE040",
       "delete": "\uE010\uE040\uE00E\uE040\uE014",
+      "error.card.unavailable": "\uE022\uE040\uE027\uE046 \uE025\uE044\uE010\uE040 \uE02E\uE04C\uE02E\uE040 \uE009\uE02C\uE046\uE020\uE044\uE011\uE040 \uE011\uE044 {game}",
+      "error.card.banned": "\uE022\uE040\uE027\uE046 \uE025\uE044\uE010\uE040 \uE02E\uE040\uE015\uE040\uE003\uE02C\uE046\uE000\uE044\uE010\uE040 \uE011\uE044 {format}",
+      "error.card.not-legal": "\uE022\uE040\uE027\uE046 \uE025\uE044\uE010\uE040 \uE02E\uE04C\uE02E\uE040 \uE022\uE02C\uE040\uE015\uE044\uE010\uE040 \uE011\uE044 {format}",
+      "error.deck.too-few-cards": "\uE002\uE04C\uE005\uE046\uE022\uE043\uE040 \uE011\uE02B\uE040\uE016\uE043\uE040 \uE028\uE040\uE020\uE043\uE040 {min} \uE022\uE040\uE027\uE044 \uE02E\uE040\uE014 \uE02E\uE040\uE005\uE046 \uE011\uE044 {format}",
+      "error.deck.too-many-cards": "\uE002\uE04C\uE005\uE046\uE022\uE043\uE040 \uE02E\uE04C\uE02E\uE040 \uE001\uE04A\uE022\uE046 \uE028\uE040\uE020\uE043\uE040 \uE02E\uE040\uE005\uE046 {max} \uE022\uE040\uE027\uE044 \uE011\uE044 {format}",
+      "error.zone.too-few-cards": "{zone} \uE011\uE02B\uE040\uE016\uE043\uE040 \uE028\uE040\uE020\uE043\uE040 {min} \uE022\uE040\uE027\uE044 \uE02E\uE040\uE014 \uE02E\uE040\uE005\uE046",
+      "error.zone.too-many-cards": "{zone} \uE02E\uE04C\uE02E\uE040 \uE001\uE04A\uE022\uE046 \uE028\uE040\uE020\uE043\uE040 \uE02E\uE040\uE005\uE046 {max} \uE022\uE040\uE027\uE044",
       "export": "\uE02E\uE046\uE000\uE046\uE011\uE046\uE00C\uE040",
       "finish": "\uE024\uE02C\uE044\uE022\uE046",
       "fin.nf": "\uE02C\uE04C\uE024\uE02C\uE044\uE022\uE040",
@@ -5019,7 +5259,10 @@ var init_quenya = __esm({
       "mtg.dune-brood": "\uE004\uE02C\uE04C\uE010 \uE005\uE020\uE02C\uE04C\uE004",
       "mtg.ink-treader": "\uE02E\uE044\uE00E \uE000\uE020\uE046\uE004\uE040\uE014",
       "mtg.witch-maw": "\uE017\uE044\uE000\uE043\uE040 \uE011\uE02C\uE04A",
+      "new-deck": "\uE015\uE044\uE010\uE043\uE040 \uE002\uE04C\uE005\uE046",
       "name": "\uE02E\uE046\uE027\uE046",
+      "name-overlays": "\uE02E\uE046\uE027\uE044 \uE02E\uE04A\uE014 \uE022\uE040\uE027\uE044",
+      "name-overlays.desc": "\uE000\uE040\uE010\uE040 \uE02E\uE046\uE027\uE044 \uE022\uE040\uE027\uE044\uE02E\uE04A\uE010 \uE016\uE043\uE040\uE027\uE046 \uE02E\uE04C\uE02E\uE040\uE014 \uE002\uE02C\uE046\uE010\uE044\uE011\uE046",
       "none": "\uE011\uE04C\uE00C\uE040",
       "number": "\uE010\uE02C\uE04A\uE000\uE046",
       "order-by": "\uE001\uE040\uE014\uE000\uE040",
@@ -5047,6 +5290,8 @@ var init_quenya = __esm({
       "search.reset": "\uE02C\uE040 \uE02E\uE046\uE010\uE015\uE044\uE010\uE043\uE040\uE000\uE040 \uE002\uE046\uE024\uE000\uE040",
       "search.clear": "\uE02C\uE040 \uE001\uE02A\uE04A\uE000\uE040 \uE002\uE046\uE024\uE000\uE040",
       "set": "\uE028\uE04A\uE024\uE000\uE040",
+      "show-quantity": "\uE000\uE040\uE010\uE040 \uE010\uE02C\uE04A\uE000\uE044",
+      "show-quantity.desc": "\uE028\uE04A\uE024\uE000\uE040 \uE022\uE040\uE027\uE044 \uE011\uE044\uE014 \uE02E\uE046\uE014 \uE02E\uE040\uE014 \uE000\uE040\uE010\uE040 \uE010\uE02C\uE04A\uE000\uE046",
       "tag": "\uE000\uE046\uE00A\uE000\uE040",
       "tag.none": "\uE001\uE046\uE010 \uE000\uE046\uE00A\uE000\uE040",
       "tag.add": "\uE02C\uE040 \uE010\uE040\uE001\uE040\uE010 \uE000\uE046\uE00A\uE000\uE040",
@@ -5125,12 +5370,21 @@ var init_dwarvish = __esm({
       "color.wubrg": "\u16A0\u16C1\u16A0\u16D6\u16EB\u16B3\u16A9\u16DA\u16A9\u16B1",
       "color.gold": "\u16B7\u16A9\u16DA\u16DE",
       "color.pink": "\u16C8\u16C1\u16BE\u16B3",
+      "compact-mode": "\u16B3\u16A9\u16D7\u16C8\u16AA\u16B3\u16CF\u16EB\u16D7\u16A9\u16DE\u16D6",
+      "compact-mode.desc": "\u16A9\u16B1\u16C1\u16D6\u16BE\u16CF\u16EB\u16AA\u16DA\u16DA\u16EB\u16B3\u16AA\u16B1\u16DE\u16CB\u16EB\u16A6\u16D6\u16EB\u16CB\u16AA\u16D7\u16D6\u16EB\u16B9\u16AA\u16A3\u16EB\u16D6\u16A0\u16D6\u16BE\u16EB\u16C1\u16A0\u16EB\u16A6\u16D6\u16EB\u16CF\u16D6\u16C9\u16CF\u16EB\u16C1\u16CB\u16EB\u16CB\u16C1\u16DE\u16D6\u16B9\u16AA\u16A3\u16CB",
       "condition": "\u16B3\u16A9\u16BE\u16DE\u16C1\u16CF\u16C1\u16A9\u16BE",
       "cond.nm": "\u16BE\u16E0\u16B1\u16EB\u16D7\u16C1\u16BE\u16CF",
       "cond.sl": "\u16CB\u16DA\u16C1\u16B7\u16BB\u16CF\u16DA\u16A3\u16EB\u16C8\u16DA\u16AA\u16A3\u16D6\u16DE",
       "cond.mp": "\u16D7\u16D6\u16DE\u16C1\u16A2\u16D7\u16EB\u16C8\u16DA\u16AA\u16A3\u16D6\u16DE",
       "cond.hp": "\u16BB\u16E0\u16A0\u16C1\u16DA\u16A3\u16EB\u16C8\u16DA\u16AA\u16A3\u16D6\u16DE",
       "delete": "\u16DE\u16D6\u16DA\u16D6\u16CF\u16D6",
+      "error.card.unavailable": "\u16A6\u16C1\u16CB\u16EB\u16B3\u16AA\u16B1\u16DE\u16EB\u16C1\u16CB\u16EB\u16BE\u16A9\u16CF\u16EB\u16AA\u16A0\u16AA\u16C1\u16DA\u16AA\u16D2\u16DA\u16D6\u16EB\u16C1\u16BE\u16EB{game}",
+      "error.card.banned": "\u16A6\u16C1\u16CB\u16EB\u16B3\u16AA\u16B1\u16DE\u16EB\u16C1\u16CB\u16EB\u16D2\u16AA\u16BE\u16BE\u16D6\u16DE\u16EB\u16C1\u16BE\u16EB{format}",
+      "error.card.not-legal": "\u16A6\u16C1\u16CB\u16EB\u16B3\u16AA\u16B1\u16DE\u16EB\u16C1\u16CB\u16EB\u16BE\u16A9\u16CF\u16EB\u16DA\u16D6\u16B7\u16AA\u16DA\u16EB\u16C1\u16BE\u16EB{format}",
+      "error.deck.too-few-cards": "\u16A3\u16A9\u16A2\u16B1\u16EB\u16DE\u16D6\u16B3\u16EB\u16D7\u16A2\u16CB\u16CF\u16EB\u16BB\u16AA\u16A0\u16D6\u16EB\u16AA\u16CF\u16EB\u16DA\u16E0\u16CB\u16CF\u16EB{min}\u16EB\u16B3\u16AA\u16B1\u16DE\u16CB\u16EB\u16C1\u16BE\u16EB{format}",
+      "error.deck.too-many-cards": "\u16A3\u16A9\u16A2\u16B1\u16EB\u16DE\u16D6\u16B3\u16EB\u16B3\u16AA\u16BE\u16BE\u16A9\u16CF\u16EB\u16BB\u16AA\u16A0\u16D6\u16EB\u16D7\u16A9\u16B1\u16D6\u16EB\u16A6\u16AA\u16BE\u16EB{max}\u16EB\u16B3\u16AA\u16B1\u16DE\u16CB\u16EB\u16C1\u16BE\u16EB{format}",
+      "error.zone.too-few-cards": "\u16A3\u16A9\u16A2\u16B1\u16EB{zone}\u16EB\u16D7\u16A2\u16CB\u16CF\u16EB\u16BB\u16AA\u16A0\u16D6\u16EB\u16AA\u16CF\u16EB\u16DA\u16E0\u16CB\u16CF\u16EB{min}\u16EB\u16B3\u16AA\u16B1\u16DE\u16CB",
+      "error.zone.too-many-cards": "\u16A3\u16A9\u16A2\u16B1\u16EB{zone}\u16EB\u16B3\u16AA\u16BE\u16BE\u16A9\u16CF\u16EB\u16BB\u16AA\u16A0\u16D6\u16EB\u16D7\u16A9\u16B1\u16D6\u16EB\u16A6\u16AA\u16BE\u16EB{max}\u16EB\u16B3\u16AA\u16B1\u16DE\u16CB",
       "export": "\u16D6\u16C9\u16C8\u16A9\u16B1\u16CF",
       "finish": "\u16A0\u16C1\u16BE\u16C1\u16CB\u16BB",
       "fin.nf": "\u16BE\u16A9\u16BE\u16EB\u16A0\u16A9\u16C1\u16DA",
@@ -5258,7 +5512,10 @@ var init_dwarvish = __esm({
       "mtg.dune-brood": "\u16DE\u16A2\u16BE\u16D6\u16EB\u16D2\u16B1\u16A9\u16A9\u16DE",
       "mtg.ink-treader": "\u16C1\u16BE\u16B3\u16EB\u16CF\u16B1\u16E0\u16DE\u16D6\u16B1",
       "mtg.witch-maw": "\u16B9\u16C1\u16CF\u16B3\u16BB\u16EB\u16D7\u16AA\u16B9",
+      "new-deck": "\u16BE\u16D6\u16B9\u16EB\u16DE\u16D6\u16B3",
       "name": "\u16BE\u16AA\u16D7\u16D6",
+      "name-overlays": "\u16BE\u16AA\u16D7\u16D6\u16EB\u16A9\u16A0\u16D6\u16B1\u16DA\u16AA\u16A3\u16CB",
+      "name-overlays.desc": "\u16CB\u16BB\u16A9\u16B9\u16EB\u16B3\u16AA\u16B1\u16DE\u16EB\u16BE\u16AA\u16D7\u16D6\u16CB\u16EB\u16B9\u16BB\u16D6\u16B1\u16D6\u16EB\u16A6\u16D6\u16EB\u16B3\u16AA\u16B1\u16DE\u16EB\u16BE\u16AA\u16D7\u16D6\u16EB\u16C1\u16CB\u16EB\u16BE\u16A9\u16CF\u16EB\u16A0\u16C1\u16CB\u16C1\u16D2\u16DA\u16D6",
       "none": "\u16BE\u16A9\u16BE\u16D6",
       "number": "\u16BE\u16A2\u16D7\u16D2\u16D6\u16B1",
       "order-by": "\u16A9\u16B1\u16DE\u16D6\u16B1\u16EB\u16D2\u16A3",
@@ -5286,6 +5543,8 @@ var init_dwarvish = __esm({
       "search.reset": "\u16B1\u16D6\u16CB\u16D6\u16CF\u16EB\u16CB\u16E0\u16B1\u16B3\u16BB",
       "search.clear": "\u16B3\u16DA\u16E0\u16B1\u16EB\u16CB\u16E0\u16B1\u16B3\u16BB",
       "set": "\u16CB\u16D6\u16CF",
+      "show-quantity": "\u16CB\u16BB\u16A9\u16B9\u16EB\u16B3\u16B9\u16AA\u16BE\u16CF\u16C1\u16CF\u16C1\u16D6\u16CB",
+      "show-quantity.desc": "\u16B3\u16A9\u16DA\u16DA\u16AA\u16C8\u16CB\u16D6\u16EB\u16D7\u16A2\u16DA\u16CF\u16C1\u16C8\u16DA\u16D6\u16EB\u16B3\u16AA\u16B1\u16DE\u16CB\u16EB\u16C1\u16BE\u16CF\u16A9\u16EB\u16A9\u16BE\u16D6\u16EB\u16AA\u16BE\u16DE\u16EB\u16CB\u16BB\u16A9\u16B9\u16EB\u16AA\u16EB\u16B3\u16A9\u16A2\u16BE\u16CF",
       "tag": "\u16CF\u16AA\u16B7",
       "tag.none": "\u16A2\u16BE\u16CF\u16AA\u16B7\u16B7\u16D6\u16DE",
       "tag.add": "\u16AA\u16DE\u16DE\u16EB\u16AA\u16EB\u16CF\u16AA\u16B7",
@@ -5364,12 +5623,21 @@ var init_klingon = __esm({
       "color.wubrg": "vagh nguv",
       "color.gold": "SuD boch",
       "color.pink": "Doq wov",
+      "compact-mode": "mach mIw",
+      "compact-mode.desc": "Hoch nav rap lurgh yIlan, ghItlh Sav'eghchugh je",
       "condition": "Dotlh",
       "cond.nm": "chu' rur",
       "cond.sl": "loQ lo'lu'pu'",
       "cond.mp": "lo'lu'pu'",
       "cond.hp": "lo'qu'lu'pu'",
       "delete": "Qaw'",
+      "error.card.unavailable": "{game}Daq nav'vam Dalo'laHbe'",
+      "error.card.banned": "{format}Daq nav'vam ghImlu'pu'",
+      "error.card.not-legal": "{format}Daq nav'vam chaw'be'lu'",
+      "error.deck.too-few-cards": "{format}Daq {min} nav ghajnIS navmeylIj",
+      "error.deck.too-many-cards": "{format}Daq {max} nav law' ghajlaHbe' navmeylIj",
+      "error.zone.too-few-cards": "{min} nav ghajnIS {zone}lIj",
+      "error.zone.too-many-cards": "{max} nav law' ghajlaHbe' {zone}lIj",
       "export": "ngeH",
       "finish": "rItlh",
       "fin.nf": "bochbe'",
@@ -5497,7 +5765,10 @@ var init_klingon = __esm({
       "mtg.dune-brood": "Dun-buruD",
       "mtg.ink-treader": "'Inq-tIreDer",
       "mtg.witch-maw": "wIch-maw'",
+      "new-deck": "navmey chu'",
       "name": "pong",
+      "name-overlays": "pongmey yI'agh",
+      "name-overlays.desc": "nav pong yI'agh, nav pong leghlaHbe'lu'DI'",
       "none": "pagh",
       "number": "mI'",
       "order-by": "mIr yIchenmoH",
@@ -5525,6 +5796,8 @@ var init_klingon = __esm({
       "search.reset": "nej yIchenmoHqa'",
       "search.clear": "nej yIQaw'",
       "set": "ghom",
+      "show-quantity": "'ar yI'agh",
+      "show-quantity.desc": "navmey rap tlhej wa' yImuv 'ej mI' yI'agh",
       "tag": "per",
       "tag.none": "perbe'lu'pu'",
       "tag.add": "per yIchel",
@@ -8656,6 +8929,18 @@ var init_card_view = __esm({
         if (card.card?.oversized) {
           card_class.add("double");
         }
+        if (this.show_card_name(card)) {
+          face_children[0].push(HTML.div({
+            id: `${id}-card-name`,
+            class: ["card-name"]
+          }, HTML.div(card.name)));
+        }
+        if (card_class.has("landscape") || card_class.has("landscape-front")) {
+          face_children[0].push(HTML.div({
+            id: `${id}-card-name`,
+            class: ["card-name", "compact-only"]
+          }, HTML.div(card.name)));
+        }
         [0, 1].forEach((face_id2) => {
           const urls = [];
           const face_class = /* @__PURE__ */ new Set();
@@ -8738,6 +9023,32 @@ var init_card_view = __esm({
             )
           )
         );
+      }
+      static show_card_name(card) {
+        if (!card.card) return false;
+        if (card.is_layout("art_series")) {
+          return true;
+        }
+        const cn_string = card.card.collector_number;
+        const cn = Number.parseInt(cn_string);
+        switch (card.card.set) {
+          case "eoe":
+            return 262 <= cn && cn <= 266 || 277 <= cn && cn <= 286 || 367 <= cn && cn <= 382;
+          case "eos":
+            return true;
+          case "lci":
+            return 287 <= cn && cn <= 291;
+          case "neo":
+            return 293 <= cn && cn <= 302;
+          case "one":
+            return 365 <= cn && cn <= 369;
+          case "sld":
+            return 138 <= cn && cn <= 142 || 185 <= cn && cn <= 189 || 231 <= cn && cn <= 233 || 321 <= cn && cn <= 324 || 335 <= cn && cn <= 339 || 364 <= cn && cn <= 368 || 415 <= cn && cn <= 419 || 436 <= cn && cn <= 440 || 669 <= cn && cn <= 670 || 740 === cn || 745 <= cn && cn <= 751 || 799 === cn || 811 === cn || 820 === cn || 827 === cn || 881 <= cn && cn <= 886 || 903 === cn || 905 <= cn && cn <= 906 || 1122 <= cn && cn <= 1124 || 1135 <= cn && cn <= 1139 || 1195 <= cn && cn <= 1202 || 1218 <= cn && cn <= 1221 || 1311 <= cn && cn <= 1315 || 1325 <= cn && cn <= 1334 || 1368 <= cn && cn <= 1371 || 1389 <= cn && cn <= 1393 || 1414 <= cn && cn <= 1418 || 1453 <= cn && cn <= 1462 || 1498 <= cn && cn <= 1500 || 1518 <= cn && cn <= 1522 || 1541 <= cn && cn <= 1544 || 1574 <= cn && cn <= 1579 || 1619 <= cn && cn <= 1626 || 1639 <= cn && cn <= 1642 || 1687 <= cn && cn <= 1690 || 1703 <= cn && cn <= 1707 || 1713 <= cn && cn <= 1717 || 1763 <= cn && cn <= 1767 || 1807 === cn || 1816 <= cn && cn <= 1824 || 1873 <= cn && cn <= 1876 || 1945 <= cn && cn <= 1959 || 1964 <= cn && cn <= 1969 || 1995 <= cn && cn <= 1999 || 2010 <= cn && cn <= 2018 || 2028 <= cn && cn <= 2031 || 2071 <= cn && cn <= 2075 || 2116 <= cn && cn <= 2120 || 2144 <= cn && cn <= 2147 || 2175 === cn || 2182 === cn || 2185 <= cn && cn <= 2186 || 2278 <= cn && cn <= 2281 || 2350 <= cn && cn <= 2353 || 2367 <= cn && cn <= 2376 || 2418 <= cn && cn <= 2420 || 2422 === cn || 2441 <= cn && cn <= 2442 || 2505 <= cn && cn <= 2513 || 2540 <= cn && cn <= 2544 || 2562 <= cn && cn <= 2566 || 2611 <= cn && cn <= 2616 || 2668 <= cn && cn <= 2672 || 2754 <= cn && cn <= 2758 || 2729 <= cn && cn <= 2733 || 2845 <= cn && cn <= 2851 || 2883 <= cn && cn <= 2887 || 2902 <= cn && cn <= 2906 || 7023 <= cn && cn <= 7026 || 7028 === cn || 7046 === cn || 7074 <= cn && cn <= 7075 || 7082 === cn || 7103 === cn || 7114 === cn || 7165 === cn || 7207 === cn || "IFIYW-5" === cn_string || "IFIYW-10" === cn_string || "VS" === cn_string;
+          case "spg":
+            return 119 <= cn && cn <= 128;
+          default:
+            return false;
+        }
       }
     };
   }
@@ -9394,7 +9705,7 @@ var init_card_panel = __esm({
               true
             );
           } else {
-            name.split(/\s+/g).forEach((word) => {
+            new Set(name.split(/\s+/g)).forEach((word) => {
               query.name(word);
             });
           }
@@ -9565,14 +9876,17 @@ var init_deck_card = __esm({
       }
       static from_card(card) {
         const deck_card = new _DeckCard({
-          card,
           set: API.SETS.normalise(card.set),
           collector_number: card.collector_number,
           language: Language.match(card.lang) ?? Language.DEFAULT,
           finish: Finish.first_for_card(card) ?? Finish.DEFAULT
-        }).hydrate();
+        }).hydrate(card);
         deck_card.name = deck_card.display_name();
         deck_card.zone = Zone.default_for(deck_card);
+        if (/^(.+) \/\/ \1$/.test(deck_card.name)) {
+          deck_card.display.face_id = 0;
+          deck_card.name = deck_card.display_name();
+        }
         return deck_card;
       }
       static from_json(json, id) {
@@ -9731,9 +10045,11 @@ var init_deck_card = __esm({
               if (similarity > max_similarity) {
                 max_similarity = similarity;
                 this.display = display;
-                return max_similarity === 1;
               }
             });
+            if (/\s+\/+\s+/.test(this.name)) {
+              this.display.face_id = null;
+            }
           }
           this.name ||= this.display_name();
         }
@@ -10519,7 +10835,7 @@ var init_deck = __esm({
     Deck = class _Deck extends CardList {
       static CURRENT = new _Deck();
       raw;
-      title;
+      title = "New Deck";
       format = null;
       game = null;
       push(...cards) {
@@ -10563,10 +10879,19 @@ var init_deck = __esm({
         });
         return deck;
       }
+      static clear_current() {
+        CardPanel.close();
+        History.reset();
+        Tag.clear();
+        _Deck.CURRENT = new _Deck();
+        DeckView.render();
+        DeckPanel.update();
+        Storage.store_deck();
+        return _Deck.CURRENT;
+      }
       static async load_current(input, title) {
         CardPanel.close();
         History.reset();
-        DeckPanel.update();
         let invalid_zones = [];
         do {
           Tag.clear();
@@ -11905,9 +12230,21 @@ var init_deck_panel = __esm({
         RankPenny
       ];
       static initialise() {
+        const file_input = HTML.input({
+          id: "deck-file-input",
+          oninput: (input) => {
+            const file = input.files[0];
+            const [title] = file.name.split(".");
+            file.text().then((input2) => Deck.load_current(input2, title));
+          }
+        });
         HTML.button({
           id: "deck-collapse",
           onclick: () => this.toggle()
+        });
+        HTML.button({
+          id: "deck-new",
+          onclick: () => Deck.clear_current()
         });
         HTML.button({
           id: "deck-upload",
@@ -11947,15 +12284,6 @@ var init_deck_panel = __esm({
               element.blur();
               event.preventDefault();
             }
-          }
-        });
-        const file_input = HTML.input({
-          id: "deck-file-input",
-          oninput: (input) => {
-            const file = input.files[0];
-            const [title] = file.name.split(".");
-            this.update();
-            file.text().then((input2) => Deck.load_current(input2, title));
           }
         });
         HTML.input({
@@ -12055,6 +12383,12 @@ var init_deck_panel = __esm({
             HTML.div({ id: "deck-cards" }).classList.toggle("compact", input.checked);
           }
         });
+        HTML.input({
+          id: "name-overlays",
+          onchange: (input) => {
+            HTML.div({ id: "deck-cards" }).classList.toggle("show-name-overlays", input.checked);
+          }
+        });
       }
       static update() {
         HTML.h2({ id: "deck-title" }, Deck.CURRENT.title);
@@ -12120,7 +12454,7 @@ var init_tooltip = __esm({
           this.tooltip.classList.remove("hidden");
           this.tooltip.classList.toggle("danger", this.target.classList.contains("danger"));
           this.tooltip.classList.toggle("warning", this.target.classList.contains("warning"));
-          this.tooltip.classList.toggle("disabled", this.target.disabled);
+          this.tooltip.classList.toggle("disabled", this.target.disabled || false);
           const target_rect = this.target.getBoundingClientRect();
           const { width, height } = this.tooltip.getBoundingClientRect();
           delete this.tooltip.style.top;

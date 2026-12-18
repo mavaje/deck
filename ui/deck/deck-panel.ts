@@ -66,9 +66,25 @@ export class DeckPanel extends Panel {
     ];
 
     static initialise() {
+        const file_input = HTML.input({
+            id: 'deck-file-input',
+            oninput: input => {
+                const file = input.files[0];
+                const [title] = file.name.split('.');
+
+                file.text()
+                    .then(input => Deck.load_current(input, title));
+            },
+        });
+
         HTML.button({
             id: 'deck-collapse',
             onclick: () => this.toggle(),
+        });
+
+        HTML.button({
+            id: 'deck-new',
+            onclick: () => Deck.clear_current(),
         });
 
         HTML.button({
@@ -112,19 +128,6 @@ export class DeckPanel extends Panel {
                     element.blur();
                     event.preventDefault();
                 }
-            },
-        });
-
-        const file_input = HTML.input({
-            id: 'deck-file-input',
-            oninput: input => {
-                const file = input.files[0];
-                const [title] = file.name.split('.');
-
-                this.update();
-
-                file.text()
-                    .then(input => Deck.load_current(input, title));
             },
         });
 
@@ -229,6 +232,13 @@ export class DeckPanel extends Panel {
             id: 'compact-mode',
             onchange: input => {
                 HTML.div({id: 'deck-cards'}).classList.toggle('compact', input.checked);
+            },
+        });
+
+        HTML.input({
+            id: 'name-overlays',
+            onchange: input => {
+                HTML.div({id: 'deck-cards'}).classList.toggle('show-name-overlays', input.checked);
             },
         });
     }

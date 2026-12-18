@@ -53,6 +53,10 @@
     font-size: 12px;
  }
 
+::selection {
+    background-color: rgba(var(--theme-rgb) / 50%);
+}
+
 @font-face {
     font-family: 'Phyrexian';
     src: url('public/font/phyrexian.woff') format('woff');
@@ -101,7 +105,7 @@ body {
 .show-quantity .card.duplicate,
 .card.dragged {
     height: 0 !important;
-    margin: 0 !important;
+    margin-block: 0 !important;
 }
 
 .card.fade-out .card-faces,
@@ -187,8 +191,31 @@ input::placeholder {
 }
 
 input[type=checkbox] {
-    accent-color: var(--theme);
+    appearance: none;
     margin: 4px;
+    padding: 0;
+    height: 16px;
+    width: 16px;
+    position: relative;
+}
+
+input[type=checkbox]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url(public/checkbox-tick.svg);
+    filter: invert(100%) drop-shadow(0 0 0 transparent);
+    opacity: 0;
+    transition-property: opacity, filter;
+}
+
+input[type=checkbox]:checked::after {
+    opacity: 100%;
+}
+
+input[type=checkbox]:focus-visible::after,
+input[type=checkbox]:hover::after {
+    filter: invert(100%) drop-shadow(0 0 2px var(--theme));
 }
 
 input::-webkit-outer-spin-button,
@@ -1577,4 +1604,28 @@ body.dragging * {
         black calc(13 * var(--card-scale))
     );
     background-blend-mode: screen;
+}
+
+.card-name {
+    position: absolute;
+    inset: 0;
+    transition-property: opacity;
+}
+
+.card:hover .card-name,
+.card:last-of-type .card-name:not(.compact-only),
+#deck-cards:not(.show-name-overlays) .card-name,
+#deck-cards:not(.compact) .card-name.compact-only {
+    opacity: 0;
+}
+
+.card-name > div {
+    display: inline-block;
+    margin: 10px;
+    padding: 2px 4px;
+    color: white;
+    background-color: #0000005f;
+    backdrop-filter: blur(4px);
+    border-radius: 4px;
+    font-size: 10px;
 }

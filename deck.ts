@@ -31,7 +31,7 @@ export class Deck extends CardList {
 
     raw?: string;
 
-    title?: string;
+    title?: string = 'New Deck';
 
     format: Format = null;
     game: Game = null;
@@ -92,11 +92,22 @@ export class Deck extends CardList {
         return deck;
     }
 
-    static async load_current(input: string, title?: string): Promise<Deck> {
+    static clear_current(): Deck {
         CardPanel.close();
         History.reset();
 
+        Tag.clear();
+        Deck.CURRENT = new Deck();
+        DeckView.render();
         DeckPanel.update();
+        Storage.store_deck();
+
+        return Deck.CURRENT;
+    }
+
+    static async load_current(input: string, title?: string): Promise<Deck> {
+        CardPanel.close();
+        History.reset();
 
         let invalid_zones: Zone[] = [];
 

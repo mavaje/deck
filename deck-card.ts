@@ -202,15 +202,19 @@ export class DeckCard extends Face {
 
     static from_card(card: Card): DeckCard {
         const deck_card = new DeckCard({
-            card,
             set: API.SETS.normalise(card.set),
             collector_number: card.collector_number,
             language: Language.match(card.lang) ?? Language.DEFAULT,
             finish: Finish.first_for_card(card) ?? Finish.DEFAULT,
-        }).hydrate();
+        }).hydrate(card);
 
         deck_card.name = deck_card.display_name();
         deck_card.zone = Zone.default_for(deck_card);
+
+        if (/^(.+) \/\/ \1$/.test(deck_card.name)) {
+            deck_card.display.face_id = 0;
+            deck_card.name = deck_card.display_name();
+        }
 
         return deck_card;
     }
@@ -429,9 +433,12 @@ export class DeckCard extends Face {
                         if (similarity > max_similarity) {
                             max_similarity = similarity;
                             this.display = display;
-                            return max_similarity === 1;
                         }
                     });
+
+                if (/\s+\/+\s+/.test(this.name)) {
+                    this.display.face_id = null;
+                }
             }
 
             this.name ||= this.display_name();

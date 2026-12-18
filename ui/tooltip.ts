@@ -37,7 +37,7 @@ export class Tooltip {
 
             this.tooltip.classList.toggle('danger', this.target.classList.contains('danger'));
             this.tooltip.classList.toggle('warning', this.target.classList.contains('warning'));
-            this.tooltip.classList.toggle('disabled', (this.target as HTMLInputElement | HTMLButtonElement).disabled);
+            this.tooltip.classList.toggle('disabled', (this.target as HTMLInputElement | HTMLButtonElement).disabled || false);
 
             const target_rect = this.target.getBoundingClientRect();
             const {width, height} = this.tooltip.getBoundingClientRect();

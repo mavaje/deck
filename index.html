@@ -132,24 +132,26 @@
                     data-l10n-placeholder="unspecified"
                 >
             </div>
-            <div>
+            <div data-l10n-tooltip="show-quantity.desc">
                 <input id="show-quantity" type="checkbox">
-                <label
-                    for="show-quantity"
-                >
+                <label for="show-quantity" data-l10n="show-quantity">
                     Show Quantities
                 </label>
             </div>
-            <div>
+            <div data-l10n-tooltip="compact-mode.desc">
                 <input id="compact-mode" type="checkbox">
-                <label
-                    for="compact-mode"
-                >
+                <label for="compact-mode" data-l10n="compact-mode">
                     Compact Mode
                 </label>
             </div>
+            <div data-l10n-tooltip="name-overlays.desc">
+                <input id="name-overlays" type="checkbox" checked>
+                <label for="name-overlays" data-l10n="name-overlays">
+                    Name Overlays
+                </label>
+            </div>
         </div>
-        <div id="deck-cards"></div>
+        <div id="deck-cards" class="show-name-overlays"></div>
         <div id="card-panel" class="collapsed">
             <div id="card-errors"></div>
             <div id="card-panel-card-container"></div>
@@ -344,6 +346,11 @@
         <h2 id="deck-title">
             Deck
         </h2>
+
+        <button
+            id="deck-new"
+            data-l10n="new-deck"
+        >New Deck</button>
 
         <input id="deck-file-input" type="file">
         <button

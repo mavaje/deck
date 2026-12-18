@@ -211,6 +211,18 @@ export class CardView {
             card_class.add('double');
         }
 
+        if (this.show_card_name(card)) {
+            face_children[0].push(HTML.div({
+                id: `${id}-card-name`,
+                class: ['card-name'],
+            }, HTML.div(card.name)));
+        } if (card_class.has('landscape') || card_class.has('landscape-front')) {
+            face_children[0].push(HTML.div({
+                id: `${id}-card-name`,
+                class: ['card-name', 'compact-only'],
+            }, HTML.div(card.name)));
+        }
+
         [0, 1].forEach(face_id => {
             const urls: string[] = [];
             const face_class: Set<string> = new Set();
@@ -303,5 +315,122 @@ export class CardView {
                 ),
             ),
         );
+    }
+
+    static show_card_name(card: DeckCard): boolean {
+        if (!card.card) return false;
+
+        if (card.is_layout('art_series')) {
+            return true;
+        }
+
+        const cn_string = card.card.collector_number;
+        const cn = Number.parseInt(cn_string);
+        switch (card.card.set) {
+            case 'eoe':
+                return 262 <= cn && cn <= 266
+                    || 277 <= cn && cn <= 286
+                    || 367 <= cn && cn <= 382;
+
+            case 'eos':
+                return true;
+
+            case 'lci':
+                return 287 <= cn && cn <= 291;
+
+            case 'neo':
+                return 293 <= cn && cn <= 302;
+
+            case 'one':
+                return 365 <= cn && cn <= 369;
+
+            case 'sld':
+                return 138 <= cn && cn <= 142
+                    || 185 <= cn && cn <= 189
+                    || 231 <= cn && cn <= 233
+                    || 321 <= cn && cn <= 324
+                    || 335 <= cn && cn <= 339
+                    || 364 <= cn && cn <= 368
+                    || 415 <= cn && cn <= 419
+                    || 436 <= cn && cn <= 440
+                    || 669 <= cn && cn <= 670
+                    || 740 === cn
+                    || 745 <= cn && cn <= 751
+                    || 799 === cn
+                    || 811 === cn
+                    || 820 === cn
+                    || 827 === cn
+                    || 881 <= cn && cn <= 886
+                    || 903 === cn
+                    || 905 <= cn && cn <= 906
+                    || 1122 <= cn && cn <= 1124
+                    || 1135 <= cn && cn <= 1139
+                    || 1195 <= cn && cn <= 1202
+                    || 1218 <= cn && cn <= 1221
+                    || 1311 <= cn && cn <= 1315
+                    || 1325 <= cn && cn <= 1334
+                    || 1368 <= cn && cn <= 1371
+                    || 1389 <= cn && cn <= 1393
+                    || 1414 <= cn && cn <= 1418
+                    || 1453 <= cn && cn <= 1462
+                    || 1498 <= cn && cn <= 1500
+                    || 1518 <= cn && cn <= 1522
+                    || 1541 <= cn && cn <= 1544
+                    || 1574 <= cn && cn <= 1579
+                    || 1619 <= cn && cn <= 1626
+                    || 1639 <= cn && cn <= 1642
+                    || 1687 <= cn && cn <= 1690
+                    || 1703 <= cn && cn <= 1707
+                    || 1713 <= cn && cn <= 1717
+                    || 1763 <= cn && cn <= 1767
+                    || 1807 === cn
+                    || 1816 <= cn && cn <= 1824
+                    || 1873 <= cn && cn <= 1876
+                    || 1945 <= cn && cn <= 1959
+                    || 1964 <= cn && cn <= 1969
+                    || 1995 <= cn && cn <= 1999
+                    || 2010 <= cn && cn <= 2018
+                    || 2028 <= cn && cn <= 2031
+                    || 2071 <= cn && cn <= 2075
+                    || 2116 <= cn && cn <= 2120
+                    || 2144 <= cn && cn <= 2147
+                    || 2175 === cn
+                    || 2182 === cn
+                    || 2185 <= cn && cn <= 2186
+                    || 2278 <= cn && cn <= 2281
+                    || 2350 <= cn && cn <= 2353
+                    || 2367 <= cn && cn <= 2376
+                    || 2418 <= cn && cn <= 2420
+                    || 2422 === cn
+                    || 2441 <= cn && cn <= 2442
+                    || 2505 <= cn && cn <= 2513
+                    || 2540 <= cn && cn <= 2544
+                    || 2562 <= cn && cn <= 2566
+                    || 2611 <= cn && cn <= 2616
+                    || 2668 <= cn && cn <= 2672
+                    || 2754 <= cn && cn <= 2758
+                    || 2729 <= cn && cn <= 2733
+                    || 2845 <= cn && cn <= 2851
+                    || 2883 <= cn && cn <= 2887
+                    || 2902 <= cn && cn <= 2906
+                    || 7023 <= cn && cn <= 7026
+                    || 7028 === cn
+                    || 7046 === cn
+                    || 7074 <= cn && cn <= 7075
+                    || 7082 === cn
+                    || 7103 === cn
+                    || 7114 === cn
+                    || 7165 === cn
+                    || 7207 === cn
+                    || 'IFIYW-5' === cn_string
+                    || 'IFIYW-10' === cn_string
+                    || 'VS' === cn_string;
+
+            case 'spg':
+                return 119 <= cn && cn <= 128;
+
+            default:
+                return false;
+        }
     }
 }
