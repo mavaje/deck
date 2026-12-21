@@ -35,8 +35,14 @@ export class Tooltip {
 
             this.tooltip.classList.remove('hidden');
 
-            this.tooltip.classList.toggle('danger', this.target.classList.contains('danger'));
-            this.tooltip.classList.toggle('warning', this.target.classList.contains('warning'));
+            [
+                'red',
+                'gold',
+                'purple',
+            ].forEach(color => {
+                this.tooltip.classList.toggle(color, this.target.classList.contains(color));
+            })
+
             this.tooltip.classList.toggle('disabled', (this.target as HTMLInputElement | HTMLButtonElement).disabled || false);
 
             const target_rect = this.target.getBoundingClientRect();

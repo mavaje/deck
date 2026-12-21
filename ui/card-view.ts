@@ -327,13 +327,14 @@ export class CardView {
         const cn_string = card.card.collector_number;
         const cn = Number.parseInt(cn_string);
         switch (card.card.set) {
+            case 'eos':
+            case 'otp':
+                return true;
+
             case 'eoe':
                 return 262 <= cn && cn <= 266
                     || 277 <= cn && cn <= 286
                     || 367 <= cn && cn <= 382;
-
-            case 'eos':
-                return true;
 
             case 'lci':
                 return 287 <= cn && cn <= 291;

@@ -4,6 +4,8 @@ import {Language} from "./designation/language";
 import {API} from "./scryfall/api";
 import {Game} from "./game";
 import {Query} from "./search/query";
+import {DeckCard} from "./deck-card";
+import {normalise, trigram} from "./text";
 
 export class CardCache {
 
@@ -38,9 +40,11 @@ export class CardCache {
 
             if (key) this.store(key, card);
 
-            other_keys?.(card).forEach(key => {
-                this.store(key, card);
-            });
+            if (other_keys && card) {
+                other_keys(card).forEach(key => {
+                    this.store(key, card);
+                });
+            }
 
             return this.store_card(card);
         }
@@ -107,7 +111,7 @@ export class CardCache {
         language = language?.include_in_search ? language : null;
         return this.remember(
             `${name} (${game ?? ''}:${set ?? ''}:${language ?? ''})`,
-            () => {
+            async () => {
                 const query = new Query()
                     .name(name)
                     .game(game)
@@ -125,7 +129,28 @@ export class CardCache {
                     query.any_language();
                 }
 
-                return API.first_card(query.to_string());
+                const cards = await API.card_search(query.to_string());
+
+                let best_match: Card = null;
+
+                if (cards) {
+                    let max_similarity = 0;
+                    cards.data.map(card => DeckCard.from_card(card))
+                        .forEach(card => Object.keys(card.name_map())
+                            .forEach(n => {
+                                const similarity = trigram(
+                                    normalise(n),
+                                    normalise(name),
+                                );
+                                if (similarity > max_similarity) {
+                                    best_match = card.card;
+                                    max_similarity = similarity;
+                                }
+                            })
+                        );
+                }
+
+                return best_match;
             },
             card => [game, ...card.games].flatMap(game =>
                 [set, card.set].flatMap(set =>

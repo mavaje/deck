@@ -985,6 +985,8 @@ var init_english = __esm({
       "rarity.mythic": "Mythic Rare",
       "rarity.special": "Special",
       "rarity.bonus": "Bonus",
+      "scryfall": "Scryfall",
+      "scryfall.open": "Open in Scryfall",
       "search": "Search",
       "search.reset": "Reset Search",
       "search.clear": "Clear Search",
@@ -6838,6 +6840,8 @@ var init_card_cache = __esm({
     init_language();
     init_api();
     init_query();
+    init_deck_card();
+    init_text();
     CardCache = class {
       static CARD_KEY_CACHE = new Cache();
       static CARD_ID_CACHE = new Cache();
@@ -6861,9 +6865,11 @@ var init_card_cache = __esm({
         } else {
           const card = await get();
           if (key) this.store(key, card);
-          other_keys?.(card).forEach((key2) => {
-            this.store(key2, card);
-          });
+          if (other_keys && card) {
+            other_keys(card).forEach((key2) => {
+              this.store(key2, card);
+            });
+          }
           return this.store_card(card);
         }
       }
@@ -6902,7 +6908,7 @@ var init_card_cache = __esm({
         language = language?.include_in_search ? language : null;
         return this.remember(
           `${name} (${game ?? ""}:${set ?? ""}:${language ?? ""})`,
-          () => {
+          async () => {
             const query = new Query().name(name).game(game).include("extras");
             if (API.SETS.is_alchemy(set)) {
               query.set_type("alchemy");
@@ -6914,7 +6920,24 @@ var init_card_cache = __esm({
             } else {
               query.any_language();
             }
-            return API.first_card(query.to_string());
+            const cards = await API.card_search(query.to_string());
+            let best_match = null;
+            if (cards) {
+              let max_similarity = 0;
+              cards.data.map((card) => DeckCard.from_card(card)).forEach(
+                (card) => Object.keys(card.name_map()).forEach((n) => {
+                  const similarity = trigram(
+                    normalise(n),
+                    normalise(name)
+                  );
+                  if (similarity > max_similarity) {
+                    best_match = card.card;
+                    max_similarity = similarity;
+                  }
+                })
+              );
+            }
+            return best_match;
           },
           (card) => [game, ...card.games].flatMap((game2) => [set, card.set].flatMap((set2) => [language, card.lang].flatMap(
             (language2) => [`${name} (${game2 ?? ""}:${set2 ?? ""}:${language2 ?? ""})`]
@@ -9032,10 +9055,11 @@ var init_card_view = __esm({
         const cn_string = card.card.collector_number;
         const cn = Number.parseInt(cn_string);
         switch (card.card.set) {
+          case "eos":
+          case "otp":
+            return true;
           case "eoe":
             return 262 <= cn && cn <= 266 || 277 <= cn && cn <= 286 || 367 <= cn && cn <= 382;
-          case "eos":
-            return true;
           case "lci":
             return 287 <= cn && cn <= 291;
           case "neo":
@@ -9493,7 +9517,7 @@ var init_card_panel = __esm({
           { id: "card-errors" },
           DeckView.errors.filter((error) => error.cards?.includes(card)).map((error) => HTML.div({
             id: `card-error.${error.type}`,
-            class: ["alert", "error", "fade-in"]
+            class: ["alert", "red", "fade-in"]
           }, error.message))
         );
         HTML.div(
@@ -9544,7 +9568,7 @@ var init_card_panel = __esm({
         );
         HTML.input({
           id: "set-input",
-          class: card.invalid_set() && "error",
+          class: card.invalid_set() && "red",
           value: card.set || "",
           onchange: (input) => {
             const set = API.SETS.normalise(input.value);
@@ -9554,7 +9578,7 @@ var init_card_panel = __esm({
         });
         HTML.input({
           id: "collector-number-input",
-          class: card.invalid_collector_number() && "error",
+          class: card.invalid_collector_number() && "red",
           value: card.collector_number ?? "",
           onchange: (input) => {
             input.value = format_collector_number(input.value);
@@ -9575,10 +9599,16 @@ var init_card_panel = __esm({
           disabled: !card.set,
           onclick: () => CardEditFields.do(card, { set: null, collector_number: null })
         });
+        HTML.a({
+          id: "scryfall-link",
+          disabled: !card.card,
+          href: card.card?.scryfall_uri,
+          target: "_blank"
+        });
         new Dropdown(
           {
             id: "language-input",
-            class: card.invalid_language() && "error",
+            class: card.invalid_language() && "red",
             ...l10n_value_attributes(card.language.l10n_key()),
             readonly: true,
             onoptionselect: ({ value }) => CardEditFields.do(card, { language: value })
@@ -9638,7 +9668,7 @@ var init_card_panel = __esm({
         new Dropdown(
           {
             id: "zone-input",
-            class: !card.zone.can_include(card) && "error",
+            class: !card.zone.can_include(card) && "red",
             ...l10n_value_attributes(card.zone.l10n_key()),
             readonly: true,
             onoptionfocus: ({ value }) => CardEditFields.do(card, { zone: value }).replaceable(),
@@ -12453,8 +12483,13 @@ var init_tooltip = __esm({
             this.tooltip.removeAttribute("lang");
           }
           this.tooltip.classList.remove("hidden");
-          this.tooltip.classList.toggle("danger", this.target.classList.contains("danger"));
-          this.tooltip.classList.toggle("warning", this.target.classList.contains("warning"));
+          [
+            "red",
+            "gold",
+            "purple"
+          ].forEach((color) => {
+            this.tooltip.classList.toggle(color, this.target.classList.contains(color));
+          });
           this.tooltip.classList.toggle("disabled", this.target.disabled || false);
           const target_rect = this.target.getBoundingClientRect();
           const { width, height } = this.tooltip.getBoundingClientRect();

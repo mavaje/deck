@@ -89,7 +89,7 @@ export class CardPanel extends Panel {
                 .filter(error => error.cards?.includes(card))
                 .map(error => HTML.div({
                     id: `card-error.${error.type}`,
-                    class: ['alert', 'error', 'fade-in'],
+                    class: ['alert', 'red', 'fade-in'],
                 }, error.message)),
         );
 
@@ -147,7 +147,7 @@ export class CardPanel extends Panel {
 
         HTML.input({
             id: 'set-input',
-            class: card.invalid_set() && 'error',
+            class: card.invalid_set() && 'red',
             value: card.set || '',
             onchange: input => {
                 const set = API.SETS.normalise(input.value);
@@ -158,7 +158,7 @@ export class CardPanel extends Panel {
 
         HTML.input({
             id: 'collector-number-input',
-            class: card.invalid_collector_number() && 'error',
+            class: card.invalid_collector_number() && 'red',
             value: card.collector_number ?? '',
             onchange: input => {
                 input.value = format_collector_number(input.value);
@@ -182,10 +182,17 @@ export class CardPanel extends Panel {
             onclick: () => CardEditFields.do(card, {set: null, collector_number: null}),
         });
 
+        HTML.a({
+            id: 'scryfall-link',
+            disabled: !card.card,
+            href: card.card?.scryfall_uri,
+            target: '_blank',
+        });
+
         new Dropdown(
             {
                 id: 'language-input',
-                class: card.invalid_language() && 'error',
+                class: card.invalid_language() && 'red',
                 ...l10n_value_attributes(card.language.l10n_key()),
                 readonly: true,
                 onoptionselect: ({value}) => CardEditFields.do(card, {language: value}),
@@ -255,7 +262,7 @@ export class CardPanel extends Panel {
         new Dropdown(
             {
                 id: 'zone-input',
-                class: !card.zone.can_include(card) && 'error',
+                class: !card.zone.can_include(card) && 'red',
                 ...l10n_value_attributes(card.zone.l10n_key()),
                 readonly: true,
                 onoptionfocus: ({value}) => CardEditFields.do(card, {zone: value}).replaceable(),

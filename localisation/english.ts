@@ -210,6 +210,8 @@ export const en = {
     'rarity.mythic': 'Mythic Rare',
     'rarity.special': 'Special',
     'rarity.bonus': 'Bonus',
+    'scryfall': 'Scryfall',
+    'scryfall.open': 'Open in Scryfall',
     'search': 'Search',
     'search.reset': 'Reset Search',
     'search.clear': 'Clear Search',

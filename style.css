@@ -132,20 +132,19 @@ hr {
 }
 
 .alert {
+    --color-rgb: var(--theme-rgb);
+    --color: rgb(var(--color-rgb));
+
     margin: 4px;
     padding: 4px 8px;
     border: 2px solid white;
     border-radius: 4px;
     background:
-        linear-gradient(rgba(var(--theme-rgb) / 20%), rgba(var(--theme-rgb) / 20%)),
+        linear-gradient(rgba(var(--color-rgb) / 20%), rgba(var(--color-rgb) / 20%)),
         linear-gradient(#0000007f, #0000007f);
     backdrop-filter: blur(4px);
-    box-shadow: 0 0 4px 1px var(--theme), inset 0 0 4px 1px var(--theme);
-    text-shadow: 0 0 2px var(--theme);
-}
-
-.alert.error {
-    --theme-rgb: var(--red-rgb);
+    box-shadow: 0 0 4px 1px var(--color), inset 0 0 4px 1px var(--color);
+    text-shadow: 0 0 2px var(--color);
 }
 
 .alert.fade-in {
@@ -229,66 +228,42 @@ input[type=number] {
     appearance: textfield;
 }
 
+input,
+button,
+.button {
+    --color-rgb: var(--theme-rgb);
+    --color: rgb(var(--color-rgb));
+}
+
 input:focus-visible,
-button:focus-visible {
+button:focus-visible,
+.button:focus-visible {
     border-color: white;
-    background-color: rgba(var(--theme-rgb) / 20%);
-    box-shadow: 0 0 4px 1px var(--theme), inset 0 0 4px 1px var(--theme);
-    text-shadow: 0 0 2px var(--theme);
+    background-color: rgba(var(--color-rgb) / 20%);
+    box-shadow: 0 0 4px 1px var(--color), inset 0 0 4px 1px var(--color);
+    text-shadow: 0 0 2px var(--color);
 }
 
 input:hover,
-button:hover {
+button:hover,
+.button:hover {
     border-color: white;
-    background-color: rgba(var(--theme-rgb) / 30%);
-    box-shadow: 0 0 4px 1px var(--theme), inset 0 0 4px 1px var(--theme);
-    text-shadow: 0 0 2px var(--theme);
+    background-color: rgba(var(--color-rgb) / 30%);
+    box-shadow: 0 0 4px 1px var(--color), inset 0 0 4px 1px var(--color);
+    text-shadow: 0 0 2px var(--color);
 }
 
 button:focus-visible > .icon,
-button:hover > .icon {
-    --icon-glow: var(--theme);
+.button:focus-visible > .icon,
+button:hover > .icon,
+.button:hover > .icon {
+    --icon-glow: var(--color);
 }
 
-input.error,
-button.danger:focus-visible,
-button.danger:hover {
-    border-color: white;
-    background-color: rgba(var(--red-rgb) / 20%);
-    box-shadow: 0 0 4px 1px var(--red), inset 0 0 4px 1px var(--red);
-    text-shadow: 0 0 2px var(--red);
-    caret-color: var(--red);
-}
-
-button.danger > .icon {
-    --theme: var(--red);
-}
-
-input.error:hover,
-button.danger:hover {
-    background-color: rgba(var(--red-rgb) / 30%);
-}
-
-button.warning:focus-visible,
-button.warning:hover {
-    background-color: rgba(var(--gold-rgb) / 20%);
-    box-shadow: 0 0 4px 1px var(--gold), inset 0 0 4px 1px var(--gold);
-    text-shadow: 0 0 2px var(--gold);
-    caret-color: var(--gold);
-}
-
-button.warning > .icon {
-    --theme: var(--gold);
-}
-
-button.warning:hover {
-    background-color: rgba(var(--gold-rgb) / 30%);
-}
-
-button {
+button,
+.button {
     margin: 4px;
     padding: 4px 8px;
-    height: 28px;
     color: white;
     background-color: transparent;
     border: 2px solid #ffffff3f;
@@ -303,11 +278,21 @@ button {
     align-items: center;
 }
 
-button:has(.icon) {
+button {
+    height: 28px;
+}
+
+.button {
+    height: 16px;
+}
+
+button:has(.icon),
+.button:has(.icon) {
     padding: 4px;
 }
 
-button:disabled {
+button:disabled,
+.button:disabled {
     color: #ffffff3f !important;
     background-color: transparent !important;
     border-color: #ffffff1f !important;
@@ -316,7 +301,8 @@ button:disabled {
     cursor: default !important;
 }
 
-button:disabled .icon {
+button:disabled .icon,
+.button:disabled .icon {
     --icon-glow: transparent;
     opacity: 30%;
 }
@@ -411,7 +397,8 @@ button:disabled .icon {
 }
 
 .tooltip {
-    --tooltip-color: var(--theme);
+    --color-rgb: var(--theme-rgb);
+    --color: rgb(var(--color-rgb));
     --arrow-left: calc(50% + 4px);
 
     position: absolute;
@@ -422,7 +409,7 @@ button:disabled .icon {
     font-size: 10px;
     font-weight: bold;
     backdrop-filter: blur(4px);
-    box-shadow: 0 0 4px 1px var(--tooltip-color);
+    box-shadow: 0 0 4px 1px var(--color);
     pointer-events: none;
     opacity: 100%;
     transition-property: opacity, box-shadow;
@@ -435,18 +422,6 @@ button:disabled .icon {
     display: block;
     opacity: 0;
     transition-delay: 0s;
-}
-
-.tooltip.highlight {
-    --tooltip-color: var(--gold);
-}
-
-.tooltip.danger {
-    --tooltip-color: var(--red);
-}
-
-.tooltip.warning {
-    --tooltip-color: var(--gold);
 }
 
 .tooltip.disabled {
@@ -481,7 +456,7 @@ button:disabled .icon {
     position: absolute;
     inset: 0;
     border-radius: 4px;
-    background-color: var(--tooltip-color);
+    background-color: var(--color);
     opacity: 50%;
     mix-blend-mode: screen;
 }
@@ -1628,4 +1603,19 @@ body.dragging * {
     backdrop-filter: blur(4px);
     border-radius: 4px;
     font-size: 10px;
+}
+
+.red {
+    --color-rgb: var(--red-rgb);
+    --color: rgb(var(--color-rgb));
+}
+
+.gold {
+    --color-rgb: var(--gold-rgb);
+    --color: rgb(var(--color-rgb));
+}
+
+.purple {
+    --color-rgb: var(--purple-rgb);
+    --color: rgb(var(--color-rgb));
 }
