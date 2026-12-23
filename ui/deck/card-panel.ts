@@ -85,8 +85,8 @@ export class CardPanel extends Panel {
 
         HTML.div(
             {id: 'card-errors'},
-            DeckView.errors
-                .filter(error => error.cards?.includes(card))
+            DeckView.card_errors
+                .filter(error => error.cards.includes(card))
                 .map(error => HTML.div({
                     id: `card-error.${error.type}`,
                     class: ['alert', 'red', 'fade-in'],

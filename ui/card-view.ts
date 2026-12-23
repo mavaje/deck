@@ -48,7 +48,7 @@ export class CardView {
                 card_class.add('ghost');
             }
 
-            if (DeckView.errors.some(error => error.cards?.includes(card))) {
+            if (DeckView.card_errors.some(error => error.cards.includes(card))) {
                 card_class.add('error');
             }
 

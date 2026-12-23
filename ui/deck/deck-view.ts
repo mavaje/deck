@@ -8,7 +8,7 @@ import {CardList} from "../../card-list";
 import {FaceSelector} from "../../card-classifier/face-selector";
 import {Group} from "../../card-classifier/group";
 import {CardPanel} from "./card-panel";
-import {DeckError, DeckValidator} from "../../deck-validator";
+import {Error, DeckValidator, DeckError, ZoneError, CardError} from "../../deck-validator";
 import {Zone as ZoneGrouping} from '../../card-classifier/zone';
 import {Dragger} from "../dragger";
 import {l10n_attributes, localise} from "../../localisation/localisation";
@@ -16,7 +16,10 @@ import {l10n_attributes, localise} from "../../localisation/localisation";
 export class DeckView {
 
     static card_views = new WeakMap<DeckCard, HTMLDivElement[]>();
-    static errors: DeckError[] = [];
+    static errors: Error[] = [];
+    static deck_errors: DeckError[] = [];
+    static zone_errors: ZoneError[] = [];
+    static card_errors: CardError[] = [];
 
     static BY_ZONE: boolean = true;
     static GROUPING: typeof CardClassifier<any> = CardClassifier;
@@ -29,13 +32,18 @@ export class DeckView {
         const deck = Deck.CURRENT;
 
         this.errors = new DeckValidator(deck).validate();
+        this.deck_errors = this.errors.filter(error => error.type.startsWith('deck.')) as DeckError[];
+        this.zone_errors = this.errors.filter(error => error.type.startsWith('zone.')) as ZoneError[];
+        this.card_errors = this.errors.filter(error => error.type.startsWith('card.')) as CardError[];
 
         console.log(this.errors);
+        console.log(this.deck_errors);
 
         DeckView.card_views = new WeakMap();
 
         HTML.span({
             id: 'deck-count',
+            class: [this.deck_errors.length > 0 && 'red'],
         }, [
             deck.count(),
             deck.format && HTML.span({id: 'format-count'}, deck.format.min_cards()),

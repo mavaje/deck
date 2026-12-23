@@ -9,8 +9,13 @@ import {RuleBreak} from "./rule-break";
 export type DeckErrorType =
     'deck.too-few-cards' |
     'deck.too-many-cards' |
+    'deck.breaks-restriction';
+
+export type ZoneErrorType =
     'zone.too-few-cards' |
-    'zone.too-many-cards' |
+    'zone.too-many-cards';
+
+export type CardErrorType =
     'card.too-many-copies' |
     'card.unavailable' |
     'card.not-legal' |
@@ -19,12 +24,26 @@ export type DeckErrorType =
     'card.breaks-color-identity' |
     'card.breaks-restriction';
 
+export type ErrorType = DeckErrorType | ZoneErrorType | CardErrorType;
+
 export type DeckError = {
     type: DeckErrorType;
     message: string;
-    zone?: Zone;
-    cards?: DeckCard[];
 };
+
+export type ZoneError = {
+    type: ZoneErrorType;
+    message: string;
+    zone: Zone;
+};
+
+export type CardError = {
+    type: CardErrorType;
+    message: string;
+    cards: DeckCard[];
+};
+
+export type Error = DeckError | ZoneError | CardError;
 
 export class DeckValidator {
 
@@ -38,8 +57,8 @@ export class DeckValidator {
         return this.validate().length === 0;
     }
 
-    public validate(): DeckError[] {
-        const errors: DeckError[] = [];
+    public validate(): Error[] {
+        const errors: Error[] = [];
 
         const {game, format} = this.deck;
 
@@ -93,14 +112,12 @@ export class DeckValidator {
                     errors.push({
                         type: 'deck.too-few-cards',
                         message: `You have ${card_count} cards, you need at least ${min_cards}`,
-                        zone: Zone.deck,
                     });
                 }
             } else if (card_count > format.max_cards() && !this.rulebreaks.some(rulebreak => rulebreak.breaks_deck_max())) {
                 errors.push({
                     type: 'deck.too-many-cards',
                     message: `You have ${card_count} cards, you can have up to ${format.max_cards()}`,
-                    zone: Zone.deck,
                 });
             }
 
@@ -223,13 +240,13 @@ export class DeckValidator {
 
             if (zone_cards.count() < zone.min_cards()) {
                 errors.push({
-                    type: 'deck.too-few-cards',
+                    type: 'zone.too-few-cards',
                     message: `You must have at least ${zone.min_cards()} cards in a ${zone.name.toLowerCase()}`,
                     zone: zone,
                 });
             } else if (zone_cards.count() > zone.max_cards()) {
                 errors.push({
-                    type: 'deck.too-many-cards',
+                    type: 'zone.too-many-cards',
                     message: `You can only have ${zone.max_cards()} cards in a ${zone.name.toLowerCase()}`,
                     zone: zone,
                 });
@@ -275,7 +292,7 @@ export class DeckValidator {
         return errors;
     }
 
-    private validate_deck_restrictions(card: DeckCard, format: Format): DeckError[] {
+    private validate_deck_restrictions(card: DeckCard, format: Format): Error[] {
         let deck = this.deck.zone(...Zone.STARTING_DECK);
 
         if (card.has_keyword('Companion')) {
@@ -336,7 +353,7 @@ export class DeckValidator {
 
                     return deck.count() < format.min_cards() + count
                         ? [{
-                            type: 'card.breaks-restriction',
+                            type: 'deck.breaks-restriction',
                             message: `You must have ${count} more cards in a deck with this companion`,
                         }]
                         : [];

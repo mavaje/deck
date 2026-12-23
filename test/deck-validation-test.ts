@@ -1,7 +1,7 @@
 import {Test, TestMatcher} from "./test";
 import {Deck} from "../deck";
 import {Format} from "../format";
-import {DeckError, DeckValidator} from "../deck-validator";
+import {Error, DeckValidator} from "../deck-validator";
 import {Zone} from "../designation/zone";
 
 export class DeckValidationTest extends Test {
@@ -760,7 +760,7 @@ export class DeckValidationTest extends Test {
         ] as {
             format?: Format,
             input: string,
-            errors: TestMatcher<DeckError[]>,
+            errors: TestMatcher<Error[]>,
         }[]).map(async ({format, input, errors}) => {
             input = input.replaceAll(/^\s*|\s*$/g, '');
 

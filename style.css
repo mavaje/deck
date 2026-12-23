@@ -769,6 +769,13 @@ body.dragging #card-panel.collapsed[data-drop=deck]::before {
     font-size: 20px;
     align-self: center;
     display: flex;
+    position: relative;
+    text-shadow: 0 0 2px var(--color);
+    transition-property: color, text-shadow;
+}
+
+#deck-count.red {
+    color: rgb(255 159 127);
 }
 
 #deck-count:has(#format-count) {
@@ -781,6 +788,8 @@ body.dragging #card-panel.collapsed[data-drop=deck]::before {
     padding-inline-start: 8px;
     align-self: end;
     position: relative;
+    color: white;
+    text-shadow: none;
 }
 
 #format-count::before {
@@ -1606,16 +1615,16 @@ body.dragging * {
 }
 
 .red {
-    --color-rgb: var(--red-rgb);
-    --color: rgb(var(--color-rgb));
+    --color-rgb: var(--red-rgb) !important;
+    --color: rgb(var(--color-rgb)) !important;
 }
 
 .gold {
-    --color-rgb: var(--gold-rgb);
-    --color: rgb(var(--color-rgb));
+    --color-rgb: var(--gold-rgb) !important;
+    --color: rgb(var(--color-rgb)) !important;
 }
 
 .purple {
-    --color-rgb: var(--purple-rgb);
-    --color: rgb(var(--color-rgb));
+    --color-rgb: var(--purple-rgb) !important;
+    --color: rgb(var(--color-rgb)) !important;
 }

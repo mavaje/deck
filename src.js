@@ -8811,7 +8811,7 @@ var init_card_view = __esm({
           if (card.quantity < 1) {
             card_class.add("ghost");
           }
-          if (DeckView.errors.some((error) => error.cards?.includes(card))) {
+          if (DeckView.card_errors.some((error) => error.cards.includes(card))) {
             card_class.add("error");
           }
           if (card === CardPanel.SELECTED) {
@@ -9515,7 +9515,7 @@ var init_card_panel = __esm({
         }
         HTML.div(
           { id: "card-errors" },
-          DeckView.errors.filter((error) => error.cards?.includes(card)).map((error) => HTML.div({
+          DeckView.card_errors.filter((error) => error.cards.includes(card)).map((error) => HTML.div({
             id: `card-error.${error.type}`,
             class: ["alert", "red", "fade-in"]
           }, error.message))
@@ -10545,15 +10545,13 @@ var init_deck_validator = __esm({
             if (card_count < min_cards) {
               errors.push({
                 type: "deck.too-few-cards",
-                message: `You have ${card_count} cards, you need at least ${min_cards}`,
-                zone: Zone.deck
+                message: `You have ${card_count} cards, you need at least ${min_cards}`
               });
             }
           } else if (card_count > format.max_cards() && !this.rulebreaks.some((rulebreak) => rulebreak.breaks_deck_max())) {
             errors.push({
               type: "deck.too-many-cards",
-              message: `You have ${card_count} cards, you can have up to ${format.max_cards()}`,
-              zone: Zone.deck
+              message: `You have ${card_count} cards, you can have up to ${format.max_cards()}`
             });
           }
           const sideboard = this.deck.zone(Zone.sideboard);
@@ -10651,13 +10649,13 @@ var init_deck_validator = __esm({
           if (zone_cards.count() === 0) return;
           if (zone_cards.count() < zone.min_cards()) {
             errors.push({
-              type: "deck.too-few-cards",
+              type: "zone.too-few-cards",
               message: `You must have at least ${zone.min_cards()} cards in a ${zone.name.toLowerCase()}`,
               zone
             });
           } else if (zone_cards.count() > zone.max_cards()) {
             errors.push({
-              type: "deck.too-many-cards",
+              type: "zone.too-many-cards",
               message: `You can only have ${zone.max_cards()} cards in a ${zone.name.toLowerCase()}`,
               zone
             });
@@ -10737,7 +10735,7 @@ var init_deck_validator = __esm({
               let count = words_to_number(count_string) ?? Number.parseInt(count_string);
               this.rulebreaks.forEach((rulebreak) => count -= rulebreak.breaks_deck_min());
               return deck.count() < format.min_cards() + count ? [{
-                type: "card.breaks-restriction",
+                type: "deck.breaks-restriction",
                 message: `You must have ${count} more cards in a deck with this companion`
               }] : [];
             }
@@ -11354,6 +11352,9 @@ var init_deck_view = __esm({
     DeckView = class _DeckView {
       static card_views = /* @__PURE__ */ new WeakMap();
       static errors = [];
+      static deck_errors = [];
+      static zone_errors = [];
+      static card_errors = [];
       static BY_ZONE = true;
       static GROUPING = CardClassifier;
       static ORDERING = CardClassifier;
@@ -11362,10 +11363,15 @@ var init_deck_view = __esm({
       static render() {
         const deck = Deck.CURRENT;
         this.errors = new DeckValidator(deck).validate();
+        this.deck_errors = this.errors.filter((error) => error.type.startsWith("deck."));
+        this.zone_errors = this.errors.filter((error) => error.type.startsWith("zone."));
+        this.card_errors = this.errors.filter((error) => error.type.startsWith("card."));
         console.log(this.errors);
+        console.log(this.deck_errors);
         _DeckView.card_views = /* @__PURE__ */ new WeakMap();
         HTML.span({
-          id: "deck-count"
+          id: "deck-count",
+          class: [this.deck_errors.length > 0 && "red"]
         }, [
           deck.count(),
           deck.format && HTML.span({ id: "format-count" }, deck.format.min_cards())
