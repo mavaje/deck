@@ -12,6 +12,7 @@ import {Error, DeckValidator, DeckError, ZoneError, CardError} from "../../deck-
 import {Zone as ZoneGrouping} from '../../card-classifier/zone';
 import {Dragger} from "../dragger";
 import {l10n_attributes, localise} from "../../localisation/localisation";
+import {Tooltip} from "../tooltip";
 
 export class DeckView {
 
@@ -50,7 +51,8 @@ export class DeckView {
         ]);
 
         const show_zones = this.BY_ZONE
-            && deck.some(card => !card.zone.is_default());
+            && (deck.some(card => !card.zone.is_default())
+                || this.zone_errors.some(error => !error.zone.is_default()));
 
         return HTML.div(
             {
@@ -74,7 +76,8 @@ export class DeckView {
         cards: CardList,
         zone?: Zone,
     ): HTMLDivElement {
-        if (cards.length === 0) return null;
+        const errors = this.zone_errors.filter(error => error.zone === zone);
+        if (cards.length === 0 && errors.length === 0) return null;
         const id = `zone-${zone ?? 'all'}`;
         const icon = ZoneGrouping.ZONE_GROUPS[zone.code()]?.icon;
         return HTML.div(
@@ -87,12 +90,18 @@ export class DeckView {
                 id: `${id}-label`,
                 class: ['label', 'fade-in'],
             }, HTML.div(
+                {id: `${id}-label-div`},
                 icon && HTML.img({class: 'icon', src: icon}),
                 HTML.span({
                     style: {font_weight: 'bold'},
                     ...l10n_attributes(zone.l10n_key()),
                 }, localise(zone.l10n_key())),
-                ` (${cards.count()})`,
+                Tooltip.target(HTML.span({
+                    id: `${id}-count`,
+                    class: ['count', errors.length > 0 && 'red'],
+                    data_l10n_tooltip: errors[0] && `error.${errors[0].type}`,
+                    data_l10n_tooltip_data: errors[0]?.data,
+                }, ` (${cards.count()})`)),
             )),
             this.render_groups(
                 cards,
@@ -130,6 +139,17 @@ export class DeckView {
                     }),
                     `${id}-ungrouped`,
                     collapsed,
+                ),
+                cards.length === 0 && HTML.div(
+                    {
+                        id: `${id}-empty-group`,
+                        class: ['group'],
+                    },
+                    HTML.div(
+                    {
+                        id: `${id}-empty-stack`,
+                        class: ['stack'],
+                    }),
                 ),
             ]
         );

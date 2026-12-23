@@ -15,6 +15,11 @@ export class Tooltip {
         Tooltip.LAYER.append(this.tooltip);
     }
 
+    static target<T extends HTMLElement>(target: T): T {
+        new Tooltip(target);
+        return target;
+    }
+
     open(): void {
         Tooltip.close_any();
 

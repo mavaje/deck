@@ -263,23 +263,28 @@ export class DeckCard extends Face {
     load_from_cache(game?: Game): void {
         if (!this.card) {
             const {name, set, collector_number, language} = this;
+            let card: Card = null;
 
             const is_alchemy_set = API.SETS.is_alchemy(set);
 
             if (set && collector_number && !is_alchemy_set) {
-                this.card ??= CardCache.find_by_set_number(set, collector_number, language);
+                card ??= CardCache.find_by_set_number(set, collector_number, language);
             }
 
             if (name) {
                 if (!/[A-Z]/i.test(name) || is_alchemy_set) {
-                    this.card ??= CardCache.find_by_name_search(name, game, set, language);
+                    card ??= CardCache.find_by_name_search(name, game, set, language);
                 }
 
                 if (!is_alchemy_set && set) {
-                    this.card ??= CardCache.find_by_name(name, set);
+                    card ??= CardCache.find_by_name(name, set);
                 } else {
-                    this.card ??= CardCache.find_by_name(name);
+                    card ??= CardCache.find_by_name(name);
                 }
+            }
+
+            if (!game || card?.games.includes(game.code())) {
+                this.card = card;
             }
 
             this.hydrate();
@@ -304,7 +309,7 @@ export class DeckCard extends Face {
                 card ??= await this.load_token();
             }
 
-            if (!/[A-Z]/i.test(name) || is_alchemy_set) {
+            if (!/[A-Z]/i.test(name) || is_alchemy_set || (game && !game.is_default())) {
                 card ??= await CardCache.remember_by_name_search(name, game, set, language);
             }
 

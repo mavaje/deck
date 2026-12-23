@@ -159,6 +159,10 @@ function create_element<T extends string>(
                             element.addEventListener(event, listener);
                             listeners[event] = listener;
                     }
+                } else if (element instanceof HTMLElement && key.startsWith('data-')) {
+                    const data_key = key.slice(5)
+                        .replaceAll(/-./g, s => s[1].toUpperCase());
+                    element.dataset[data_key] = value;
                 } else {
                     element.setAttribute(key, String(value));
                 }

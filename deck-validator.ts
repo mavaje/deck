@@ -26,20 +26,23 @@ export type CardErrorType =
 
 export type ErrorType = DeckErrorType | ZoneErrorType | CardErrorType;
 
-export type DeckError = {
-    type: DeckErrorType;
+type BaseError = {
+    type: string;
     message: string;
+    data?: object;
 };
 
-export type ZoneError = {
+export type DeckError = BaseError & {
+    type: DeckErrorType;
+};
+
+export type ZoneError = BaseError & {
     type: ZoneErrorType;
-    message: string;
     zone: Zone;
 };
 
-export type CardError = {
+export type CardError = BaseError & {
     type: CardErrorType;
-    message: string;
     cards: DeckCard[];
 };
 
@@ -126,6 +129,7 @@ export class DeckValidator {
                 errors.push({
                     type: 'zone.too-many-cards',
                     message: `You have ${sideboard.count()} cards in your sideboard, you can have up to ${format.sideboard_limit}`,
+                    data: {zone: Zone.sideboard.l10n_key(), max: format.sideboard_limit},
                     zone: Zone.sideboard,
                 });
             }
@@ -134,7 +138,7 @@ export class DeckValidator {
                 const [
                     commander_1,
                     commander_2,
-                ] = commanders.flat();
+                ] = commanders.flatten();
 
                 const has_legal_pair = commander_count === 2
                     && (commander_1.allows_second_commander(commander_2, format)
@@ -145,12 +149,14 @@ export class DeckValidator {
                         errors.push({
                             type: 'zone.too-few-cards',
                             message: `You must have a commander in this format`,
+                            data: {zone: Zone.commander.l10n_key(), min: 1},
                             zone: Zone.commander,
                         });
                     } else if (commander_count > 1) {
                         errors.push({
                             type: 'zone.too-many-cards',
                             message: `You cannot have more than one commander`,
+                            data: {zone: Zone.commander.l10n_key(), max: 1},
                             zone: Zone.commander,
                         });
                     } else if (format.has_signature_spell) {
@@ -176,6 +182,7 @@ export class DeckValidator {
                     errors.push({
                         type: 'zone.too-many-cards',
                         message: `You cannot have commanders in this format`,
+                        data: {zone: Zone.commander.l10n_key(), max: 0},
                         zone: Zone.commander,
                     });
                 }

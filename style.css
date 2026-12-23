@@ -950,7 +950,6 @@ body.dragging * {
     position: sticky;
     top: 0;
     margin-inline: 8px;
-    pointer-events: none;
     transition-property: margin;
     z-index: 3;
     padding: 8px;
@@ -963,6 +962,7 @@ body.dragging * {
     border-bottom: solid 2px white;
     backdrop-filter: blur(4px);
     animation: label-fade-in calc(0.2s * var(--animation-scale)) ease;
+    cursor: default;
 }
 
 @keyframes label-fade-in {
@@ -1000,6 +1000,15 @@ body.dragging * {
     align-items: center;
     gap: 8px;
     transition-property: left;
+}
+
+.label .count {
+    text-shadow: 0 0 2px var(--color);
+    transition-property: color, text-shadow;
+}
+
+.label .count.red {
+    color: rgb(255 159 127);
 }
 
 #deck:has(#deck-panel.collapsed) .label div {

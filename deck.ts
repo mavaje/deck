@@ -216,7 +216,9 @@ export class Deck extends CardList {
                 )) {
                     const card = card_list.data[index];
                     CardCache.store_card(card);
-                    cards.forEach(c => c.hydrate(card));
+                    if (!this.game || card.games.includes(this.game.code())) {
+                        cards.forEach(c => c.hydrate(card));
+                    }
                     index++;
                 }
             }

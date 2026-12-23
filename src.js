@@ -137,6 +137,9 @@ function create_element(tag, parameters, namespace) {
               element.addEventListener(event, listener);
               listeners[event] = listener;
           }
+        } else if (element instanceof HTMLElement && key.startsWith("data-")) {
+          const data_key = key.slice(5).replaceAll(/-./g, (s) => s[1].toUpperCase());
+          element.dataset[data_key] = value;
         } else {
           element.setAttribute(key, String(value));
         }
@@ -6340,11 +6343,15 @@ var init_game = __esm({
       static paper = new _Game("Paper");
       static mtgo = new _Game("Magic Online", ["mtgo"]);
       static arena = new _Game("Arena");
+      static DEFAULT = _Game.paper;
       constructor(name, codes = [name.toLowerCase().replaceAll(/\s/g, "")]) {
         super(name, codes);
       }
       code() {
         return super.code();
+      }
+      is_default() {
+        return this === _Game.DEFAULT;
       }
     };
   }
@@ -9956,19 +9963,23 @@ var init_deck_card = __esm({
       load_from_cache(game) {
         if (!this.card) {
           const { name, set, collector_number, language } = this;
+          let card = null;
           const is_alchemy_set = API.SETS.is_alchemy(set);
           if (set && collector_number && !is_alchemy_set) {
-            this.card ??= CardCache.find_by_set_number(set, collector_number, language);
+            card ??= CardCache.find_by_set_number(set, collector_number, language);
           }
           if (name) {
             if (!/[A-Z]/i.test(name) || is_alchemy_set) {
-              this.card ??= CardCache.find_by_name_search(name, game, set, language);
+              card ??= CardCache.find_by_name_search(name, game, set, language);
             }
             if (!is_alchemy_set && set) {
-              this.card ??= CardCache.find_by_name(name, set);
+              card ??= CardCache.find_by_name(name, set);
             } else {
-              this.card ??= CardCache.find_by_name(name);
+              card ??= CardCache.find_by_name(name);
             }
+          }
+          if (!game || card?.games.includes(game.code())) {
+            this.card = card;
           }
           this.hydrate();
         }
@@ -9986,7 +9997,7 @@ var init_deck_card = __esm({
           if (this.has_token_name()) {
             card ??= await this.load_token();
           }
-          if (!/[A-Z]/i.test(name) || is_alchemy_set) {
+          if (!/[A-Z]/i.test(name) || is_alchemy_set || game && !game.is_default()) {
             card ??= await CardCache.remember_by_name_search(name, game, set, language);
           }
           if (!is_alchemy_set) {
@@ -10559,6 +10570,7 @@ var init_deck_validator = __esm({
             errors.push({
               type: "zone.too-many-cards",
               message: `You have ${sideboard.count()} cards in your sideboard, you can have up to ${format.sideboard_limit}`,
+              data: { zone: Zone.sideboard.l10n_key(), max: format.sideboard_limit },
               zone: Zone.sideboard
             });
           }
@@ -10566,19 +10578,21 @@ var init_deck_validator = __esm({
             const [
               commander_1,
               commander_2
-            ] = commanders.flat();
+            ] = commanders.flatten();
             const has_legal_pair = commander_count === 2 && (commander_1.allows_second_commander(commander_2, format) || commander_2.allows_second_commander(commander_1, format));
             if (!has_legal_pair) {
               if (commander_count < 1) {
                 errors.push({
                   type: "zone.too-few-cards",
                   message: `You must have a commander in this format`,
+                  data: { zone: Zone.commander.l10n_key(), min: 1 },
                   zone: Zone.commander
                 });
               } else if (commander_count > 1) {
                 errors.push({
                   type: "zone.too-many-cards",
                   message: `You cannot have more than one commander`,
+                  data: { zone: Zone.commander.l10n_key(), max: 1 },
                   zone: Zone.commander
                 });
               } else if (format.has_signature_spell) {
@@ -10602,6 +10616,7 @@ var init_deck_validator = __esm({
               errors.push({
                 type: "zone.too-many-cards",
                 message: `You cannot have commanders in this format`,
+                data: { zone: Zone.commander.l10n_key(), max: 0 },
                 zone: Zone.commander
               });
             }
@@ -11003,7 +11018,9 @@ var init_deck = __esm({
             )) {
               const card = card_list.data[index];
               CardCache.store_card(card);
-              cards.forEach((c) => c.hydrate(card));
+              if (!this.game || card.games.includes(this.game.code())) {
+                cards.forEach((c) => c.hydrate(card));
+              }
               index++;
             }
           }
@@ -11333,6 +11350,96 @@ var init_zone2 = __esm({
   }
 });
 
+// ui/tooltip.ts
+var Tooltip;
+var init_tooltip = __esm({
+  "ui/tooltip.ts"() {
+    init_xml();
+    init_localisation();
+    init_language();
+    Tooltip = class _Tooltip {
+      constructor(target) {
+        this.target = target;
+        target.addEventListener("pointerenter", () => this.open());
+        target.addEventListener("pointerleave", () => this.close());
+        _Tooltip.LAYER.append(this.tooltip);
+      }
+      target;
+      static LAYER = HTML.div({ id: "tooltip-layer" });
+      static OPEN = null;
+      tooltip = HTML.div({ class: ["tooltip", "hidden"] });
+      static target(target) {
+        new _Tooltip(target);
+        return target;
+      }
+      open() {
+        _Tooltip.close_any();
+        const text = this.target.dataset.tooltip ?? localise(this.target.dataset.l10nTooltip);
+        if (text) {
+          _Tooltip.OPEN = this;
+          this.tooltip.innerText = text;
+          const font_lang = Language.detect_font(text);
+          if (font_lang) {
+            this.tooltip.setAttribute("lang", font_lang.code());
+          } else {
+            this.tooltip.removeAttribute("lang");
+          }
+          this.tooltip.classList.remove("hidden");
+          [
+            "red",
+            "gold",
+            "purple"
+          ].forEach((color) => {
+            this.tooltip.classList.toggle(color, this.target.classList.contains(color));
+          });
+          this.tooltip.classList.toggle("disabled", this.target.disabled || false);
+          const target_rect = this.target.getBoundingClientRect();
+          const { width, height } = this.tooltip.getBoundingClientRect();
+          delete this.tooltip.style.top;
+          delete this.tooltip.style.bottom;
+          delete this.tooltip.style.left;
+          delete this.tooltip.style.right;
+          if (target_rect.top - height - 4 < 4) {
+            this.tooltip.style.top = `${target_rect.bottom + 4}px`;
+            this.tooltip.classList.add("down");
+          } else {
+            this.tooltip.style.bottom = `${window.innerHeight - target_rect.top + 4}px`;
+            this.tooltip.classList.remove("down");
+          }
+          const left = Math.min(
+            Math.max(
+              target_rect.left + (target_rect.width - width) / 2,
+              4
+            ),
+            window.innerWidth - width - 4
+          );
+          this.tooltip.style.left = `${left}px`;
+          this.tooltip.style.setProperty("--arrow-left", `${target_rect.left + target_rect.width / 2 - left - 4}px`);
+        } else {
+          this.close();
+        }
+      }
+      close() {
+        this.tooltip.classList.add("hidden");
+        _Tooltip.OPEN = null;
+      }
+      static close_any() {
+        this.OPEN?.close();
+      }
+      static initialise() {
+        [
+          "tooltip",
+          "l10n-tooltip"
+        ].forEach((data_key) => {
+          document.querySelectorAll(`[data-${data_key}]`).forEach((element) => {
+            new _Tooltip(element);
+          });
+        });
+      }
+    };
+  }
+});
+
 // ui/deck/deck-view.ts
 var DeckView;
 var init_deck_view = __esm({
@@ -11349,6 +11456,7 @@ var init_deck_view = __esm({
     init_zone2();
     init_dragger();
     init_localisation();
+    init_tooltip();
     DeckView = class _DeckView {
       static card_views = /* @__PURE__ */ new WeakMap();
       static errors = [];
@@ -11376,7 +11484,7 @@ var init_deck_view = __esm({
           deck.count(),
           deck.format && HTML.span({ id: "format-count" }, deck.format.min_cards())
         ]);
-        const show_zones = this.BY_ZONE && deck.some((card) => !card.zone.is_default());
+        const show_zones = this.BY_ZONE && (deck.some((card) => !card.zone.is_default()) || this.zone_errors.some((error) => !error.zone.is_default()));
         return HTML.div(
           {
             id: "deck-cards",
@@ -11392,7 +11500,8 @@ var init_deck_view = __esm({
         }, Zone.all().map((zone) => this.render_zone(deck.zone(zone), zone)));
       }
       static render_zone(cards, zone) {
-        if (cards.length === 0) return null;
+        const errors = this.zone_errors.filter((error) => error.zone === zone);
+        if (cards.length === 0 && errors.length === 0) return null;
         const id = `zone-${zone ?? "all"}`;
         const icon = Zone2.ZONE_GROUPS[zone.code()]?.icon;
         return HTML.div(
@@ -11405,12 +11514,18 @@ var init_deck_view = __esm({
             id: `${id}-label`,
             class: ["label", "fade-in"]
           }, HTML.div(
+            { id: `${id}-label-div` },
             icon && HTML.img({ class: "icon", src: icon }),
             HTML.span({
               style: { font_weight: "bold" },
               ...l10n_attributes(zone.l10n_key())
             }, localise(zone.l10n_key())),
-            ` (${cards.count()})`
+            Tooltip.target(HTML.span({
+              id: `${id}-count`,
+              class: ["count", errors.length > 0 && "red"],
+              data_l10n_tooltip: errors[0] && `error.${errors[0].type}`,
+              data_l10n_tooltip_data: errors[0]?.data
+            }, ` (${cards.count()})`))
           )),
           this.render_groups(
             cards,
@@ -11440,6 +11555,18 @@ var init_deck_view = __esm({
               }),
               `${id}-ungrouped`,
               collapsed
+            ),
+            cards.length === 0 && HTML.div(
+              {
+                id: `${id}-empty-group`,
+                class: ["group"]
+              },
+              HTML.div(
+                {
+                  id: `${id}-empty-stack`,
+                  class: ["stack"]
+                }
+              )
             )
           ]
         );
@@ -12453,92 +12580,6 @@ var init_deck_panel = __esm({
         }
         super.open();
         this.update();
-      }
-    };
-  }
-});
-
-// ui/tooltip.ts
-var Tooltip;
-var init_tooltip = __esm({
-  "ui/tooltip.ts"() {
-    init_xml();
-    init_localisation();
-    init_language();
-    Tooltip = class _Tooltip {
-      constructor(target) {
-        this.target = target;
-        target.addEventListener("pointerenter", () => this.open());
-        target.addEventListener("pointerleave", () => this.close());
-        _Tooltip.LAYER.append(this.tooltip);
-      }
-      target;
-      static LAYER = HTML.div({ id: "tooltip-layer" });
-      static OPEN = null;
-      tooltip = HTML.div({ class: ["tooltip", "hidden"] });
-      open() {
-        _Tooltip.close_any();
-        const text = this.target.dataset.tooltip ?? localise(this.target.dataset.l10nTooltip);
-        if (text) {
-          _Tooltip.OPEN = this;
-          this.tooltip.innerText = text;
-          const font_lang = Language.detect_font(text);
-          if (font_lang) {
-            this.tooltip.setAttribute("lang", font_lang.code());
-          } else {
-            this.tooltip.removeAttribute("lang");
-          }
-          this.tooltip.classList.remove("hidden");
-          [
-            "red",
-            "gold",
-            "purple"
-          ].forEach((color) => {
-            this.tooltip.classList.toggle(color, this.target.classList.contains(color));
-          });
-          this.tooltip.classList.toggle("disabled", this.target.disabled || false);
-          const target_rect = this.target.getBoundingClientRect();
-          const { width, height } = this.tooltip.getBoundingClientRect();
-          delete this.tooltip.style.top;
-          delete this.tooltip.style.bottom;
-          delete this.tooltip.style.left;
-          delete this.tooltip.style.right;
-          if (target_rect.top - height - 4 < 4) {
-            this.tooltip.style.top = `${target_rect.bottom + 4}px`;
-            this.tooltip.classList.add("down");
-          } else {
-            this.tooltip.style.bottom = `${window.innerHeight - target_rect.top + 4}px`;
-            this.tooltip.classList.remove("down");
-          }
-          const left = Math.min(
-            Math.max(
-              target_rect.left + (target_rect.width - width) / 2,
-              4
-            ),
-            window.innerWidth - width - 4
-          );
-          this.tooltip.style.left = `${left}px`;
-          this.tooltip.style.setProperty("--arrow-left", `${target_rect.left + target_rect.width / 2 - left - 4}px`);
-        } else {
-          this.close();
-        }
-      }
-      close() {
-        this.tooltip.classList.add("hidden");
-        _Tooltip.OPEN = null;
-      }
-      static close_any() {
-        this.OPEN?.close();
-      }
-      static initialise() {
-        [
-          "tooltip",
-          "l10n-tooltip"
-        ].forEach((data_key) => {
-          document.querySelectorAll(`[data-${data_key}]`).forEach((element) => {
-            new _Tooltip(element);
-          });
-        });
       }
     };
   }
