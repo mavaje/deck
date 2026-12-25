@@ -88,6 +88,7 @@ body {
     --deck-panel-width: min(284px, 100vw);
     --card-panel-width: min(424px, 100vw);
 
+    position: relative;
     background-color: #3f0f2f;
     color: white;
     margin: 0;
